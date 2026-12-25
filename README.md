@@ -1,6 +1,10 @@
 # BloodVoice
 
-BloodVoice connects people who need blood with donors nearby. Just speak in English, Tamil or Hindi. Built with Sarvam AI.
+BloodVoice is an app that connects people who need blood with donors nearby.
+
+I have wanted to build this for a long time, and AI has finally helped me start. I'm using Sarvam AI products to turn my idea into reality.
+
+Many people find it hard to type or write, especially in an emergency. With BloodVoice, they can simply speak in English, Tamil or Hindi, and the app understands what they need and helps them find a donor.
 
 Built for the Sarvam Year-End Hackathon 2026.
 
