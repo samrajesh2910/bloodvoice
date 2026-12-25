@@ -1,7 +1,5 @@
 # BloodVoice
 
-# BloodVoice
-
 BloodVoice connects people who need blood with donors nearby. Just speak in English, Tamil or Hindi. Built with Sarvam AI.
 
 Built for the Sarvam Year-End Hackathon 2026.
