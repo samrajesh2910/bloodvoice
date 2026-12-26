@@ -30,6 +30,7 @@ st.html("""<style>
 .block-container {max-width: 620px; padding-top: 4.5rem;}
 .hello {background: linear-gradient(135deg, #FBE3D6, #FFF3E8); border-radius: 22px; padding: 1.3rem 1.5rem; margin-bottom: .4rem;}
 .hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.3;}
+[data-testid="stButtonGroup"] button {padding-left: .4rem; padding-right: .4rem;}
 .stButton button, .stFormSubmitButton button {min-height: 3rem; font-weight: 600;}
 </style>""")
 

@@ -140,6 +140,10 @@ pytest                          # tests the rules, uses no credits
 For real phone messages, set `PUSH_MODE=ntfy`, register yourself, and subscribe to the channel shown using the
 free ntfy app. Links in messages need `APP_URL` to be an address your phone can open.
 
+## Fonts
+
+Indian scripts use the Noto Sans family, included in `static/` under the SIL Open Font License.
+
 ## What's next
 
 - Test with more voices, accents and background noise

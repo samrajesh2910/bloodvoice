@@ -232,3 +232,11 @@ def test_language_files_are_checked():
     assert not good("Go home.", "Go home.", "te-IN")  # not translated
     assert not good("- a\n- b", "- అ", "te-IN")  # lost a line
     assert sentences("en-IN").keys() == sentences("ta-IN").keys() == sentences("hi-IN").keys()
+
+
+def test_translations_are_never_swapped():
+    from make_languages import pick
+    assert pick({"1": "అవును", "2": "కాదు"}, 2, "No", "te-IN", alone=False) == "కాదు"
+    assert pick({"1": {"en": "Yes", "te": "అవును"}}, 1, "Yes", "te-IN", alone=False) == "అవును"
+    assert pick({"2": "కాదు"}, 1, "Yes", "te-IN", alone=False) is None
+    assert pick({"te": "అవును"}, 1, "Yes", "te-IN", alone=True) == "అవును"
