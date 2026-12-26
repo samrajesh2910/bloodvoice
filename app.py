@@ -31,8 +31,10 @@ st.set_page_config(page_title="BloodVoice", page_icon="static/logo.png", initial
 LOGO = "data:image/svg+xml;base64," + base64.b64encode(Path("static/logo.svg").read_bytes()).decode()
 st.html("""<style>
 .block-container {max-width: 560px; padding-top: 4.4rem; padding-bottom: 3rem;}
-.brand {display: flex; align-items: center; gap: .4rem; font-size: 1.2rem; font-weight: 700; white-space: nowrap;}
-.brand img {width: 2.1rem; height: 2.1rem;}
+.brand {display: flex; align-items: center; gap: .45rem; font-size: 1.6rem; font-weight: 700; white-space: nowrap;}
+.brand img {width: 2.6rem; height: 2.6rem;}
+@media (max-width: 480px) {.brand {font-size: 1.35rem; gap: .3rem;} .brand img {width: 2.2rem; height: 2.2rem;}}
+[data-testid="stPopover"] button div[aria-hidden="true"] {display: none;}
 .hello {background: linear-gradient(135deg, #DDEEE2, #F2F8F1); border-radius: 22px; padding: 1.2rem 1.4rem;}
 .hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.35;}
 .welcome {text-align: center; padding: .6rem .5rem 0;}
@@ -44,7 +46,7 @@ st.html("""<style>
 .stButton button[kind="tertiary"] {min-height: 2rem; font-weight: 400;}
 
 /* The big microphone */
-.st-key-bigmic [data-testid="stWidgetLabel"] {display: none;}
+.st-key-bigmic [data-testid="stWidgetLabel"], .st-key-bigmic [data-testid="stElementToolbar"] {display: none;}
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type {flex-direction: column; height: auto; background: none;
   border: none; box-shadow: none; padding: 1.1rem 0 .6rem; gap: .8rem; overflow: visible;}
 .st-key-bigmic [data-testid="stAudioInput"] div:has(> [data-testid="stAudioInputActionButton"]) {width: 8.5rem; min-width: 8.5rem; height: 8.5rem; margin: 0; padding: 0; flex: none;}
@@ -56,11 +58,17 @@ st.html("""<style>
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Record"]) > div:has([data-testid="stAudioInputWaveSurfer"]),
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Record"]) > [data-testid="stAudioInputWaveformTimeCode"] {display: none;}
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type > div:has([data-testid="stAudioInputWaveSurfer"]) {width: 80%; flex: none; margin-top: .8rem;}
+/* Once something is recorded, keep one button: the recording is already being read. */
+.st-key-bigmic [data-testid="stAudioInput"]:has([aria-label="Play"]) [data-testid="stAudioInputActionButton"]:not([aria-label="Record"]) {display: none;}
+.st-key-bigmic [data-testid="stAudioInput"]:has([aria-label="Play"]) [aria-label="Record"] {pointer-events: none; opacity: .55;}
 
 /* The donate card */
 .st-key-donate button {justify-content: flex-start; text-align: left; padding: 1rem 1.2rem; border-radius: 20px;
   background: #fff; border: 1.5px solid #C5DFCD;}
-.st-key-donate button p {line-height: 1.45;}
+.st-key-donate button p {line-height: 1.5;}
+.st-key-donate button strong {font-size: 1.1rem; font-weight: 700; color: #34704F;}
+.st-key-donate button strong:first-child {font-size: 1.3rem; color: #22332A;}
+.st-key-donate button [data-testid="stIconMaterial"] {font-size: 2rem; width: 2rem; height: 2rem; color: #34704F; margin-right: .5rem;}
 
 /* Progress of a request */
 .steps {margin: .4rem 0 .6rem !important; padding: 0 0 0 .3rem !important; list-style: none;}
@@ -111,12 +119,13 @@ def language_bar(key, current="en-IN"):
 
     with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", gap="xxsmall"):
         st.html(f'<div class="brand"><img src="{LOGO}" alt="">BloodVoice</div>', width="content")
-        lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=LANGUAGES.get, on_change=chosen,
-                            label_visibility="collapsed", width=112)
-        with st.popover("🎤", help=t(lang, "say_lang")):
-            st.write(t(lang, "say_lang"))
-            turn = s.setdefault(f"turn_{key}", 0)
-            audio = st.audio_input(t(lang, "say_lang_help"), key=f"mic_{key}{turn}")
+        with st.container(horizontal=True, vertical_alignment="center", gap="xxsmall", width="content"):
+            lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=LANGUAGES.get, on_change=chosen,
+                                label_visibility="collapsed", width=112)
+            with st.popover("🎤", help=t(lang, "say_lang")):
+                st.write(t(lang, "say_lang"))
+                turn = s.setdefault(f"turn_{key}", 0)
+                audio = st.audio_input(t(lang, "say_lang_help"), key=f"mic_{key}{turn}")
     if audio:
         with st.spinner(t(lang, "thinking")):
             try:
@@ -216,9 +225,10 @@ def need_page(lang):
     # Big while we need the person to speak, small once the button to confirm matters more.
     with st.container(key="smallmic" if ready else "bigmic"):
         audio = st.audio_input(t(lang, "answer" if chat else "speak"), key=f"mic{s.turn}")
+        under_mic = st.empty()  # the hint, then "one moment" while we work
         if not ready:
-            st.html(f'<div class="tap"><b>{t(lang, "answer" if chat else "speak")}</b>'
-                    f'<span>{t(lang, "speak_sub")}</span></div>')
+            under_mic.html(f'<div class="tap"><b>{t(lang, "answer" if chat else "speak")}</b>'
+                           f'<span>{t(lang, "speak_sub")}</span></div>')
     with st.expander(t(lang, "rather_type"), icon=":material/keyboard:"), st.form(f"typing{s.turn}", border=False):
         typed = st.text_input(t(lang, "type"))
         sent = st.form_submit_button(t(lang, "send"))
@@ -227,7 +237,7 @@ def need_page(lang):
         slip = st.file_uploader(t(lang, "scan_file"), type=["jpg", "jpeg", "png", "pdf"], key=f"slip{s.turn}")
         read = st.button(t(lang, "scan_send"), type="primary", disabled=not slip, key=f"read{s.turn}")
     if audio or (sent and typed.strip()) or read:
-        with st.spinner(t(lang, "reading" if read else "thinking")):
+        with under_mic.container(horizontal_alignment="center"), st.spinner(t(lang, "reading" if read else "thinking")):
             take_turn(lang, None if read else audio, typed.strip() if sent and not read else "", slip if read else None)
         s.turn += 1  # a fresh microphone, so the same recording is not sent twice
         st.rerun()
@@ -238,7 +248,7 @@ def need_page(lang):
         st.rerun()
     if not chat:
         with st.container(key="donate"):
-            if st.button(f"**{t(lang, 'give')}**  \n{t(lang, 'donate_sub')}", icon=":material/volunteer_activism:",
+            if st.button(f"**{t(lang, 'give')}**  \n**{t(lang, 'donate_sub')}**", icon=":material/volunteer_activism:",
                          width="stretch"):
                 open_page("give")
     privacy(lang)
