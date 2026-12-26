@@ -6,8 +6,8 @@
 import sys
 from pathlib import Path
 
-from extract import reply_text
 from sarvam_api import extract_request, get_client, speak, transcribe
+from talk import reply as talk_reply
 
 SAMPLE = "அவசரம். என் அப்பாவுக்கு ஓ பாசிட்டிவ் இரத்தம் இரண்டு யூனிட் வேண்டும். டெமோ சிட்டி ஹாஸ்பிடல்."
 
@@ -26,7 +26,7 @@ def main():
     print(f"2. Saaras OK   -> [{language}] {text}")
     request = extract_request(client, text)
     print(f"3. 105B OK     -> {request}")
-    reply = reply_text(request, language)
+    reply, _ = talk_reply(request, language)
     Path("samples/reply.wav").write_bytes(speak(client, reply, language))
     print(f"4. Reply       -> {reply}\n                  (samples/reply.wav)")
 

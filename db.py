@@ -1,27 +1,32 @@
-"""SQLite storage: volunteers, requests and alerts."""
+"""SQLite storage. Spoken or typed words are never saved, only the confirmed request details."""
 import os
 import secrets
 import sqlite3
 from contextlib import closing
-from datetime import date
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS volunteers (
-  id INTEGER PRIMARY KEY, name TEXT NOT NULL, sex TEXT NOT NULL, age INTEGER NOT NULL,
-  weight_kg REAL NOT NULL, blood_group TEXT NOT NULL, last_donation TEXT,
-  medical_ok INTEGER NOT NULL, area TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL,
-  language TEXT NOT NULL, topic TEXT, active INTEGER NOT NULL DEFAULT 1);
+  id INTEGER PRIMARY KEY, token TEXT UNIQUE NOT NULL, name TEXT NOT NULL, sex TEXT NOT NULL, age INTEGER NOT NULL,
+  weight_kg REAL NOT NULL, blood_group TEXT NOT NULL, last_donation TEXT, medical_ok INTEGER NOT NULL,
+  area TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, language TEXT NOT NULL, topic TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',  -- pending until they accept, then on or off
+  checked_in TEXT, asked_on TEXT);
 CREATE TABLE IF NOT EXISTS requests (
-  id INTEGER PRIMARY KEY, blood_group TEXT NOT NULL, units INTEGER NOT NULL, component TEXT NOT NULL,
-  hospital TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created TEXT DEFAULT CURRENT_TIMESTAMP);
+  id INTEGER PRIMARY KEY, token TEXT UNIQUE NOT NULL, topic TEXT, language TEXT NOT NULL,
+  blood_group TEXT NOT NULL, units INTEGER NOT NULL, component TEXT NOT NULL, hospital TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open', closed_on TEXT);
 CREATE TABLE IF NOT EXISTS alerts (
-  request_id INTEGER NOT NULL, volunteer_id INTEGER NOT NULL, token TEXT UNIQUE NOT NULL,
-  km REAL, delivery TEXT NOT NULL, reply TEXT, PRIMARY KEY (request_id, volunteer_id));
+  id INTEGER PRIMARY KEY, request_id INTEGER NOT NULL, volunteer_id INTEGER NOT NULL, token TEXT UNIQUE NOT NULL,
+  km REAL, delivery TEXT, reply TEXT,      -- yes, no or donated
+  donated_on TEXT, care_day INTEGER, UNIQUE (request_id, volunteer_id));
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY, sent_on TEXT NOT NULL, kind TEXT NOT NULL, volunteer_id INTEGER, request_id INTEGER,
+  title TEXT NOT NULL, body TEXT NOT NULL, delivery TEXT NOT NULL);
 """
 
 
-def _run(sql, args=()):
-    with closing(sqlite3.connect(os.environ.get("DB_PATH", "data/app.db"))) as con:
+def run(sql, args=()):
+    with closing(sqlite3.connect(os.environ.get("DB_PATH", "data/bloodvoice.db"))) as con:
         con.row_factory = sqlite3.Row
         con.executescript(SCHEMA)
         with con:
@@ -29,29 +34,16 @@ def _run(sql, args=()):
             return [dict(r) for r in cur.fetchall()] if cur.description else cur.lastrowid
 
 
-def _insert(table, row):
-    cols = ", ".join(row)
-    return _run(f"INSERT INTO {table} ({cols}) VALUES ({', '.join('?' * len(row))})", tuple(row.values()))
+def insert(table, **row):
+    return run(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", tuple(row.values()))
 
 
-def add_volunteer(**row):
-    return _insert("volunteers", row)
+def update(table, row_id, **row):
+    run(f"UPDATE {table} SET {', '.join(k + ' = ?' for k in row)} WHERE id = ?", (*row.values(), row_id))
 
 
-def volunteers():
-    return _run("SELECT * FROM volunteers")
-
-
-def add_request(blood_group, units, component, hospital):
-    return _insert("requests", dict(blood_group=blood_group, units=units, component=component, hospital=hospital))
-
-
-def requests():
-    return _run("SELECT * FROM requests ORDER BY id DESC")
-
-
-def get_request(request_id):
-    rows = _run("SELECT * FROM requests WHERE id = ?", (request_id,))
+def one(table, column, value):
+    rows = run(f"SELECT * FROM {table} WHERE {column} = ?", (value,))
     return rows[0] if rows else None
 
 
@@ -59,30 +51,50 @@ def new_token():
     return secrets.token_urlsafe(16)
 
 
-def add_alert(request_id, volunteer_id, token, km, delivery):
-    return _insert("alerts", dict(request_id=request_id, volunteer_id=volunteer_id, token=token,
-                                  km=km, delivery=delivery))
+def new_topic():
+    return "bloodvoice-" + secrets.token_hex(10)
+
+
+def add_volunteer(**row):
+    return insert("volunteers", **{"token": new_token(), **row})
+
+
+def volunteers():
+    return run("SELECT * FROM volunteers")
+
+
+def add_request(blood_group, units, component, hospital, language="en-IN"):
+    return insert("requests", token=new_token(), topic=new_topic(), language=language, blood_group=blood_group,
+                  units=units, component=component, hospital=hospital)
+
+
+def requests():
+    return run("SELECT * FROM requests ORDER BY id DESC")
+
+
+def get_request(request_id):
+    return one("requests", "id", request_id)
 
 
 def alerts(request_id):
-    return _run("SELECT a.*, v.name, v.blood_group FROM alerts a JOIN volunteers v ON v.id = a.volunteer_id "
-                "WHERE request_id = ? ORDER BY km", (request_id,))
+    return run("SELECT a.*, v.name, v.blood_group FROM alerts a "
+               "LEFT JOIN volunteers v ON v.id = a.volunteer_id WHERE request_id = ? ORDER BY km", (request_id,))
 
 
-def get_alert(token):
-    rows = _run("SELECT a.*, v.language FROM alerts a JOIN volunteers v ON v.id = a.volunteer_id "
-                "WHERE token = ?", (token,))
-    return rows[0] if rows else None
+def counts(request_id):
+    """(alerted, coming, donated)"""
+    replies = [a["reply"] for a in alerts(request_id)]
+    return len(replies), replies.count("yes"), replies.count("donated")
 
 
-def set_reply(token, reply):
-    _run("UPDATE alerts SET reply = ? WHERE token = ?", (reply, token))
+def delete_volunteer(volunteer_id):
+    run("UPDATE alerts SET reply = 'no' WHERE volunteer_id = ? AND reply = 'yes'", (volunteer_id,))
+    run("DELETE FROM messages WHERE volunteer_id = ?", (volunteer_id,))
+    run("DELETE FROM volunteers WHERE id = ?", (volunteer_id,))
 
 
-def mark_donated(alert):
-    """Record the donation, which stops new alerts to this person until their gap has passed."""
-    set_reply(alert["token"], "donated")
-    _run("UPDATE volunteers SET last_donation = ? WHERE id = ?", (date.today().isoformat(), alert["volunteer_id"]))
-    done = sum(a["reply"] == "donated" for a in alerts(alert["request_id"]))
-    if done >= get_request(alert["request_id"])["units"]:
-        _run("UPDATE requests SET status = 'closed' WHERE id = ?", (alert["request_id"],))
+def delete_closed_before(day):
+    old = "SELECT id FROM requests WHERE status = 'closed' AND closed_on < ?"
+    run(f"DELETE FROM messages WHERE request_id IN ({old})", (day,))
+    run(f"DELETE FROM alerts WHERE request_id IN ({old})", (day,))
+    run("DELETE FROM requests WHERE status = 'closed' AND closed_on < ?", (day,))

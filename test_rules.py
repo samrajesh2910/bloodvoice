@@ -4,8 +4,10 @@ import pytest
 
 import db
 import push
-from extract import BLOOD_GROUPS, COMPONENTS, missing_fields, parse_reply, reply_text
+import updates
+from extract import BLOOD_GROUPS, COMPONENTS, SLIP_SCHEMA, clean, merge, missing_fields, parse_reply
 from rules import can_match, next_wave, plan, why_not
+from talk import SAY, reply
 from texts import COMPONENT, T
 
 TODAY = date.today()
@@ -18,7 +20,7 @@ RED_CELLS = {  # patient -> donors they can receive red cells from
 
 def person(**kw):
     return {"id": 1, "name": "x", "sex": "M", "age": 30, "weight_kg": 60, "blood_group": "O+", "last_donation": None,
-            "medical_ok": 1, "active": 1, "lat": 13.0, "lon": 80.2, "language": "en-IN", "topic": None, "area": "A", **kw}
+            "medical_ok": 1, "status": "on", "checked_in": TODAY.isoformat(), "lat": 13.0, "lon": 80.2, "language": "en-IN", "topic": None, "area": "A", **kw}
 
 
 def ago(days):
@@ -44,7 +46,7 @@ def test_no_alert_after_recent_donation(sex, days, ok, component):
     ({"weight_kg": 49}, "platelets", False), ({"weight_kg": 50}, "platelets", True),
     ({"age": 17}, "whole_blood", False), ({"age": 65, "last_donation": ago(400)}, "whole_blood", True),
     ({"age": 61}, "whole_blood", False), ({"age": 61, "last_donation": ago(400)}, "platelets", False),
-    ({"medical_ok": 0}, "whole_blood", False), ({"active": 0}, "whole_blood", False), ({}, "plasma", False)])
+    ({"medical_ok": 0}, "whole_blood", False), ({"status": "off"}, "whole_blood", False), ({"status": "pending"}, "whole_blood", False), ({}, "plasma", False)])
 def test_limits(change, component, ok):
     assert (why_not(person(**change), "O+", component, TODAY) is None) == ok
 
@@ -55,46 +57,178 @@ def test_location_priority():
               person(id=4, lat=13.5)]
     ranked, skipped = plan(people, req, PLACE, TODAY)
     assert [v["id"] for v in ranked] == [3, 2, 1]  # near ring first, same group first inside it
-    assert "km away" in skipped[0]["reason"]
+    assert skipped[0]["reason"] == ("far", 25)
     assert [v["id"] for v in next_wave(ranked, set(), 1)] == [3, 2]
     assert [v["id"] for v in next_wave(ranked, {2, 3}, 1)] == [1]
     assert next_wave(ranked, {1, 2, 3}, 1) == []
 
 
-def test_full_cycle(tmp_path, monkeypatch):
+@pytest.fixture
+def store(tmp_path, monkeypatch):
     monkeypatch.setenv("DB_PATH", str(tmp_path / "t.db"))
     monkeypatch.setenv("PUSH_MODE", "simulate")
-    row = {k: v for k, v in person().items() if k != "id"}
-    db.add_volunteer(**row)
-    db.add_volunteer(**{**row, "last_donation": ago(20)})
+
+    def add(**kw):
+        row = {k: v for k, v in person(**kw).items() if k != "id"}
+        return db.one("volunteers", "id", db.add_volunteer(**row))
+    return add
+
+
+def kinds(volunteer_id=None):
+    return [m["kind"] for m in db.run("SELECT * FROM messages") if m["volunteer_id"] == volunteer_id]
+
+
+def test_no_alert_until_accepted(store):
+    v = store(status="pending")
     rid = db.add_request("O+", 1, "whole_blood", "H")
+    assert push.send_wave(rid, [PLACE]) == 0
+    updates.accept(v)
     assert push.send_wave(rid, [PLACE]) == 1 and push.send_wave(rid, [PLACE]) == 0  # never twice
-    db.mark_donated(db.alerts(rid)[0])
+
+
+def test_donation_closes_request_and_tells_everyone(store):
+    a, b, c = store(), store(), store()
+    rid = db.add_request("O+", 1, "whole_blood", "H")
+    assert push.send_wave(rid, [PLACE]) == 3
+    alert = {x["volunteer_id"]: x for x in db.alerts(rid)}
+    assert updates.say_yes(alert[a["id"]])
+    assert not updates.say_yes(alert[b["id"]])  # one unit needed and someone is coming
+    updates.say_no(alert[c["id"]])
+    updates.donated(alert[a["id"]])
+    updates.donated(alert[a["id"]])  # tapping twice changes nothing
     assert db.get_request(rid)["status"] == "closed"
-    assert push.send_wave(db.add_request("O+", 1, "whole_blood", "H"), [PLACE]) == 0  # just donated
+    assert kinds(a["id"]) == ["alert", "donor care", "request met"]
+    assert kinds(b["id"]) == ["alert", "request met"]
+    assert kinds(c["id"]) == ["alert"]  # said no, so left in peace
+    assert kinds() == ["requester update", "requester update"]  # someone is coming, then complete
+    assert push.send_wave(db.add_request("O+", 1, "whole_blood", "H"), [PLACE]) == 2  # a has just donated
 
 
-def test_real_push_has_no_names(monkeypatch):
-    sent = {}
+def test_partial_then_family_closes_then_reopens(store):
+    a, b = store(), store()
+    rid = db.add_request("O+", 2, "whole_blood", "H")
+    push.send_wave(rid, [PLACE])
+    first, second = db.alerts(rid)
+    updates.say_yes(first), updates.say_yes(second)
+    updates.donated(first)
+    assert db.get_request(rid)["status"] == "open"
+    updates.close(db.get_request(rid))
+    assert kinds(second["volunteer_id"])[-1] == "request met"
+    updates.reopen(db.get_request(rid), 1)
+    r = db.get_request(rid)
+    assert (r["status"], r["units"], db.counts(rid)) == ("open", 2, (2, 0, 1))
+
+
+def test_care_messages_for_a_week(store):
+    v = store()
+    rid = db.add_request("O+", 1, "whole_blood", "H")
+    push.send_wave(rid, [PLACE])
+    updates.donated(db.alerts(rid)[0], TODAY)
+    sent = [d for d in range(0, 12) if updates.run_due(TODAY + timedelta(days=d))]
+    assert sent == [1, 3, 7]
+    assert kinds(v["id"]).count("donor care") == 4
+
+
+def test_check_in_and_pause(store):
+    v = store()
+
+    def status():
+        return db.one("volunteers", "id", v["id"])["status"]
+    assert updates.run_due(TODAY + timedelta(days=89)) == 0
+    assert updates.run_due(TODAY + timedelta(days=90)) == 1
+    assert updates.run_due(TODAY + timedelta(days=91)) == 0 and status() == "on"
+    updates.run_due(TODAY + timedelta(days=104))
+    assert status() == "off"
+
+
+def test_check_in_answered_stays_on(store):
+    v = store()
+    updates.run_due(TODAY + timedelta(days=90))
+    updates.accept(v, TODAY + timedelta(days=95))
+    assert updates.run_due(TODAY + timedelta(days=120)) == 0
+    assert db.one("volunteers", "id", v["id"])["status"] == "on"
+
+
+def test_deletion(store):
+    v = store()
+    rid = db.add_request("O+", 1, "whole_blood", "H")
+    push.send_wave(rid, [PLACE])
+    updates.say_yes(db.alerts(rid)[0])
+    db.delete_volunteer(v["id"])
+    assert db.volunteers() == [] and db.counts(rid) == (1, 0, 0) and kinds(v["id"]) == []
+    updates.close(db.get_request(rid), TODAY)
+    updates.run_due(TODAY + timedelta(days=30))
+    assert db.requests()
+    updates.run_due(TODAY + timedelta(days=31))
+    assert not db.requests() and not db.run("SELECT * FROM messages")
+
+
+def test_real_push_has_no_names(store, monkeypatch):
+    sent = []
 
     class Ok:
         def raise_for_status(self): pass
     monkeypatch.setenv("PUSH_MODE", "ntfy")
-    monkeypatch.setattr(push.httpx, "post", lambda url, **kw: sent.update(kw["json"]) or Ok())
-    v = person(name="Secret Name", topic="abc", language="ta-IN")
-    req = {"blood_group": "O+", "component": "platelets", "hospital": "H"}
-    assert push.deliver(v, req, 2.1, "tok") == "sent"
-    assert "Secret" not in str(sent) and sent["actions"][0]["url"].endswith("/?r=tok")
+    monkeypatch.setattr(push.httpx, "post", lambda url, **kw: sent.append(kw["json"]) or Ok())
+    store(name="Secret Name", topic="abc", language="ta-IN")
+    rid = db.add_request("O+", 1, "whole_blood", "H")
+    push.send_wave(rid, [PLACE])
+    updates.donated(db.alerts(rid)[0])
+    assert len(sent) == 4 and "Secret" not in str(sent)
+    assert "/?r=" in sent[0]["actions"][0]["url"]
 
 
-def test_every_text_exists_in_three_languages():
-    assert T["en-IN"].keys() == T["ta-IN"].keys() == T["hi-IN"].keys()
+def test_every_text_exists_and_fits():
+    import string
+    for table in (T, SAY):
+        assert all(table[lang].keys() == table["en-IN"].keys() for lang in table)
+        for key, english in table["en-IN"].items():
+            blanks = {f for _, f, _, _ in string.Formatter().parse(english) if f}
+            for lang in table:
+                assert {f for _, f, _, _ in string.Formatter().parse(table[lang][key]) if f} == blanks, (lang, key)
     assert all(set(COMPONENT[lang]) == set(COMPONENTS) for lang in T)
 
 
-def test_bad_ai_output_is_asked_again():
-    for bad in (None, "", "sorry", "{broken}", '{"blood_group":"O","units":0}'):
+def test_conversation():
+    empty = parse_reply(None)
+    for bad in ("", "sorry", "{broken}", '{"blood_group":"O","units":0}'):
         assert missing_fields(parse_reply(bad)) == ["blood_group", "units", "component", "hospital"]
-    good = parse_reply('```json\n{"blood_group":"o +","units":"2","component":"platelets","hospital":"H"}\n```')
+    r = merge(empty, parse_reply('{"blood_group":"o +","component":"whole_blood"}'))
+    assert reply(r, "en-IN")[1] == "units"
+    r = merge(r, parse_reply('{"units":"1"}'))
+    assert r["blood_group"] == "O+" and reply(r, "en-IN", first=False)[1] == "hospital"
+    r = merge(r, parse_reply('{"hospital":"Demo City Hospital","blood_group":"O-"}'))  # a correction
     for lang in T:
-        assert COMPONENT[lang]["platelets"] in reply_text(good, lang)
+        words, asking = reply(r, lang, first=False)
+        assert asking is None and SAY[lang]["-"] in words and "Demo City Hospital" in words
+    assert "1 unit of O negative whole blood at Demo City Hospital" in reply(r, "en-IN")[0]
+
+
+@pytest.mark.parametrize("written,group", [("B +ve", "B+"), ("O Positive", "O+"), ("AB Rh Negative", "AB-"), ("A1", None),
+                                           ("a-ve", "A-"), ("0+", "O+"), ("O", None), ("B−", "B-"), (None, None)])
+def test_blood_group_as_written_on_slips(written, group):
+    assert clean({"blood_group": written})["blood_group"] == group
+
+
+def test_slip():
+    assert set(SLIP_SCHEMA["properties"]) == {"blood_group", "units", "component", "hospital"}  # no personal details
+    r = clean({"blood_group": "B +ve", "units": 2.0, "component": "red_cells", "hospital": "H"})
+    words, asking = reply(r, "en-IN", slip=True)
+    assert asking is None and "I've read the slip." in words and "check these details against your slip" in words
+    assert reply(clean({}), "en-IN", heard_nothing=True, slip=True)[1] == "blood_group"
+
+
+def test_every_reason_has_words():
+    import re
+    from pathlib import Path
+    reasons = set(re.findall(r'\("([a-z0-9_]+)", ', Path("rules.py").read_text())) | {"pending", "paused"}
+    assert all(f"why_{r}" in T["en-IN"] for r in reasons - {"whole_blood"})
+
+
+def test_language_files_are_checked():
+    from make_languages import good, sentences
+    assert good("Go to {hospital}.", "{hospital} కి వెళ్ళండి.", "te-IN")
+    assert not good("Go to {hospital}.", "ఆసుపత్రికి వెళ్ళండి.", "te-IN")  # lost the hospital
+    assert not good("Go home.", "Go home.", "te-IN")  # not translated
+    assert not good("- a\n- b", "- అ", "te-IN")  # lost a line
+    assert sentences("en-IN").keys() == sentences("ta-IN").keys() == sentences("hi-IN").keys()

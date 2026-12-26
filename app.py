@@ -1,18 +1,19 @@
 import csv
-import hashlib
 import hmac
 import os
-import secrets
 from collections import Counter
 from datetime import date
 
 import streamlit as st
 
 import db
-from extract import BLOOD_GROUPS, COMPONENTS, reply_text
+import updates
+from extract import BLOOD_GROUPS, COMPONENTS, merge
+from make_demo import add_demo_volunteers
 from push import send_wave
-from rules import plan
-from sarvam_api import extract_request, get_client, speak, transcribe
+from rules import next_date, plan
+from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe
+from talk import reply
 from texts import COMPONENT, LANGUAGES, t
 
 
@@ -22,94 +23,248 @@ def load(path):
 
 
 HOSPITALS, AREAS = load("data/hospitals.csv"), load("data/areas.csv")
-st.set_page_config(page_title="BloodVoice", page_icon="🩸")
+NAMES = [h["name"] for h in HOSPITALS]
+DEMO = os.environ.get("DEMO_DATA", "") == "1"
+st.set_page_config(page_title="BloodVoice", page_icon="🩸", initial_sidebar_state="collapsed")
+st.html("""<style>
+.block-container {max-width: 620px; padding-top: 4.5rem;}
+.hello {background: linear-gradient(135deg, #FBE3D6, #FFF3E8); border-radius: 22px; padding: 1.3rem 1.5rem; margin-bottom: .4rem;}
+.hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.3;}
+.stButton button, .stFormSubmitButton button {min-height: 3rem; font-weight: 600;}
+</style>""")
 
 
-def reply_page(token):
-    """Opened from the button inside an alert."""
-    alert = db.get_alert(token)
-    if not alert:
-        st.error(t("en-IN", "bad_link"))
-        return
-    lang, req = alert["language"], db.get_request(alert["request_id"])
-    st.title("🩸 " + t(lang, "push_title").format(group=req["blood_group"]))
-    if alert["reply"] in ("yes", "donated"):
-        st.success(t(lang, "thanks_yes").format(hospital=req["hospital"]))
-        return
-    coming = sum(a["reply"] in ("yes", "donated") for a in db.alerts(req["id"]))
-    if req["status"] != "open" or coming >= req["units"]:
-        st.info(t(lang, "closed"))
-        return
-    if alert["reply"] == "no":
-        st.info(t(lang, "thanks_no"))
-    st.write(t(lang, "push_body").format(
-        component=COMPONENT[lang][req["component"]], hospital=req["hospital"], km=alert["km"]))
-    if st.button(t(lang, "can"), type="primary"):
-        db.set_reply(token, "yes")
+def hello(title, text):
+    st.html(f'<div class="hello"><b>{title}</b>{text}</div>')
+
+
+def privacy(lang):
+    st.caption("🔒 " + t(lang, "privacy"))
+    with st.expander(t(lang, "privacy_more")):
+        st.markdown(t(lang, "privacy_list"))
+
+
+@st.cache_resource
+def usage():
+    return Counter()
+
+
+def within_limit():
+    """Protects the Sarvam credits on a public link: 40 turns per visit, DAILY_LIMIT for everyone together."""
+    s = st.session_state
+    s.calls = s.get("calls", 0) + 1
+    usage()[date.today()] += 1
+    return s.calls <= 40 and usage()[date.today()] <= int(os.environ.get("DAILY_LIMIT", "300"))
+
+
+def language_bar(key, current="en-IN"):
+    """Choose a language from the list, or by saying it. Everything on the page follows."""
+    s = st.session_state
+    if f"switch_{key}" in s:
+        s[key] = s.pop(f"switch_{key}")
+    s.setdefault(key, current if current in LANGUAGES else "en-IN")
+
+    def chosen():
+        s[f"chosen_{key}"] = True
+
+    with st.container(horizontal=True, vertical_alignment="center"):
+        lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=LANGUAGES.get, on_change=chosen,
+                            label_visibility="collapsed")
+        with st.popover("🎤", help=t(lang, "say_lang")):
+            st.write(t(lang, "say_lang"))
+            turn = s.setdefault(f"turn_{key}", 0)
+            audio = st.audio_input(t(lang, "say_lang_help"), key=f"mic_{key}{turn}")
+    if audio:
+        with st.spinner(t(lang, "thinking")):
+            try:
+                found = spoken_language(get_client(), audio.getvalue(), audio.name) if within_limit() else None
+            except Exception as e:
+                print("Language not recognised:", e)
+                found = None
+        s[f"turn_{key}"] += 1
+        if found:
+            s[f"switch_{key}"] = found
+            chosen()
+        else:
+            s.lang_problem = True
         st.rerun()
-    if st.button(t(lang, "cannot")):
-        db.set_reply(token, "no")
+    if s.pop("lang_problem", None):
+        st.warning(t(lang, "lang_unclear"))
+    return lang
+
+
+def saved_language(table, row):
+    """The language bar on a private page. A change is saved, so later messages use it too."""
+    lang = language_bar(f"lang_{table}{row['id']}", row["language"])
+    if lang != row["language"]:
+        db.update(table, row["id"], language=lang)
         st.rerun()
+    return lang
+
+
+def go(**params):
+    st.query_params.clear()
+    st.query_params.update(params)
+    st.rerun()
+
+
+# ---------- Asking for blood ----------
+
+def take_turn(lang, audio=None, typed="", slip=None):
+    """One turn of the conversation: understand what was said or shown, then reply aloud."""
+    s = st.session_state
+    old = s.get("req") or {}
+    if not within_limit():
+        s.problem = t(lang, "busy")
+        return
+    try:
+        client = get_client()
+        if slip:
+            said = "📄 " + t(lang, "slip_sent")
+            try:
+                new = read_slip(client, slip.getvalue(), slip.type == "application/pdf")
+            except Exception as e:
+                print("Slip not read:", e)
+                new = {k: None for k in ("blood_group", "units", "component", "hospital", "urgency")}
+        else:
+            said, heard = (typed, lang) if typed else transcribe(client, audio.getvalue(), audio.name)
+            # Follow the language of the first message, unless they have already picked one.
+            if not old and heard in LANGUAGES and not s.get("chosen_language"):
+                lang = s.switch_language = heard
+            new = extract_request(client, said, s.get("question", ""))
+        s.req = merge(old, new)
+        nothing = not any(new[k] for k in ("blood_group", "units", "component", "hospital"))
+        words, asking = reply(s.req, lang, not old, nothing, slip=bool(slip))
+    except Exception as e:
+        print("Turn failed:", e)
+        s.problem = str(e) if "SARVAM_API_KEY" in str(e) else t(lang, "sorry")
+        return
+    try:
+        s.voice = speak(client, words, lang)
+    except Exception as e:
+        print("Voice failed:", e)
+        s.voice = None  # the written reply is enough to carry on
+    s.question = words if asking else ""
+    s.chat = s.get("chat", []) + [("user", said), ("assistant", words)]
+    s.chat_language = lang
 
 
 def need_page(lang):
-    audio = st.audio_input(t(lang, "record"))
-    typed = st.text_area(t(lang, "type"))
-    if st.button(t(lang, "send"), type="primary", disabled=not (audio or typed.strip())):
-        try:
-            with st.spinner("..."):
-                client = get_client()
-                text, spoken = (typed, lang) if typed.strip() else transcribe(client, audio.getvalue(), audio.name)
-                req = extract_request(client, text)
-                reply = reply_text(req, spoken)
-        except Exception as e:
-            st.error(f"That didn't work: {e}")
-            return
-        try:
-            voice = speak(client, reply, spoken)
-        except Exception:
-            voice = None  # the written reply is enough to carry on
-        st.session_state.update(req=req, text=text, reply=reply, voice=voice, sent=None,
-                                key=hashlib.sha256(os.urandom(8)).hexdigest())
     s = st.session_state
-    if "req" not in s:
-        return
+    s.setdefault("turn", 0)
+    chat = s.get("chat", [])
+    if chat and s.chat_language != lang:  # language changed part-way: say the last thing again in the new one
+        words, asking = reply(s.req, lang, first=False)
+        chat[-1], s.voice, s.chat_language = ("assistant", words), None, lang
+        s.question = words if asking else ""
+    if not chat:
+        hello(t(lang, "hello"), t(lang, "hello_sub"))
+    for who, words in chat[-4:]:
+        st.chat_message(who, avatar="🩸" if who == "assistant" else "🙂").write(words)
+    if chat and s.get("voice"):
+        st.audio(s.voice, format="audio/wav", autoplay=True)
+    if s.get("problem"):
+        st.error(s.pop("problem"))
 
-    st.subheader(t(lang, "heard"))
-    st.write(s.text)
-    st.info(s.reply)
-    if s.voice:
-        st.audio(s.voice, format="audio/wav")
+    if chat and not s.question:
+        confirm_request(lang)
 
-    st.subheader(t(lang, "check"))
-    names = [h["name"] for h in HOSPITALS]
-    heard = next((n for n in names if n.lower() == (s.req["hospital"] or "").lower()), None)
+    audio = st.audio_input(t(lang, "answer" if chat else "speak"), key=f"mic{s.turn}")
+    with st.expander(t(lang, "rather_type")), st.form(f"typing{s.turn}", border=False):
+        typed = st.text_input(t(lang, "type"))
+        sent = st.form_submit_button(t(lang, "send"))
+    with st.expander(t(lang, "scan")):
+        st.caption(t(lang, "scan_help"))
+        slip = st.file_uploader(t(lang, "scan_file"), type=["jpg", "jpeg", "png", "pdf"], key=f"slip{s.turn}")
+        read = st.button(t(lang, "scan_send"), type="primary", disabled=not slip, key=f"read{s.turn}")
+    if audio or (sent and typed.strip()) or read:
+        with st.spinner(t(lang, "reading" if read else "thinking")):
+            take_turn(lang, None if read else audio, typed.strip() if sent and not read else "", slip if read else None)
+        s.turn += 1  # a fresh microphone, so the same recording is not sent twice
+        st.rerun()
+    if chat and st.button(t(lang, "restart")):
+        for k in ("chat", "req", "question", "voice"):
+            s.pop(k, None)
+        s.turn += 1
+        st.rerun()
+    privacy(lang)
+
+
+def confirm_request(lang):
+    s = st.session_state
+    heard = next((n for n in NAMES if n.lower() == s.req["hospital"].lower()), None)
+    card = st.container(border=True)
 
     def pick(label, options, value, **kw):
         return st.selectbox(t(lang, label), options, index=options.index(value) if value else None,
-                            placeholder=t(lang, "choose"), key=label + s.key, disabled=s.sent is not None, **kw)
+                            placeholder=t(lang, "choose"), key=f"{label}{s.turn}", **kw)
 
-    group = pick("group", BLOOD_GROUPS, s.req["blood_group"])
-    units = st.number_input(t(lang, "units"), 1, 20, value=s.req["units"], key="units" + s.key,
-                            disabled=s.sent is not None)
-    component = pick("component", COMPONENTS, s.req["component"], format_func=COMPONENT[lang].get)
-    hospital = pick("hospital", names, heard)
-    if component == "plasma":
-        st.error(t(lang, "plasma"))
-        return
-    if s.sent is None:
-        ready = all([group, units, component, hospital])
-        sure = st.checkbox(t(lang, "confirm"), key=f"ok{s.key}{group}{units}{component}{hospital}", disabled=not ready)
-        if st.button(t(lang, "alert"), type="primary", disabled=not (ready and sure)):
-            s.sent = send_wave(db.add_request(group, units, component, hospital), HOSPITALS)
+    with st.expander(t(lang, "change"), expanded=heard is None):
+        group = pick("group", BLOOD_GROUPS, s.req["blood_group"])
+        units = st.number_input(t(lang, "units"), 1, 20, value=s.req["units"], key=f"units{s.turn}")
+        component = pick("component", COMPONENTS, s.req["component"], format_func=COMPONENT[lang].get)
+        hospital = pick("hospital", NAMES, heard)
+    with card:
+        st.markdown(f"**{t(lang, 'your_request')}**")
+        st.markdown(f"### {group or '?'} · {units or '?'} × {COMPONENT[lang].get(component, '?')}")
+        st.markdown(f"📍 {hospital or t(lang, 'choose') + ': ' + t(lang, 'hospital')}")
+        if component == "plasma":
+            st.error(t(lang, "plasma"))
+        elif st.button(t(lang, "alert"), type="primary", width="stretch",
+                       disabled=not all([group, units, component, hospital])):
+            request_id = db.add_request(group, units, component, hospital, lang)
+            send_wave(request_id, HOSPITALS)
+            for k in ("chat", "req", "question", "voice"):
+                s.pop(k, None)
+            go(q=db.get_request(request_id)["token"])
+
+
+@st.fragment(run_every=15)
+def live_counts(request_id, lang):
+    with st.container(horizontal=True):
+        for label, n in zip(("alerted", "coming", "donated"), db.counts(request_id)):
+            st.metric(t(lang, label), n)
+
+
+def track_page(token):
+    """The family's private page for one request."""
+    req = db.one("requests", "token", token)
+    if not req:
+        return st.error(t(language_bar("language", browser_language()), "bad_link"))
+    lang = saved_language("requests", req)
+    is_open = req["status"] == "open"
+    n = db.counts(req["id"])[0]
+    hello(t(lang, "track"), t(lang, "closed_q") if not is_open else
+          t(lang, "sent_ok").format(n=n) if n else t(lang, "nobody"))
+    st.markdown(f"### {req['blood_group']} · {req['units']} × {COMPONENT[lang][req['component']]}")
+    st.markdown(f"📍 {req['hospital']}")
+    live_counts(req["id"], lang)
+    if is_open:
+        if st.button(t(lang, "solved"), type="primary", width="stretch"):
+            updates.close(req)
             st.rerun()
-    elif s.sent:
-        st.success(t(lang, "alerted").format(n=s.sent))
+        if st.button(t(lang, "more"), width="stretch"):
+            if send_wave(req["id"], HOSPITALS):
+                st.rerun()
+            st.info(t(lang, "more_none"))
+        st.info(t(lang, "keep_page"))
+        with st.expander(t(lang, "phone_updates")):
+            st.write(t(lang, "ntfy"))
+            st.code(req["topic"], language=None)
     else:
-        st.warning(t(lang, "nobody"))
+        more = st.number_input(t(lang, "how_many"), 1, 20, value=1)
+        if st.button(t(lang, "still"), width="stretch"):
+            updates.reopen(req, more)
+            send_wave(req["id"], HOSPITALS)
+            st.rerun()
+    if st.button(t(lang, "home")):
+        go()
 
+
+# ---------- Volunteers ----------
 
 def give_page(lang):
+    hello(t(lang, "give_hello"), t(lang, "give_sub"))
     before = st.checkbox(t(lang, "before"))
     with st.form("register"):
         name = st.text_input(t(lang, "name"))
@@ -123,67 +278,198 @@ def give_page(lang):
         health = st.radio(t(lang, "health"), ["no", "yes"], index=None, format_func=lambda x: t(lang, x))
         st.caption(t(lang, "health_list"))
         consent = st.checkbox(t(lang, "consent"))
-        done = st.form_submit_button(t(lang, "register"), type="primary")
+        done = st.form_submit_button(t(lang, "register"), type="primary", width="stretch")
+    privacy(lang)
     if not done:
         return
     if not all([name.strip(), sex, age, weight, group, area, health, consent]) or (before and not last):
         st.error(t(lang, "fill"))
         return
     place = next(a for a in AREAS if a["name"] == area)
-    topic = "bloodvoice-" + secrets.token_hex(10)
     # Only "clear" or "needs a check" is saved, never which condition.
-    db.add_volunteer(name=name.strip(), sex=sex, age=age, weight_kg=weight, blood_group=group,
-                     last_donation=last.isoformat() if last else None, medical_ok=int(health == "no"),
-                     area=area, lat=float(place["lat"]), lon=float(place["lon"]), language=lang, topic=topic)
-    st.success(t(lang, "ok")) if health == "no" else st.warning(t(lang, "hold"))
-    st.write(t(lang, "ntfy"))
-    st.code(topic, language=None)
+    new_id = db.add_volunteer(name=name.strip(), sex=sex, age=age, weight_kg=weight, blood_group=group,
+                              last_donation=last.isoformat() if last else None, medical_ok=int(health == "no"),
+                              area=area, lat=float(place["lat"]), lon=float(place["lon"]), language=lang,
+                              topic=db.new_topic())
+    go(v=db.one("volunteers", "id", new_id)["token"])
 
 
-def organiser_page():
+def volunteer_page(token):
+    """A volunteer's private page: accept, pause, or delete everything."""
+    v = db.one("volunteers", "token", token)
+    if st.session_state.pop("deleted", None):
+        return st.success(t(st.session_state.get("deleted_lang", "en-IN"), "deleted"))
+    if not v:
+        return st.error(t(language_bar("language", browser_language()), "bad_link"))
+    lang = saved_language("volunteers", v)
+
+    if v["status"] == "pending":
+        hello(t(lang, "setup"), t(lang, "setup_sub"))
+        st.markdown(t(lang, "setup_list"))
+        st.write(t(lang, "ntfy"))
+        st.code(v["topic"], language=None)
+        if st.button(t(lang, "accept"), type="primary", width="stretch"):
+            updates.accept(v)
+            st.rerun()
+        if st.button(t(lang, "not_now"), width="stretch"):
+            updates.pause(v)
+            st.rerun()
+    elif v["status"] == "on":
+        hello("🩸", t(lang, "still_happy" if v["asked_on"] else "on"))
+        if v["asked_on"] and st.button(t(lang, "still_yes"), type="primary", width="stretch"):
+            updates.accept(v)
+            st.rerun()
+        if st.button(t(lang, "pause"), width="stretch"):
+            updates.pause(v)
+            st.rerun()
+    else:
+        hello("🩸", t(lang, "off"))
+        if st.button(t(lang, "resume"), type="primary", width="stretch"):
+            updates.accept(v)
+            st.rerun()
+
+    if not v["medical_ok"]:
+        st.warning(t(lang, "hold"))
+    free = next_date(v)
+    if free and free > date.today():
+        st.info(t(lang, "rest_until").format(date=free.strftime("%d-%m-%Y")))
+    privacy(lang)
+    with st.expander(t(lang, "delete")):
+        if st.button(t(lang, "delete_sure")):
+            db.delete_volunteer(v["id"])
+            st.session_state.update(deleted=True, deleted_lang=lang)
+            st.rerun()
+
+
+def reply_page(token):
+    """Opened from the button inside an alert."""
+    alert = db.one("alerts", "token", token)
+    v = alert and db.one("volunteers", "id", alert["volunteer_id"])
+    if not v:
+        return st.error(t(language_bar("language", browser_language()), "bad_link"))
+    lang, req = saved_language("volunteers", v), db.get_request(alert["request_id"])
+    _, coming, donated = db.counts(req["id"])
+
+    def button(label, action, **kw):
+        if st.button(t(lang, label), width="stretch", **kw):
+            action(alert)
+            st.rerun()
+
+    if alert["reply"] == "donated":
+        hello(t(lang, "care0_title"), t(lang, "care0_body"))
+    elif alert["reply"] == "yes" and req["status"] == "open":
+        hello("🩸 " + req["blood_group"], t(lang, "thanks_yes").format(hospital=req["hospital"]))
+        st.write(t(lang, "after_gave"))
+        button("gave", updates.donated, type="primary")
+        button("cannot_now", updates.say_no)
+    elif req["status"] != "open" or coming + donated >= req["units"]:
+        hello("🩸", t(lang, "closed"))
+        if alert["reply"] == "yes":
+            st.write(t(lang, "already_gave"))
+            button("gave", updates.donated)
+    else:
+        hello(t(lang, "need_title").format(group=req["blood_group"]), t(lang, "need_body").format(
+            component=COMPONENT[lang][req["component"]], hospital=req["hospital"], km=alert["km"]))
+        button("can", updates.say_yes, type="primary")
+        if alert["reply"] == "no":
+            st.info(t(lang, "thanks_no"))
+        else:
+            button("cannot", updates.say_no)
+    st.link_button(t(lang, "pause"), f"/?v={v['token']}")
+
+
+# ---------- Organiser ----------
+
+def organiser_page(lang):
     pin = os.environ.get("ORGANISER_PIN", "").strip()
     if not pin:
-        st.info("Set ORGANISER_PIN in .env to use this page.")
-        return
-    entered = st.text_input("PIN", type="password")
+        return st.info(t(lang, "pin_set"))
+    entered = st.text_input(t(lang, "pin"), type="password", key="pin")
     if not hmac.compare_digest(entered.encode(), pin.encode()):
         if entered:
-            st.error("Wrong PIN")
+            st.error(t(lang, "pin_wrong"))
         return
+    requests_tab, health_tab, messages_tab = st.tabs([t(lang, k) for k in ("tab_requests", "tab_health", "tab_messages")])
+    with requests_tab:
+        organiser_requests(lang)
+    with health_tab:
+        waiting = [v for v in db.volunteers() if not v["medical_ok"]]
+        st.caption(t(lang, "health_note"))
+        for v in waiting[:20]:
+            if st.button(t(lang, "clear_one").format(name=v["name"], group=v["blood_group"]), key=f"clear{v['id']}"):
+                db.update("volunteers", v["id"], medical_ok=1)
+                st.rerun()
+        if len(waiting) > 20:
+            st.caption(t(lang, "and_more").format(n=len(waiting) - 20))
+    with messages_tab:
+        day = date.today()
+        if os.environ.get("PUSH_MODE", "simulate") != "ntfy":
+            day = st.date_input(t(lang, "test_day"), value=day, key="test_day")
+        if st.button(t(lang, "run_due"), key="run_due"):
+            st.success(t(lang, "run_done").format(n=updates.run_due(day)))
+        rows = db.run("SELECT * FROM messages ORDER BY id DESC LIMIT 100")
+        table(lang, [{"date": m["sent_on"], "kind": t(lang, "k_" + m["kind"].replace(" ", "_").replace("-", "_")),
+                      "title": m["title"], "message": m["body"], "alert": t(lang, "d_" + m["delivery"])} for m in rows])
+
+
+def table(lang, rows):
+    st.dataframe([{t(lang, f"col_{k}"): v for k, v in row.items()} for row in rows], hide_index=True)
+
+
+def organiser_requests(lang):
     reqs = db.requests()
     if not reqs:
-        st.caption("No requests yet.")
-        return
-    req = st.selectbox("Request", reqs, format_func=lambda r: (
-        f"#{r['id']}  {r['blood_group']}  {r['units']} x {r['component'].replace('_', ' ')}  "
-        f"{r['hospital']}  ({r['status']})"))
-    sent = db.alerts(req["id"])
-    cols = st.columns(3)
-    cols[0].metric("Alerted", len(sent))
-    cols[1].metric("Coming", sum(a["reply"] == "yes" for a in sent))
-    cols[2].metric("Donated", sum(a["reply"] == "donated" for a in sent))
-    if req["status"] == "open" and st.button("Alert the next nearest group"):
+        return st.caption(t(lang, "no_requests"))
+    req = st.selectbox(t(lang, "request"), reqs, key="organiser_request", format_func=lambda r: (
+        f"#{r['id']}  {r['blood_group']}  {r['units']} × {COMPONENT[lang][r['component']]}  "
+        f"{r['hospital']}  ({t(lang, 's_' + r['status'])})"))
+    if req["status"] == "open" and st.button(t(lang, "next_group")):
         n = send_wave(req["id"], HOSPITALS)
-        st.toast(f"{n} more alerted" if n else "Nobody left to alert, or enough people are coming")
-        sent = db.alerts(req["id"])
-    st.dataframe([{"Volunteer": a["name"], "Group": a["blood_group"], "Distance (km)": a["km"],
-                   "Alert": a["delivery"], "Reply": a["reply"] or "waiting"} for a in sent], hide_index=True)
+        st.toast(t(lang, "n_more").format(n=n) if n else t(lang, "more_none"))
+    live_counts(req["id"], lang)
+    sent = db.alerts(req["id"])
+    table(lang, [{"volunteer": a["name"] or t(lang, "removed"), "group": a["blood_group"], "km": a["km"],
+                  "alert": t(lang, f"d_{a['delivery']}"), "reply": t(lang, f"r_{a['reply'] or 'waiting'}")} for a in sent])
     for a in (a for a in sent if a["reply"] == "yes"):
-        if st.button(f"{a['name']} has donated", key=a["token"]):
-            db.mark_donated(a)
+        if st.button(t(lang, "has_donated").format(name=a["name"]), key=a["token"]):
+            updates.donated(a)
             st.rerun()
     place = next(h for h in HOSPITALS if h["name"] == req["hospital"])
     _, skipped = plan(db.volunteers(), req, place)
-    with st.expander(f"{len(skipped)} volunteers not eligible right now, and why"):
-        st.dataframe([{"Reason": r, "People": n} for r, n in Counter(v["reason"] for v in skipped).most_common()],
-                     hide_index=True)
+    with st.expander(t(lang, "skipped").format(n=len(skipped))):
+        table(lang, [{"reason": t(lang, f"why_{reason}").format(n=n), "people": people}
+                     for (reason, n), people in Counter(v["reason"] for v in skipped).most_common()])
 
 
-if token := st.query_params.get("r"):
-    reply_page(token)
+# ---------- Start ----------
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def hourly_follow_ups():
+    """Runs at most once an hour, when someone has the app open."""
+    return updates.run_due()
+
+
+def browser_language():
+    """Start in the language of the person's phone or computer, if the app has it."""
+    return next((c for c in LANGUAGES if c[:2] == (st.context.locale or "")[:2].replace("or", "od")), "en-IN")
+
+
+if DEMO:
+    add_demo_volunteers()
+hourly_follow_ups()
+params = st.query_params
+if "r" in params:
+    reply_page(params["r"])
+elif "q" in params:
+    track_page(params["q"])
+elif "v" in params:
+    volunteer_page(params["v"])
 else:
-    lang = LANGUAGES[st.sidebar.selectbox("Language / மொழி / भाषा", list(LANGUAGES))]
-    page = st.sidebar.radio("Menu", ["need", "give", "organiser"], format_func=lambda p: t(lang, p),
-                            label_visibility="collapsed")
-    st.title("🩸 BloodVoice")
-    {"need": lambda: need_page(lang), "give": lambda: give_page(lang), "organiser": organiser_page}[page]()
+    st.markdown("### 🩸 BloodVoice")
+    lang = language_bar("language", browser_language())
+    if DEMO:
+        st.caption("ℹ️ " + t(lang, "demo_note"))
+    page = st.segmented_control("BloodVoice", ["need", "give", "organiser"], default="need", key="page",
+                                width="stretch", format_func=lambda p: t(lang, p),
+                                label_visibility="collapsed") or "need"
+    {"need": need_page, "give": give_page, "organiser": organiser_page}[page](lang)

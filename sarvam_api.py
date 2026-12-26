@@ -1,24 +1,40 @@
-"""All calls to Sarvam live here: Saaras (speech to text), Sarvam 105B (LLM), Bulbul (text to speech)."""
+"""All calls to Sarvam live here: Saaras (speech to text), Sarvam 105B (LLM), Bulbul (text to speech)
+and Document AI (reading hospital slips)."""
 import base64
+import io
+import json
 import os
+import re
+import time
 
 from dotenv import load_dotenv
+from PIL import Image, ImageOps
 from sarvamai import SarvamAI
 
-from extract import SYSTEM_PROMPT, parse_reply
+from extract import SLIP_SCHEMA, SYSTEM_PROMPT, clean, parse_reply
+from texts import ALL_LANGUAGES, LANGUAGES
 
 load_dotenv()
 
 STT_MODEL = "saaras:v4"
 LLM_MODEL = "sarvam-105b"
-TTS_MODEL = "bulbul:v4-flash"
 
-# Voices that speak each language. More: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
-SPEAKERS = {
-    "ta-IN": "gokul_ta_narration",
-    "hi-IN": "ritu_hi_customer",
-    "en-IN": "simran_en_customer",
+# Warm, conversational voices. More: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
+# Bulbul v4 Flash has no Malayalam or Odia voice yet, so those two use v3.
+VOICES = {
+    "en-IN": ("bulbul:v4-flash", "sanchita_en_companion"),
+    "ta-IN": ("bulbul:v4-flash", "gokul_ta_narration"),
+    "hi-IN": ("bulbul:v4-flash", "roopa_hi_companion"),
+    "te-IN": ("bulbul:v4-flash", "kavitha_te_conversation"),
+    "kn-IN": ("bulbul:v4-flash", "chaitra_kn_conversation"),
+    "mr-IN": ("bulbul:v4-flash", "ishita_mr_conversational"),
+    "bn-IN": ("bulbul:v4-flash", "roopa_bn_conversational"),
+    "gu-IN": ("bulbul:v4-flash", "pooja_gu_conversational"),
+    "pa-IN": ("bulbul:v4-flash", "anand_pa_conversation"),
+    "ml-IN": ("bulbul:v3", "ritu"),
+    "od-IN": ("bulbul:v3", "ritu"),
 }
+PACE = 0.95  # a little slower than normal, for someone under stress
 
 
 def get_client() -> SarvamAI:
@@ -36,8 +52,10 @@ def transcribe(client, audio: bytes, filename: str = "voice.wav"):
     return r.transcript, (r.language_code or "en-IN")
 
 
-def extract_request(client, text: str) -> dict:
-    """Free text in any language -> checked request fields."""
+def extract_request(client, text: str, question: str = "") -> dict:
+    """Free text in any language -> checked request fields. `question` is what the app just asked, if anything."""
+    if question:
+        text = f"App's last question: {question}\nPerson's answer: {text}"
     r = client.chat.completions_v2(
         model=LLM_MODEL,
         temperature=0,
@@ -52,13 +70,71 @@ def extract_request(client, text: str) -> dict:
 
 def speak(client, text: str, language: str) -> bytes:
     """Text -> WAV bytes."""
-    if language not in SPEAKERS:
+    if language not in VOICES:
         language = "en-IN"
+    model, speaker = VOICES[language]
     r = client.text_to_speech.convert(
         text=text,
         language_code=language,
-        model=TTS_MODEL,
-        speaker=SPEAKERS[language],
+        model=model,
+        speaker=speaker,
+        pace=PACE,
         output_audio_codec="wav",
     )
     return base64.b64decode(r.audios[0])
+
+
+def ask_json(client, instructions: str, text: str, **options) -> dict:
+    """One question to Sarvam 105B that must come back as a JSON object."""
+    r = client.chat.completions_v2(
+        model=LLM_MODEL, temperature=0, response_format={"type": "json_object"},
+        messages=[{"role": "system", "content": instructions}, {"role": "user", "content": text}], **options)
+    match = re.search(r"\{.*\}", r.choices[0].message.content or "", re.DOTALL)
+    return json.loads(match.group(0)) if match else {}
+
+
+def named_language(text: str):
+    """The language named in the text, if it is one the app has."""
+    for code in LANGUAGES:
+        if any(name.lower() in text.lower() for name in ALL_LANGUAGES[code]):
+            return code
+    return None
+
+
+def spoken_language(client, audio: bytes, filename: str = "voice.wav"):
+    """Someone says 'Telugu', or just speaks Telugu -> te-IN. None if we cannot tell."""
+    text, heard = transcribe(client, audio, filename)
+    if code := named_language(text):
+        return code
+    choices = {code: ALL_LANGUAGES[code][0] for code in LANGUAGES}
+    answer = ask_json(client, f'Which of these languages does the person name? {json.dumps(choices)} '
+                              'Return {"code": "..."}, or {"code": null} if they do not name one.', text).get("code")
+    return answer if answer in LANGUAGES else heard if heard in LANGUAGES else None
+
+
+def _safe_photo(data: bytes) -> bytes:
+    """Turn the photo upright, shrink it, and drop hidden details such as the GPS location."""
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    image.thumbnail((2400, 2400))
+    out = io.BytesIO()
+    image.save(out, "JPEG", quality=90)
+    return out.getvalue()
+
+
+def read_slip(client, data: bytes, is_pdf=False, wait_seconds=75) -> dict:
+    """Photo or PDF of a hospital slip -> checked request fields. The app does not save the file."""
+    file = ("slip.pdf", data, "application/pdf") if is_pdf else ("slip.jpg", _safe_photo(data), "image/jpeg")
+    end, found = time.time() + wait_seconds, clean({})
+    for options in ({"language": "en-IN"}, {}):  # most slips are in English; if nothing is found, try Indian scripts
+        job = client.doc_ai.extract(file=[file], schema=json.dumps(SLIP_SCHEMA), output_format="json", **options)
+        status = job.status
+        while status not in ("completed", "partially_completed", "failed", "rejected"):
+            if time.time() > end:
+                raise TimeoutError("Reading the slip took too long")
+            time.sleep(2)
+            status = client.doc_ai.get_status(job_id=job.job_id).status
+        if status in ("completed", "partially_completed"):
+            found = clean(client.doc_ai.get_results(job_id=job.job_id).result or {})
+        if any(found.values()):
+            break
+    return found

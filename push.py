@@ -1,9 +1,9 @@
-"""Push alerts. PUSH_MODE=simulate only records them; PUSH_MODE=ntfy sends real ones through ntfy.sh.
+"""Sends messages. PUSH_MODE=simulate only records them; PUSH_MODE=ntfy sends real ones through ntfy.sh.
 
-A volunteer installs the free ntfy app and subscribes to their own private channel.
-Alerts never include the patient's or the volunteer's name.
+Messages never include anyone's name.
 """
 import os
+from datetime import date
 
 import httpx
 
@@ -12,36 +12,40 @@ from rules import next_wave, plan
 from texts import COMPONENT, t
 
 
-def deliver(volunteer, request, km, token) -> str:
-    """Return sent, simulated or failed."""
-    if os.environ.get("PUSH_MODE", "simulate") != "ntfy" or not volunteer["topic"]:
-        return "simulated"
-    lang = volunteer["language"]
-    try:
-        httpx.post("https://ntfy.sh/", timeout=10, json={
-            "topic": volunteer["topic"],
-            "title": t(lang, "push_title").format(group=request["blood_group"]),
-            "message": t(lang, "push_body").format(
-                component=COMPONENT[lang][request["component"]], hospital=request["hospital"], km=km),
-            "priority": 5,
-            "actions": [{"action": "view", "label": t(lang, "push_button"),
-                         "url": f"{os.environ.get('APP_URL', 'http://localhost:8501').rstrip('/')}/?r={token}"}],
-        }).raise_for_status()
-        return "sent"
-    except httpx.HTTPError:
-        return "failed"
+def notify(kind, person, key, link="", *, volunteer_id=None, request_id=None, today=None, urgent=False, **words):
+    """Send one message in the person's language and keep a record. Returns sent, simulated or failed."""
+    lang = person["language"]
+    title, body = (t(lang, f"{key}_{part}").format(**words) for part in ("title", "body"))
+    delivery = "simulated"
+    if os.environ.get("PUSH_MODE", "simulate") == "ntfy" and person["topic"]:
+        data = {"topic": person["topic"], "title": title, "message": body, "priority": 5 if urgent else 3}
+        if link:
+            url = f"{os.environ.get('APP_URL', 'http://localhost:8501').rstrip('/')}/?{link}"
+            data["actions"] = [{"action": "view", "label": t(lang, "open"), "url": url}]
+        try:
+            httpx.post("https://ntfy.sh/", timeout=10, json=data).raise_for_status()
+            delivery = "sent"
+        except httpx.HTTPError:
+            delivery = "failed"
+    db.insert("messages", sent_on=(today or date.today()).isoformat(), kind=kind, volunteer_id=volunteer_id,
+              request_id=request_id, title=title, body=body, delivery=delivery)
+    return delivery
 
 
 def send_wave(request_id, hospitals) -> int:
     """Alert the next nearest group of eligible volunteers. Nobody is alerted twice for one request."""
     request = db.get_request(request_id)
-    accepted = [a for a in db.alerts(request_id) if a["reply"] in ("yes", "donated")]
-    if request["status"] != "open" or len(accepted) >= request["units"]:
+    _, coming, donated = db.counts(request_id)
+    if request["status"] != "open" or coming + donated >= request["units"]:
         return 0
     place = next(h for h in hospitals if h["name"] == request["hospital"])
     ranked, _ = plan(db.volunteers(), request, place)
     wave = next_wave(ranked, {a["volunteer_id"] for a in db.alerts(request_id)}, request["units"])
     for v in wave:
         token = db.new_token()
-        db.add_alert(request_id, v["id"], token, v["km"], deliver(v, request, v["km"], token))
+        alert_id = db.insert("alerts", request_id=request_id, volunteer_id=v["id"], token=token, km=v["km"])
+        delivery = notify("alert", v, "need", f"r={token}", volunteer_id=v["id"], request_id=request_id, urgent=True,
+                          group=request["blood_group"], component=COMPONENT[v["language"]][request["component"]],
+                          hospital=request["hospital"], km=v["km"])
+        db.update("alerts", alert_id, delivery=delivery)
     return len(wave)

@@ -7,3 +7,6 @@ __pycache__/
 *.ogg
 .streamlit/secrets.toml
 *.db
+samples/*.jpg
+samples/*.jpeg
+samples/*.pdf
