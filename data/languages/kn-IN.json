@@ -196,7 +196,16 @@
   "say.confirm": "ಸರಿ, ನಿಮಗೆ {hospital} ಅಲ್ಲಿ {amount} ಬೇಕಾಗುತ್ತೆ ಅಲ್ವಾ? ಹೌದಾದ್ರೆ, ಕೆಳಗಿರೋ ಬಟನ್ ಒತ್ತಿ, ನಾನು ಹತ್ತಿರ ಇರೋ ಸ್ವಯಂಸೇವಕರಿಗೆ ತಿಳಿಸ್ತೀನಿ.",
   "say.units_of": "{units} ಯೂನಿಟ್ಸ್ {rest}",
   "say.one_unit_of": "1 ಯೂನಿಟ್ {rest}",
-  "say.units_only": "{units} ಯೂನಿಟ್ಸ್"
+  "say.units_only": "{units} ಯೂನಿಟ್ಸ್",
+  "ui.p_coming": "ಹೌದು ಎಂದು ಹೇಳಿದ ಸ್ವಯಂಸೇವಕರು: {n}",
+  "ui.p_complete": "ವಿನಂತಿ ಪೂರ್ಣಗೊಂಡಿದೆ",
+  "ui.speak_sub": "ನೀವು ಮುಗಿಸಿದ ಮೇಲೆ ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ. 30 ಸೆಕೆಂಡುಗಳವರೆಗೆ.",
+  "ui.donate_sub": "ಸ್ವಯಂಸೇವಕರಾಗಿ ಸೇರಿಕೊಳ್ಳಿ. ಇದಕ್ಕೆ ಕೇವಲ ಎರಡು ನಿಮಿಷ ಬೇಕಾಗುತ್ತದೆ.",
+  "ui.p_sent": "ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ",
+  "ui.p_alerted": "{n} ಸ್ವಯಂಸೇವಕರಿಗೆ ಎಚ್ಚರಿಕೆ ನೀಡಲಾಗಿದೆ",
+  "ui.p_waiting": "ಒಬ್ಬ ಸ್ವಯಂಸೇವಕರು ಹೌದು ಎಂದು ಹೇಳಲು ಕಾಯುತ್ತಿದ್ದೇವೆ",
+  "ui.p_donated": "{units} ಯೂನಿಟ್‌ಗಳಲ್ಲಿ {done} ಯೂನಿಟ್ ದಾನ ಮಾಡಲಾಗಿದೆ",
+  "ui.demo_short": "Demo ಮಾತ್ರ. Real emergency-ಯಲ್ಲಿ, hospital blood bank-ನ contact ಮಾಡಿ."
  },
  "english": {
   "ui.say_lang_help": "For example, say \"Tamil\" or \"Bengali\".",
@@ -395,6 +404,15 @@
   "say.confirm": "Okay, so you need {amount} at {hospital}. Did I get that right? If yes, tap the button below and I'll alert volunteers nearby.",
   "say.units_of": "{units} units of {rest}",
   "say.one_unit_of": "1 unit of {rest}",
-  "say.units_only": "{units} units"
+  "say.units_only": "{units} units",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_complete": "Request complete",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
  }
 }

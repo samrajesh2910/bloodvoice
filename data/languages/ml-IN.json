@@ -196,7 +196,15 @@
   "say.one_unit_only": "1 യൂണിറ്റ്",
   "say.+": "പോസിറ്റീവ്",
   "ui.met_stop_body": "{hospital}-ലെ {group} request cover ചെയ്യപ്പെടും. Help ചെയ്യാൻ ready ആയി നിന്നതിന് thanks.",
-  "ui.met_thanks_body": "{hospital}-ലെ {group} request cover ചെയ്യപ്പെടും. താങ്കളുടെ donation ഒരു difference ഉണ്ടാക്കി."
+  "ui.met_thanks_body": "{hospital}-ലെ {group} request cover ചെയ്യപ്പെടും. താങ്കളുടെ donation ഒരു difference ഉണ്ടാക്കി.",
+  "ui.demo_short": "ഡെമോ മാത്രം. യഥാർത്ഥ അടിയന്തര സാഹചര്യത്തിൽ, ആശുപത്രിയിലെ ബ്ലഡ് ബാങ്കിൽ ബന്ധപ്പെടുക.",
+  "ui.speak_sub": "പൂർത്തിയാകുമ്പോൾ വീണ്ടും ടാപ്പ് ചെയ്യുക. 30 സെക്കൻഡ് വരെ.",
+  "ui.donate_sub": "ഒരു വോളന്റിയറായി ചേരുക. ഇതിന് രണ്ട് മിനിറ്റ് മതി.",
+  "ui.p_sent": "റിക്വസ്റ്റ് അയച്ചു",
+  "ui.p_alerted": "{n} വോളന്റിയർമാരെ അലർട്ട് ചെയ്തു",
+  "ui.p_waiting": "ഒരു വോളന്റിയർ 'അതെ' എന്ന് പറയാൻ കാത്തിരിക്കുന്നു",
+  "ui.p_coming": "അതെ പറഞ്ഞ വോളന്റിയർമാർ: {n}",
+  "ui.p_complete": "റിക്വസ്റ്റ് പൂർത്തിയായി"
  },
  "english": {
   "ui.pin": "PIN",
@@ -395,6 +403,14 @@
   "say.one_unit_only": "1 unit",
   "say.+": "positive",
   "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help.",
-  "ui.met_thanks_body": "The {group} request at {hospital} is covered. Your donation made a difference."
+  "ui.met_thanks_body": "The {group} request at {hospital} is covered. Your donation made a difference.",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_complete": "Request complete"
  }
 }

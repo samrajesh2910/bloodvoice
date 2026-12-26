@@ -193,7 +193,17 @@
   "say.units_only": "{units} ୟୁନିଟ୍ସ",
   "say.+": "ପଜିଟିଭ୍",
   "ui.scan": "ମୋ ପାଖରେ ଗୋଟିଏ hospital slip ଅଛି",
-  "ui.privacy_list": "- ଆମେ ଆପଣଙ୍କର voice କିମ୍ବା words save କରୁନୁ, କେବଳ ଆପଣ confirm କରିଥିବା details save କରୁଛୁ।\n- Sarvam AI ଆପଣଙ୍କର voice ଏବଂ text process କରେ ଯାହାଦ୍ୱାରା app ଆପଣଙ୍କୁ ବୁଝିପାରିବ। ଯଦି ଆପଣ slip scan କରନ୍ତି, ତାହେଲେ photo 45 days ପର୍ଯ୍ୟନ୍ତ ରହିବ।\n- Alerts-ରେ blood group ଏବଂ hospital ଦେଖାଏ, କାହାର name କେବେ ବି ନୁହେଁ।\n- 30 ଦିନ ପରେ finished request-ଗୁଡ଼ିକ delete ହୋଇଯାଏ।\n- Volunteer-ମାନେ ଯେକୌଣସି ସମୟରେ alert pause କରିପାରିବେ କିମ୍ବା details delete କରିପାରିବେ।"
+  "ui.privacy_list": "- ଆମେ ଆପଣଙ୍କର voice କିମ୍ବା words save କରୁନୁ, କେବଳ ଆପଣ confirm କରିଥିବା details save କରୁଛୁ।\n- Sarvam AI ଆପଣଙ୍କର voice ଏବଂ text process କରେ ଯାହାଦ୍ୱାରା app ଆପଣଙ୍କୁ ବୁଝିପାରିବ। ଯଦି ଆପଣ slip scan କରନ୍ତି, ତାହେଲେ photo 45 days ପର୍ଯ୍ୟନ୍ତ ରହିବ।\n- Alerts-ରେ blood group ଏବଂ hospital ଦେଖାଏ, କାହାର name କେବେ ବି ନୁହେଁ।\n- 30 ଦିନ ପରେ finished request-ଗୁଡ଼ିକ delete ହୋଇଯାଏ।\n- Volunteer-ମାନେ ଯେକୌଣସି ସମୟରେ alert pause କରିପାରିବେ କିମ୍ବା details delete କରିପାରିବେ।",
+  "ui.p_coming": "ସ୍ୱେଚ୍ଛାସେବୀ ଯେଉଁମାନେ ହଁ କହିଲେ: {n}",
+  "ui.p_complete": "ଅନୁରୋଧ ସମ୍ପୂର୍ଣ୍ଣ",
+  "ui.speak_sub": "ଆପଣ ସାରିଦେଲେ ପୁଣି ଥରେ ଟ୍ୟାପ୍ କରନ୍ତୁ। ୩୦ ସେକେଣ୍ଡ ପର୍ଯ୍ୟନ୍ତ।",
+  "ui.donate_sub": "ଜଣେ ସ୍ୱେଚ୍ଛାସେବୀ ଭାବରେ ଯୋଗ ଦିଅନ୍ତୁ। ଏଥିରେ ମାତ୍ର ଦୁଇ ମିନିଟ୍ ଲାଗିବ।",
+  "ui.p_sent": "ଅନୁରୋଧ ପଠାଯାଇଛି",
+  "ui.p_alerted": "{n} ସ୍ୱେଚ୍ଛାସେବୀଙ୍କୁ ସୂଚନା ଦିଆଗଲା",
+  "ui.p_waiting": "ଜଣେ ସ୍ୱେଚ୍ଛାସେବୀ ହଁ କହିବା ପାଇଁ ଅପେକ୍ଷା କରାଯାଇଛି",
+  "say.one_unit_of": "1 ୟୁନିଟ୍ {rest}",
+  "say.one_unit_only": "1 ୟୁନିଟ୍",
+  "ui.demo_short": "Demo only। Emergency ହେଲେ, hospital blood bank-କୁ contact କରନ୍ତୁ।"
  },
  "english": {
   "ui.pin": "PIN",
@@ -389,6 +399,16 @@
   "say.units_only": "{units} units",
   "say.+": "positive",
   "ui.scan": "I have a hospital slip",
-  "ui.privacy_list": "- We don't save your voice or your words, only the details you confirm.\n- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.\n- Alerts show the blood group and hospital, never anyone's name.\n- Finished requests are deleted after 30 days.\n- Volunteers can pause alerts or delete their details at any time."
+  "ui.privacy_list": "- We don't save your voice or your words, only the details you confirm.\n- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.\n- Alerts show the blood group and hospital, never anyone's name.\n- Finished requests are deleted after 30 days.\n- Volunteers can pause alerts or delete their details at any time.",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_complete": "Request complete",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "say.one_unit_of": "1 unit of {rest}",
+  "say.one_unit_only": "1 unit",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
  }
 }

@@ -1,8 +1,10 @@
+import base64
 import csv
 import hmac
 import os
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 import streamlit as st
 
@@ -25,13 +27,52 @@ def load(path):
 HOSPITALS, AREAS = load("data/hospitals.csv"), load("data/areas.csv")
 NAMES = [h["name"] for h in HOSPITALS]
 DEMO = os.environ.get("DEMO_DATA", "") == "1"
-st.set_page_config(page_title="BloodVoice", page_icon="🩸", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="BloodVoice", page_icon="static/logo.png", initial_sidebar_state="collapsed")
+LOGO = "data:image/svg+xml;base64," + base64.b64encode(Path("static/logo.svg").read_bytes()).decode()
 st.html("""<style>
-.block-container {max-width: 620px; padding-top: 4.5rem;}
-.hello {background: linear-gradient(135deg, #FBE3D6, #FFF3E8); border-radius: 22px; padding: 1.3rem 1.5rem; margin-bottom: .4rem;}
-.hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.3;}
-[data-testid="stButtonGroup"] button {padding-left: .4rem; padding-right: .4rem;}
+.block-container {max-width: 560px; padding-top: 4.4rem; padding-bottom: 3rem;}
+.brand {display: flex; align-items: center; gap: .4rem; font-size: 1.2rem; font-weight: 700; white-space: nowrap;}
+.brand img {width: 2.1rem; height: 2.1rem;}
+.hello {background: linear-gradient(135deg, #DDEEE2, #F2F8F1); border-radius: 22px; padding: 1.2rem 1.4rem;}
+.hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.35;}
+.welcome {text-align: center; padding: .6rem .5rem 0;}
+.welcome b {font-size: 1.65rem; display: block; line-height: 1.35; margin-bottom: .4rem;}
+.tap {text-align: center; margin-top: -.4rem;}
+.tap b {font-size: 1.2rem; display: block;}
+.tap span {color: #566A5E; font-size: .95rem;}
 .stButton button, .stFormSubmitButton button {min-height: 3rem; font-weight: 600;}
+.stButton button[kind="tertiary"] {min-height: 2rem; font-weight: 400;}
+
+/* The big microphone */
+.st-key-bigmic [data-testid="stWidgetLabel"] {display: none;}
+.st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type {flex-direction: column; height: auto; background: none;
+  border: none; box-shadow: none; padding: 1.1rem 0 .6rem; gap: .8rem; overflow: visible;}
+.st-key-bigmic [data-testid="stAudioInput"] div:has(> [data-testid="stAudioInputActionButton"]) {width: 8.5rem; min-width: 8.5rem; height: 8.5rem; margin: 0; padding: 0; flex: none;}
+.st-key-bigmic [data-testid="stAudioInputActionButton"] {width: 8.5rem; min-width: 8.5rem; height: 8.5rem; border-radius: 50%; flex: none; color: #fff;
+  background: linear-gradient(160deg, #5A9A76, #34704F); box-shadow: 0 0 0 .8rem #DDEEE2, 0 .9rem 1.8rem rgba(52, 112, 79, .28);
+  display: flex; align-items: center; justify-content: center;}
+.st-key-bigmic [data-testid="stAudioInputActionButton"] svg {width: 3.6rem; height: 3.6rem; color: #fff; fill: #fff;}
+.st-key-bigmic [data-testid="stAudioInputActionButton"]:focus-visible {outline: 4px solid #22332A; outline-offset: .9rem;}
+.st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Record"]) > div:has([data-testid="stAudioInputWaveSurfer"]),
+.st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Record"]) > [data-testid="stAudioInputWaveformTimeCode"] {display: none;}
+.st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type > div:has([data-testid="stAudioInputWaveSurfer"]) {width: 80%; flex: none; margin-top: .8rem;}
+
+/* The donate card */
+.st-key-donate button {justify-content: flex-start; text-align: left; padding: 1rem 1.2rem; border-radius: 20px;
+  background: #fff; border: 1.5px solid #C5DFCD;}
+.st-key-donate button p {line-height: 1.45;}
+
+/* Progress of a request */
+.steps {margin: .4rem 0 .6rem !important; padding: 0 0 0 .3rem !important; list-style: none;}
+.steps li {margin: 0 !important; display: flex; gap: .9rem; align-items: flex-start; padding-bottom: 1.1rem; position: relative; color: #65796D;}
+.steps li:not(:last-child)::before {content: ""; position: absolute; left: .85rem; top: 1.7rem; bottom: 0; width: 3px; margin-left: -1.5px; background: #D3E6D9;}
+.steps li.done:not(:last-child)::before {background: #34704F;}
+.steps i {flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 3px solid #D3E6D9; background: #FBFCF8;
+  font-style: normal; color: #fff; display: flex; align-items: center; justify-content: center; font-size: .95rem; font-weight: 700;}
+.steps .done i {background: #34704F; border-color: #34704F;}
+.steps .now i {border-color: #34704F; box-shadow: 0 0 0 .3rem #DDEEE2;}
+.steps .done, .steps .now {color: #22332A;}
+.steps .now {font-weight: 700;}
 </style>""")
 
 
@@ -68,9 +109,10 @@ def language_bar(key, current="en-IN"):
     def chosen():
         s[f"chosen_{key}"] = True
 
-    with st.container(horizontal=True, vertical_alignment="center"):
+    with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", gap="xxsmall"):
+        st.html(f'<div class="brand"><img src="{LOGO}" alt="">BloodVoice</div>', width="content")
         lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=LANGUAGES.get, on_change=chosen,
-                            label_visibility="collapsed")
+                            label_visibility="collapsed", width=112)
         with st.popover("🎤", help=t(lang, "say_lang")):
             st.write(t(lang, "say_lang"))
             turn = s.setdefault(f"turn_{key}", 0)
@@ -159,22 +201,28 @@ def need_page(lang):
         chat[-1], s.voice, s.chat_language = ("assistant", words), None, lang
         s.question = words if asking else ""
     if not chat:
-        hello(t(lang, "hello"), t(lang, "hello_sub"))
-    for who, words in chat[-4:]:
-        st.chat_message(who, avatar="🩸" if who == "assistant" else "🙂").write(words)
+        st.html(f'<div class="welcome"><b>{t(lang, "hello")}</b>{t(lang, "hello_sub")}</div>')
+    ready = chat and not s.question
+    for who, words in chat[-2:] if ready else chat[-4:]:
+        st.chat_message(who, avatar="static/logo.png" if who == "assistant" else "🙂").write(words)
     if chat and s.get("voice"):
         st.audio(s.voice, format="audio/wav", autoplay=True)
     if s.get("problem"):
         st.error(s.pop("problem"))
 
-    if chat and not s.question:
+    if ready:
         confirm_request(lang)
 
-    audio = st.audio_input(t(lang, "answer" if chat else "speak"), key=f"mic{s.turn}")
-    with st.expander(t(lang, "rather_type")), st.form(f"typing{s.turn}", border=False):
+    # Big while we need the person to speak, small once the button to confirm matters more.
+    with st.container(key="smallmic" if ready else "bigmic"):
+        audio = st.audio_input(t(lang, "answer" if chat else "speak"), key=f"mic{s.turn}")
+        if not ready:
+            st.html(f'<div class="tap"><b>{t(lang, "answer" if chat else "speak")}</b>'
+                    f'<span>{t(lang, "speak_sub")}</span></div>')
+    with st.expander(t(lang, "rather_type"), icon=":material/keyboard:"), st.form(f"typing{s.turn}", border=False):
         typed = st.text_input(t(lang, "type"))
         sent = st.form_submit_button(t(lang, "send"))
-    with st.expander(t(lang, "scan")):
+    with st.expander(t(lang, "scan"), icon=":material/description:"):
         st.caption(t(lang, "scan_help"))
         slip = st.file_uploader(t(lang, "scan_file"), type=["jpg", "jpeg", "png", "pdf"], key=f"slip{s.turn}")
         read = st.button(t(lang, "scan_send"), type="primary", disabled=not slip, key=f"read{s.turn}")
@@ -188,7 +236,19 @@ def need_page(lang):
             s.pop(k, None)
         s.turn += 1
         st.rerun()
+    if not chat:
+        with st.container(key="donate"):
+            if st.button(f"**{t(lang, 'give')}**  \n{t(lang, 'donate_sub')}", icon=":material/volunteer_activism:",
+                         width="stretch"):
+                open_page("give")
     privacy(lang)
+    if not chat and st.button(t(lang, "organiser"), type="tertiary", icon=":material/lock:"):
+        open_page("organiser")
+
+
+def open_page(name):
+    st.session_state.page = name
+    st.rerun()
 
 
 def confirm_request(lang):
@@ -227,6 +287,27 @@ def live_counts(request_id, lang):
             st.metric(t(lang, label), n)
 
 
+@st.fragment(run_every=15)
+def progress(request_id, was_open, lang):
+    """Where the request has got to, refreshed by itself."""
+    req = db.get_request(request_id)
+    if not req or (req["status"] == "open") != was_open:
+        st.rerun()
+    alerted, coming, donated = db.counts(request_id)
+    helped = coming + donated
+    steps = [(True, t(lang, "p_sent")),
+             (alerted > 0, t(lang, "p_alerted").format(n=alerted)),
+             (helped > 0, t(lang, "p_coming").format(n=helped) if helped else t(lang, "p_waiting")),
+             (donated >= req["units"], t(lang, "p_donated").format(done=donated, units=req["units"])),
+             (not was_open, t(lang, "p_complete"))]
+    if not was_open:  # the family may close it because blood came from somewhere else
+        steps = [step for step in steps if step[0]]
+    current = next((i for i, (done, _) in enumerate(steps) if not done), None)
+    st.html('<ul class="steps">' + "".join(
+        f'<li class="{"done" if done else "now" if i == current else ""}"><i>{"✓" if done else ""}</i>'
+        f'<span>{words}</span></li>' for i, (done, words) in enumerate(steps)) + "</ul>")
+
+
 def track_page(token):
     """The family's private page for one request."""
     req = db.one("requests", "token", token)
@@ -239,7 +320,7 @@ def track_page(token):
           t(lang, "sent_ok").format(n=n) if n else t(lang, "nobody"))
     st.markdown(f"### {req['blood_group']} · {req['units']} × {COMPONENT[lang][req['component']]}")
     st.markdown(f"📍 {req['hospital']}")
-    live_counts(req["id"], lang)
+    progress(req["id"], is_open, lang)
     if is_open:
         if st.button(t(lang, "solved"), type="primary", width="stretch"):
             updates.close(req)
@@ -316,7 +397,7 @@ def volunteer_page(token):
             updates.pause(v)
             st.rerun()
     elif v["status"] == "on":
-        hello("🩸", t(lang, "still_happy" if v["asked_on"] else "on"))
+        hello("BloodVoice", t(lang, "still_happy" if v["asked_on"] else "on"))
         if v["asked_on"] and st.button(t(lang, "still_yes"), type="primary", width="stretch"):
             updates.accept(v)
             st.rerun()
@@ -324,7 +405,7 @@ def volunteer_page(token):
             updates.pause(v)
             st.rerun()
     else:
-        hello("🩸", t(lang, "off"))
+        hello("BloodVoice", t(lang, "off"))
         if st.button(t(lang, "resume"), type="primary", width="stretch"):
             updates.accept(v)
             st.rerun()
@@ -359,12 +440,12 @@ def reply_page(token):
     if alert["reply"] == "donated":
         hello(t(lang, "care0_title"), t(lang, "care0_body"))
     elif alert["reply"] == "yes" and req["status"] == "open":
-        hello("🩸 " + req["blood_group"], t(lang, "thanks_yes").format(hospital=req["hospital"]))
+        hello(req["blood_group"], t(lang, "thanks_yes").format(hospital=req["hospital"]))
         st.write(t(lang, "after_gave"))
         button("gave", updates.donated, type="primary")
         button("cannot_now", updates.say_no)
     elif req["status"] != "open" or coming + donated >= req["units"]:
-        hello("🩸", t(lang, "closed"))
+        hello("BloodVoice", t(lang, "closed"))
         if alert["reply"] == "yes":
             st.write(t(lang, "already_gave"))
             button("gave", updates.donated)
@@ -466,11 +547,10 @@ elif "q" in params:
 elif "v" in params:
     volunteer_page(params["v"])
 else:
-    st.markdown("### 🩸 BloodVoice")
     lang = language_bar("language", browser_language())
+    page = st.session_state.get("page", "need")
+    if page != "need" and st.button(t(lang, "home"), type="tertiary", icon=":material/arrow_back:"):
+        open_page("need")
     if DEMO:
-        st.caption("ℹ️ " + t(lang, "demo_note"))
-    page = st.segmented_control("BloodVoice", ["need", "give", "organiser"], default="need", key="page",
-                                width="stretch", format_func=lambda p: t(lang, p),
-                                label_visibility="collapsed") or "need"
+        st.caption(t(lang, "demo_note" if page == "give" else "demo_short"), text_alignment="center")
     {"need": need_page, "give": give_page, "organiser": organiser_page}[page](lang)

@@ -195,7 +195,17 @@
   "say.units_only": "{units} યુનિટ્સ",
   "say.one_unit_only": "1 યુનિટ",
   "say.+": "પોઝિટિવ",
-  "ui.scan": "મારી પાસે hospital slip છે"
+  "ui.scan": "મારી પાસે hospital slip છે",
+  "ui.p_coming": "હા કહેનાર સ્વયંસેવકો: {n}",
+  "ui.p_complete": "વિનંતી પૂરી થઈ",
+  "ui.organiser": "આયોજક",
+  "ui.speak_sub": "કામ પૂરું થાય ત્યારે ફરીથી ટેપ કરો. 30 સેકન્ડ સુધી.",
+  "ui.donate_sub": "સ્વયંસેવક તરીકે જોડાઓ. આમાં ખાલી બે મિનિટ લાગશે.",
+  "ui.p_sent": "રિક્વેસ્ટ મોકલી દીધી છે",
+  "ui.p_alerted": "{n} સ્વયંસેવકોને જાણ કરવામાં આવી",
+  "ui.p_waiting": "કોઈ સ્વયંસેવક હા કહે તેની રાહ જોઈ રહ્યા છીએ",
+  "ui.p_donated": "{done} {units} યુનિટ દાનમાં મળ્યા",
+  "ui.demo_short": "Demo only. Emergency-માં hospital blood bank-માં contact કરો."
  },
  "english": {
   "ui.busy": "The demo has reached its limit for now. Please try again later.",
@@ -393,6 +403,16 @@
   "say.units_only": "{units} units",
   "say.one_unit_only": "1 unit",
   "say.+": "positive",
-  "ui.scan": "I have a hospital slip"
+  "ui.scan": "I have a hospital slip",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_complete": "Request complete",
+  "ui.organiser": "Organiser",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
  }
 }

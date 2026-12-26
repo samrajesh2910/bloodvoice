@@ -196,7 +196,16 @@
   "component.plasma": "ਪਲਾਜ਼ਮਾ",
   "ui.scan": "ਮੇਰੇ ਕੋਲ ਇੱਕ hospital slip ਹੈ",
   "ui.met_stop_body": "{hospital} ਵਿੱਚ {group} request cover ਹੋ ਜਾਂਦੀ ਹੈ। Help ਕਰਨ ਲਈ ready ਰਹਿਣ ਲਈ ਧੰਨਵਾਦ।",
-  "ui.met_thanks_body": "{hospital} ਵਿੱਚ {group} request cover ਹੋ ਜਾਂਦੀ ਹੈ। ਤੁਹਾਡੇ donation ਨੇ ਬਹੁਤ ਵੱਡਾ difference ਪਾਇਆ।"
+  "ui.met_thanks_body": "{hospital} ਵਿੱਚ {group} request cover ਹੋ ਜਾਂਦੀ ਹੈ। ਤੁਹਾਡੇ donation ਨੇ ਬਹੁਤ ਵੱਡਾ difference ਪਾਇਆ।",
+  "ui.p_coming": "ਸਵੈਇੱਛੁਕ ਜਿਨ੍ਹਾਂ ਨੇ ਹਾਂ ਕਿਹਾ: {n}",
+  "ui.p_donated": "{done} ਯੂਨਿਟਾਂ {units} ਵਿੱਚੋਂ ਦਾਨ ਕੀਤੀਆਂ ਗਈਆਂ",
+  "ui.p_complete": "ਬੇਨਤੀ ਪੂਰੀ ਹੋ ਗਈ",
+  "ui.speak_sub": "ਜਦੋਂ ਤੁਸੀਂ ਪੂਰਾ ਕਰ ਲਵੋ ਤਾਂ ਦੁਬਾਰਾ ਟੈਪ ਕਰੋ। 30 ਸੈਕਿੰਡ ਤੱਕ।",
+  "ui.donate_sub": "ਵਲੰਟੀਅਰ ਵਜੋਂ ਜੁੜੋ। ਇਸ ਵਿੱਚ ਸਿਰਫ਼ ਦੋ ਮਿੰਟ ਲੱਗਦੇ ਹਨ।",
+  "ui.p_sent": "ਰਿਕਵੈਸਟ ਭੇਜ ਦਿੱਤੀ ਗਈ",
+  "ui.p_alerted": "{n} ਵਾਲੰਟੀਅਰਾਂ ਨੂੰ ਅਲਰਟ ਕਰ ਦਿੱਤਾ ਗਿਆ",
+  "ui.p_waiting": "ਇੱਕ ਵਲੰਟੀਅਰ ਦੇ ਹਾਂ ਕਹਿਣ ਦੀ ਉਡੀਕ ਹੈ",
+  "ui.demo_short": "Demo only। Real emergency ਵਿੱਚ, hospital blood bank ਨੂੰ contact ਕਰੋ।"
  },
  "english": {
   "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
@@ -395,6 +404,15 @@
   "component.plasma": "plasma",
   "ui.scan": "I have a hospital slip",
   "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help.",
-  "ui.met_thanks_body": "The {group} request at {hospital} is covered. Your donation made a difference."
+  "ui.met_thanks_body": "The {group} request at {hospital} is covered. Your donation made a difference.",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.p_complete": "Request complete",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
  }
 }

@@ -19,6 +19,9 @@ COMPONENT = {
 
 T = {
  "en-IN": {
+  "demo_short": "Demo only. In a real emergency, contact the hospital blood bank.", "speak_sub": "Tap again when you finish. Up to 30 seconds.", "donate_sub": "Join as a volunteer. It takes two minutes.",
+  "p_sent": "Request sent", "p_alerted": "{n} volunteers alerted", "p_waiting": "Waiting for a volunteer to say yes",
+  "p_coming": "Volunteers who said yes: {n}", "p_donated": "{done} of {units} units donated", "p_complete": "Request complete",
   "demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
   "busy": "The demo has reached its limit for now. Please try again later.",
   "lang_label": "Language", "say_lang": "Say your language", "say_lang_help": "For example, say \"Tamil\" or \"Bengali\".",
@@ -108,6 +111,9 @@ T = {
   "care7_title": "One week on, thank you", "care7_body": "Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.",
  },
  "ta-IN": {
+  "demo_short": "இது மாதிரி மட்டுமே. உண்மையான அவசரத்துக்கு மருத்துவமனை இரத்த வங்கியை அணுகவும்.", "speak_sub": "பேசி முடித்ததும் மீண்டும் தொடவும். 30 வினாடிகள் வரை.", "donate_sub": "தன்னார்வலராகச் சேருங்கள். இரண்டு நிமிடங்கள் போதும்.",
+  "p_sent": "கோரிக்கை அனுப்பப்பட்டது", "p_alerted": "{n} தன்னார்வலர்களுக்குத் தெரிவிக்கப்பட்டது", "p_waiting": "ஒரு தன்னார்வலரின் சம்மதத்துக்காகக் காத்திருக்கிறோம்",
+  "p_coming": "சம்மதித்த தன்னார்வலர்கள்: {n}", "p_donated": "{units} யூனிட்டில் {done} யூனிட் கிடைத்துள்ளது", "p_complete": "கோரிக்கை நிறைவடைந்தது",
   "demo_note": "இது மாதிரிச் செயலி. தன்னார்வலர்களும் மருத்துவமனைகளும் கற்பனையானவை. உண்மையான தனிப்பட்ட விவரங்களைக் கொடுக்க வேண்டாம். உண்மையான அவசரத்துக்கு மருத்துவமனை இரத்த வங்கியை அணுகவும்.",
   "busy": "இந்த மாதிரிச் செயலியின் தற்போதைய வரம்பு முடிந்துவிட்டது. பிறகு முயற்சிக்கவும்.",
   "lang_label": "மொழி", "say_lang": "உங்கள் மொழியைச் சொல்லுங்கள்", "say_lang_help": "உதாரணமாக, \"தமிழ்\" அல்லது \"ஹிந்தி\" என்று சொல்லுங்கள்.",
@@ -133,7 +139,7 @@ T = {
   "why_recent": "கடந்த {n} நாட்களில் தானம் செய்துள்ளார்", "why_far": "{n} கி.மீ.க்கு அப்பால்", "k_alert": "அறிவிப்பு",
   "k_requester_update": "குடும்பத்துக்குத் தகவல்", "k_donor_care": "கொடையாளர் நலம்", "k_request_met": "கோரிக்கை நிறைவு",
   "k_check_in": "விருப்பச் சரிபார்ப்பு",
-  "need": "இரத்தம் தேவை", "give": "தானம் செய்ய", "organiser": "அமைப்பாளர்", "open": "திறக்கவும்", "home": "முகப்புக்குத் திரும்பவும்",
+  "need": "இரத்தம் தேவை", "give": "இரத்த தானம் செய்ய விரும்புகிறேன்", "organiser": "அமைப்பாளர்", "open": "திறக்கவும்", "home": "முகப்புக்குத் திரும்பவும்",
   "hello": "நீங்கள் தனியாக இல்லை.", "hello_sub": "என்ன தேவை என்று உங்கள் வார்த்தைகளில் சொல்லுங்கள். அருகில் உள்ள கொடையாளர்களைக் கண்டுபிடிக்க உதவுகிறேன்.",
   "speak": "மைக்கைத் தொட்டுப் பேசுங்கள்", "answer": "மைக்கைத் தொட்டுப் பதில் சொல்லுங்கள்", "rather_type": "எழுத விரும்புகிறேன்",
   "type": "இங்கே எழுதுங்கள்", "send": "அனுப்பு", "thinking": "கேட்டுக்கொண்டிருக்கிறேன். ஒரு நிமிடம்...", "restart": "மீண்டும் தொடங்கு",
@@ -195,6 +201,9 @@ T = {
   "care7_title": "ஒரு வாரம் ஆகிவிட்டது, நன்றி", "care7_body": "இரும்புச்சத்து உணவைத் தொடருங்கள். இன்னும் சோர்வோ மூச்சுத் திணறலோ இருந்தால் மருத்துவரைப் பாருங்கள். {date} வரை இரத்தத் தேவை அறிவிப்பு அனுப்ப மாட்டோம்.",
  },
  "hi-IN": {
+  "demo_short": "यह केवल डेमो है। असली आपात स्थिति में अस्पताल के ब्लड बैंक से संपर्क करें।", "speak_sub": "बोलने के बाद फिर से दबाइए। 30 सेकंड तक।", "donate_sub": "स्वयंसेवक बनिए। बस दो मिनट लगेंगे।",
+  "p_sent": "अनुरोध भेज दिया गया", "p_alerted": "{n} स्वयंसेवकों को सूचना दी गई", "p_waiting": "किसी स्वयंसेवक की हाँ का इंतज़ार है",
+  "p_coming": "हाँ कहने वाले स्वयंसेवक: {n}", "p_donated": "{units} में से {done} यूनिट मिले", "p_complete": "अनुरोध पूरा हुआ",
   "demo_note": "यह एक डेमो है। स्वयंसेवक और अस्पताल काल्पनिक हैं। कृपया अपनी असली निजी जानकारी न दें। असली आपात स्थिति में अस्पताल के ब्लड बैंक से संपर्क करें।",
   "busy": "डेमो की अभी की सीमा पूरी हो गई है। कृपया बाद में कोशिश करें।",
   "lang_label": "भाषा", "say_lang": "अपनी भाषा बोलिए", "say_lang_help": "जैसे, \"हिन्दी\" या \"बंगाली\" बोलिए।",

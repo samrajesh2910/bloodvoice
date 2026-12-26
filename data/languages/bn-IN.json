@@ -193,7 +193,18 @@
   "say.one_unit_only": "১ ইউনিট",
   "say.+": "পজিটিভ",
   "ui.r_no": "এবার আর না",
-  "say.one_unit_of": "1-টা unit {rest}"
+  "say.one_unit_of": "1-টা unit {rest}",
+  "ui.demo_short": "শুধু ডেমো। আসল ইমার্জেন্সিতে, হাসপাতালের ব্লাড ব্যাংকে যোগাযোগ করুন।",
+  "ui.speak_sub": "শেষ হলে আবার ট্যাপ করুন। ৩০ সেকেন্ড পর্যন্ত।",
+  "ui.donate_sub": "স্বেচ্ছাসেবক হিসেবে যোগ দিন। এতে মাত্র দুই মিনিট সময় লাগবে।",
+  "ui.p_sent": "রিকোয়েস্ট পাঠানো হয়েছে",
+  "ui.p_alerted": "{n} স্বেচ্ছাসেবকদের সতর্ক করা হয়েছে",
+  "ui.p_waiting": "একজন ভলান্টিয়ারের হ্যাঁ বলার জন্য অপেক্ষা করা হচ্ছে",
+  "ui.p_coming": "যেসব স্বেচ্ছাসেবী হ্যাঁ বলেছেন: {n}",
+  "ui.p_donated": "{done} {units} ইউনিটের মধ্যে ডোনেট করা হয়েছে",
+  "ui.p_complete": "রিকোয়েস্ট কমপ্লিট",
+  "ui.tab_health": "স্বাস্থ্য পরীক্ষা",
+  "ui.met_stop_body": "{hospital}-তে {group}-এর রিকোয়েস্ট কভার করা হয়েছে। সাহায্য করতে প্রস্তুত থাকার জন্য ধন্যবাদ।"
  },
  "english": {
   "ui.scan_help": "Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.",
@@ -389,6 +400,17 @@
   "say.one_unit_only": "1 unit",
   "say.+": "positive",
   "ui.r_no": "not this time",
-  "say.one_unit_of": "1 unit of {rest}"
+  "say.one_unit_of": "1 unit of {rest}",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.p_complete": "Request complete",
+  "ui.tab_health": "Health checks",
+  "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help."
  }
 }

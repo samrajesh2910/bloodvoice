@@ -196,7 +196,16 @@
   "component.red_cells": "रेड सेल्स",
   "component.platelets": "प्लेटलेट्स",
   "component.plasma": "प्लाझ्मा",
-  "ui.nobody": "आम्हाला जवळपास eligible volunteer सापडला नाही. Please hospital blood bank-ला आत्ता contact करा."
+  "ui.nobody": "आम्हाला जवळपास eligible volunteer सापडला नाही. Please hospital blood bank-ला आत्ता contact करा.",
+  "ui.p_coming": "स्वयंसेवकांनी होकार दिला: {n}",
+  "ui.p_complete": "विनंती पूर्ण झाली",
+  "ui.speak_sub": "काम झाल्यावर पुन्हा टॅप करा. जास्तीत जास्त 30 सेकंद.",
+  "ui.donate_sub": "स्वयंसेवक म्हणून जॉइन करा. याला फक्त दोन मिनिटे लागतील.",
+  "ui.p_sent": "रिक्वेस्ट पाठवली आहे",
+  "ui.p_alerted": "{n} स्वयंसेवकांना सावध केले",
+  "ui.p_waiting": "एखादा स्वयंसेवक होकार देण्याची वाट पाहत आहोत",
+  "ui.p_donated": "{units} पैकी {done} युनिट्स दान केले",
+  "ui.demo_short": "Demo only. Real emergency-मध्ये, hospital blood bank-ला contact करा."
  },
  "english": {
   "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
@@ -395,6 +404,15 @@
   "component.red_cells": "red cells",
   "component.platelets": "platelets",
   "component.plasma": "plasma",
-  "ui.nobody": "We couldn't find an eligible volunteer nearby. Please contact the hospital blood bank now."
+  "ui.nobody": "We couldn't find an eligible volunteer nearby. Please contact the hospital blood bank now.",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_complete": "Request complete",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
  }
 }

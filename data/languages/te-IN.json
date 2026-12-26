@@ -196,7 +196,16 @@
   "ui.setup_sub": "కింద ఒప్పుకునే వరకు మీకు ఎలాంటి అలర్ట్స్ రావు.",
   "ui.not_now": "ఇప్పుడు వద్దు",
   "ui.off": "మీ అలర్ట్‌లు ఆగిపోయాయి.",
-  "ui.scan": "నా దగ్గర ఒక hospital slip ఉంది"
+  "ui.scan": "నా దగ్గర ఒక hospital slip ఉంది",
+  "ui.demo_short": "డెమో మాత్రమే. నిజమైన అత్యవసర పరిస్థితిలో, ఆసుపత్రి రక్త నిధిని సంప్రదించండి.",
+  "ui.speak_sub": "మీరు పూర్తి చేసిన తర్వాత మళ్లీ నొక్కండి. 30 సెకన్ల వరకు.",
+  "ui.donate_sub": "వాలంటీర్‌గా చేరండి. దీనికి రెండు నిమిషాలు పడుతుంది.",
+  "ui.p_sent": "అభ్యర్థన పంపబడింది",
+  "ui.p_alerted": "{n} వాలంటీర్లు అలర్ట్ చేయబడ్డారు",
+  "ui.p_waiting": "ఒక వాలంటీర్ సరే అని చెప్పడానికి వేచి ఉంది",
+  "ui.p_coming": "అవును అని చెప్పిన వాలంటీర్లు: {n}",
+  "ui.p_complete": "రిక్వెస్ట్ పూర్తయింది",
+  "ui.p_donated": "{done} {units} యూనిట్లు దానం చేయబడ్డాయి"
  },
  "english": {
   "ui.scan_file": "Take or choose a photo of the slip",
@@ -395,6 +404,15 @@
   "ui.setup_sub": "You won't get any alerts until you accept below.",
   "ui.not_now": "Not now",
   "ui.off": "Your alerts are paused.",
-  "ui.scan": "I have a hospital slip"
+  "ui.scan": "I have a hospital slip",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
+  "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
+  "ui.p_sent": "Request sent",
+  "ui.p_alerted": "{n} volunteers alerted",
+  "ui.p_waiting": "Waiting for a volunteer to say yes",
+  "ui.p_coming": "Volunteers who said yes: {n}",
+  "ui.p_complete": "Request complete",
+  "ui.p_donated": "{done} of {units} units donated"
  }
 }
