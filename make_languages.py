@@ -3,7 +3,7 @@
     python make_languages.py            all languages (a few minutes)
     python make_languages.py te-IN      just one
 
-Sarvam 105B writes the translations. Sarvam Translate then turns the health and privacy sentences back into
+Sarvam 105B writes the translations, and Mayura fills in any it cannot finish. Sarvam Translate then turns the health and privacy sentences back into
 English, so you can check them in data/languages/review.csv even if you don't read the language.
 Run it again at any time: it only redoes sentences that are missing or whose English has changed.
 """
@@ -28,11 +28,13 @@ CHECK = ["ui.health", "ui.health_list", "ui.no", "ui.yes", "ui.consent", "ui.pri
          "say.blood_group", "say.confirm", "say.+", "say.-"]
 
 PROMPT = """Translate an Indian blood donation app from English into {language}, in {language} script.
-The input is JSON: each key has "en" and a Hindi version, "hi", to show the meaning and tone.
-Return one JSON object with exactly the same keys, each with only the {language} text.
+The input is JSON: each number has the English, "en", and a Hindi version, "hi", to show the meaning and tone.
+Return one JSON object with the same numbers. Each value is one string with only the {language} text,
+like {{"1": "...", "2": "..."}}. Never return "en" or "hi", and never put an object inside.
+Write any double quote inside a sentence as a single quote.
 Rules:
 - Write warm, simple, everyday {language} that a worried family would understand. Not formal or literary.
-- Keys starting with "say." are spoken aloud: write them the way people talk.
+- Sentences marked "spoken" are said aloud: write them the way people talk.
 - Keep every placeholder such as {{hospital}} or {{n}} exactly as it is, in English letters.
 - Keep line breaks and the "- " at the start of list lines.
 - Keep Sarvam AI, ntfy, PIN, .env, ORGANISER_PIN, HIV and digits as they are.
@@ -74,20 +76,49 @@ def patiently(action):
             time.sleep(wait)
 
 
+def pick(answer, number, english, code, alone):
+    """The translation for one number, even if the model wrapped it in another object.
+    Unnumbered answers count only when one sentence was asked for, so sentences can never be swapped."""
+    def leaves(x):
+        if isinstance(x, dict):
+            return [y for v in x.values() for y in leaves(v)]
+        return [x.strip()] if isinstance(x, str) else []
+    options = leaves(answer.get(str(number)))
+    if alone:
+        options += leaves(answer)
+    return next((o for o in options if good(english, o, code)), None)
+
+
 def translate(client, code, todo, english, hindi):
-    """Translate in small groups, then retry whatever did not pass the checks one by one."""
+    """Small groups first, then one by one, then Mayura for whatever still does not pass the checks."""
     done, prompt = {}, PROMPT.format(language=ALL_LANGUAGES[code][0])
 
-    def group(keys):
-        text = json.dumps({k: {"en": english[k], "hi": hindi[k]} for k in keys}, ensure_ascii=False)
-        answer = patiently(lambda: ask_json(client, prompt, text, reasoning_effort="low", max_tokens=4096)) or {}
-        return {k: answer[k].strip() for k in keys if good(english[k], answer.get(k), code)}
+    def group(keys, effort):
+        items = {str(n): {"en": english[k], "hi": hindi[k], **({"spoken": True} if k.startswith("say.") else {})}
+                 for n, k in enumerate(keys, 1)}
+        answer = patiently(lambda: ask_json(client, prompt, json.dumps(items, ensure_ascii=False),
+                                            reasoning_effort=effort, max_tokens=4096)) or {}
+        found = {k: pick(answer, n, english[k], code, len(keys) == 1) for n, k in enumerate(keys, 1)}
+        return {k: v for k, v in found.items() if v}
 
-    for size in (8, 1):
+    def mayura(keys):
+        def line(text):
+            mark = "- " if text.startswith("- ") else ""
+            return mark + client.text.translate(input=text[len(mark):], source_language_code="en-IN",
+                                                target_language_code=code, model="mayura:v1",
+                                                mode="modern-colloquial").translated_text.strip()
+        k = keys[0]
+        text = patiently(lambda: "\n".join(line(part) for part in english[k].split("\n")))
+        return {k: text} if good(english[k], text, code) else {}
+
+    for size, step in ((6, lambda keys: group(keys, "low")), (1, lambda keys: group(keys, "none")), (1, mayura)):
         left = [k for k in todo if k not in done]
+        if not left:
+            break
         with ThreadPoolExecutor(4) as pool:
-            for part in pool.map(group, [left[i:i + size] for i in range(0, len(left), size)]):
+            for part in pool.map(step, [left[i:i + size] for i in range(0, len(left), size)]):
                 done.update(part)
+        print(f"   {len(todo) - len([k for k in todo if k not in done])} of {len(todo)} done")
     return done
 
 
