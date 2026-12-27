@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS volunteers (
 CREATE TABLE IF NOT EXISTS requests (
   id INTEGER PRIMARY KEY, token TEXT UNIQUE NOT NULL, topic TEXT, language TEXT NOT NULL,
   blood_group TEXT NOT NULL, units INTEGER NOT NULL, component TEXT NOT NULL, hospital TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'open', closed_on TEXT);
+  status TEXT NOT NULL DEFAULT 'open', closed_on TEXT, area TEXT, needed TEXT);
 CREATE TABLE IF NOT EXISTS alerts (
   id INTEGER PRIMARY KEY, request_id INTEGER NOT NULL, volunteer_id INTEGER NOT NULL, token TEXT UNIQUE NOT NULL,
   km REAL, delivery TEXT, reply TEXT,      -- yes, no or donated
@@ -29,6 +29,9 @@ def run(sql, args=()):
     with closing(sqlite3.connect(os.environ.get("DB_PATH", "data/bloodvoice.db"))) as con:
         con.row_factory = sqlite3.Row
         con.executescript(SCHEMA)
+        have = {row["name"] for row in con.execute("PRAGMA table_info(requests)")}
+        for column in {"area", "needed"} - have:  # a database made by an earlier version
+            con.execute(f"ALTER TABLE requests ADD COLUMN {column} TEXT")
         with con:
             cur = con.execute(sql, args)
             return [dict(r) for r in cur.fetchall()] if cur.description else cur.lastrowid
@@ -63,9 +66,9 @@ def volunteers():
     return run("SELECT * FROM volunteers")
 
 
-def add_request(blood_group, units, component, hospital, language="en-IN"):
+def add_request(blood_group, units, component, hospital, language="en-IN", area=None, needed=None):
     return insert("requests", token=new_token(), topic=new_topic(), language=language, blood_group=blood_group,
-                  units=units, component=component, hospital=hospital)
+                  units=units, component=component, hospital=hospital, area=area, needed=needed)
 
 
 def requests():

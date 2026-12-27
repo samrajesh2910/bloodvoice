@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import db
 from push import notify
-from rules import next_date
+from rules import india_today, next_date
 
 CHECK_IN_DAYS = 90      # ask volunteers this often whether they still want alerts
 NO_ANSWER_DAYS = 14     # pause alerts if they do not answer
@@ -13,7 +13,7 @@ KEEP_DAYS = 30          # delete closed requests after this
 
 def accept(volunteer, today=None):
     db.update("volunteers", volunteer["id"], status="on", asked_on=None,
-              checked_in=(today or date.today()).isoformat())
+              checked_in=(today or india_today()).isoformat())
 
 
 def pause(volunteer):
@@ -41,7 +41,7 @@ def say_no(alert):
 
 def donated(alert, today=None):
     """A volunteer (or an organiser) reports a donation. Closes the request once enough units are given."""
-    today = today or date.today()
+    today = today or india_today()
     alert = db.one("alerts", "id", alert["id"])
     volunteer = db.one("volunteers", "id", alert["volunteer_id"])
     if alert["reply"] == "donated" or not volunteer:
@@ -62,7 +62,7 @@ def close(request, today=None):
     """Mark the need as met, then tell the family and every volunteer who might still travel."""
     if db.get_request(request["id"])["status"] != "open":
         return
-    db.update("requests", request["id"], status="closed", closed_on=(today or date.today()).isoformat())
+    db.update("requests", request["id"], status="closed", closed_on=(today or india_today()).isoformat())
     _tell_requester(request, "met", today)
     for a in db.alerts(request["id"]):
         volunteer = db.one("volunteers", "id", a["volunteer_id"])
@@ -88,7 +88,7 @@ def _care(volunteer, request_id, day, today):
 
 def run_due(today=None) -> int:
     """Send every follow-up that is due. Safe to run many times a day. Returns how many were sent."""
-    today, sent = today or date.today(), 0
+    today, sent = today or india_today(), 0
     for a in db.run("SELECT * FROM alerts WHERE reply = 'donated' AND care_day < ?", (CARE_DAYS[-1],)):
         volunteer = db.one("volunteers", "id", a["volunteer_id"])
         days = (today - date.fromisoformat(a["donated_on"])).days

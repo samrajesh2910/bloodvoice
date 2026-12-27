@@ -4,21 +4,21 @@ import hmac
 import json
 import os
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import streamlit as st
 
 import db
 import updates
-from extract import BLOOD_GROUPS, COMPONENTS, clean, match_name, merge
+from extract import BLOOD_GROUPS, COMPONENTS, KEYS, clean, match_name, merge, missing_fields, settle
 from make_demo import add_demo_volunteers
 from push import notify, send_wave
-from rules import next_date, plan
+from rules import find_place, india_today, next_date, plan
 from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe, which_way, yes_or_no
 from sound import LISTEN, WELCOME
 from talk import GREET, SAY, WHICH_LANGUAGE, reply
-from texts import ALL_LANGUAGES, COMPONENT, LANGUAGES, t
+from texts import ALL_LANGUAGES, COMPONENT, LANGUAGES, day_words, t
 
 
 def load(path):
@@ -27,7 +27,8 @@ def load(path):
 
 
 HOSPITALS, AREAS = load("data/hospitals.csv"), load("data/areas.csv")
-NAMES = [h["name"] for h in HOSPITALS]
+PLACES = HOSPITALS + AREAS
+NAMES, AREA_NAMES = [h["name"] for h in HOSPITALS], [a["name"] for a in AREAS]
 DEMO = os.environ.get("DEMO_DATA", "") == "1"
 st.set_page_config(page_title="BloodVoice", page_icon="static/logo.png", initial_sidebar_state="collapsed")
 LOGO = "data:image/svg+xml;base64," + base64.b64encode(Path("static/logo.svg").read_bytes()).decode()
@@ -151,8 +152,8 @@ def within_limit():
     """Protects the Sarvam credits on a public link: 40 turns per visit, DAILY_LIMIT for everyone together."""
     s = st.session_state
     s.calls = s.get("calls", 0) + 1
-    usage()[date.today()] += 1
-    return s.calls <= 40 and usage()[date.today()] <= int(os.environ.get("DAILY_LIMIT", "300"))
+    usage()[india_today()] += 1
+    return s.calls <= 40 and usage()[india_today()] <= int(os.environ.get("DAILY_LIMIT", "300"))
 
 
 def both_names(code):
@@ -236,7 +237,6 @@ def home(lang, place="top"):
 
 # ---------- Asking for blood ----------
 
-KEYS = ("blood_group", "units", "component", "hospital")
 TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode", "open", "lost")
 
 
@@ -304,6 +304,8 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
     """One turn of the conversation: understand what was said or shown, then reply aloud."""
     s = st.session_state
     old = s.get("req") or {}
+    if old and not s.get("question"):  # keep changes made on the screen before speaking
+        old = dict(s.get("shown") or old)
     if not within_limit():
         s.problem = t(lang, "busy")
         return
@@ -320,7 +322,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
                 new = read_slip(client, slip.getvalue(), slip.type == "application/pdf")
             except Exception as e:
                 print("Slip not read:", e)
-                new = {k: None for k in ("blood_group", "units", "component", "hospital", "urgency")}
+                new = clean({})
         else:
             # In the middle of a conversation we know the language, unless it is only the browser's default.
             known = lang if s.get("chat") and (s.get("chosen_language") or old or lang != "en-IN") else "unknown"
@@ -330,19 +332,31 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
             if not old and heard in LANGUAGES and not s.get("chosen_language") \
                     and (heard != "en-IN" or len(said.split()) > 2):  # "yes" or "OK" alone does not mean English
                 lang = s.switch_language = heard
-            new = extract_request(client, said, s.get("question", ""), NAMES) if said.strip() else clean({})
-        s.req = merge(old, new)
+            if ready and said.strip():  # first of all: is it a yes?
+                meant = yes_or_no(client, s.chat[-1][1], said, "They agree that the details are right",
+                                  "They disagree, are unsure, or want to change something")
+            # A short yes has no details to look for. "Yes, but make it 3 units" does.
+            only_yes = meant and len(said.split()) <= 3 and not any(c.isdigit() for c in said)
+            new = extract_request(client, said, s.get("question", ""), NAMES, AREA_NAMES, s.get("asking")) \
+                if said.strip() and not only_yes else clean({})
+        if s.get("asking") == "area" and new["hospital"] and not new["area"] and match_name(new["hospital"], AREA_NAMES):
+            new = {**new, "area": new["hospital"], "hospital": None}
+        s.req, unclear = settle(merge(old, new), HOSPITALS, AREAS)
         nothing = not any(new[k] for k in KEYS)
-        if ready and not slip and all(s.req[k] == old[k] for k in KEYS) and said.strip():
-            meant = yes_or_no(client, s.chat[-1][1], said, "They agree that the details are right",
-                              "They disagree, are unsure, or want to change something")
-        elif s.get("stage") == "ask" and nothing and said.strip():
+        if ready and any(s.req[k] != old[k] for k in KEYS):
+            meant = None  # something changed, so read it back and ask again
+        if not ready and s.get("stage") == "ask" and nothing and said.strip():
             way = which_way(client, s.question, said)
             if way in ("type", "photo"):
                 return other_way(lang, way, said)
             meant = None if way is None else way == "speak"
         guided = s.get("mode") == "voice"
-        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), guided, new if guided else None)
+        again = {"hospital": SAY[lang]["no_hospital"].format(names=", ".join(NAMES)),
+                 "area": SAY[lang]["no_area"].format(names=", ".join(AREA_NAMES))}.get(unclear, "")
+        if again and missing_fields(s.req)[0] != unclear:
+            again = ""  # another detail comes first
+        just = {k: s.req[k] if new[k] else None for k in new} if guided else None
+        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), guided, just, again)
     except Exception as e:
         print("Turn failed:", e)
         s.problem = str(e) if "SARVAM_API_KEY" in str(e) else t(lang, "sorry")
@@ -353,7 +367,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
     said = said.strip() or "…"
     if ready and not slip and meant:
         shown = s.get("shown") or {}  # what is on the screen, with any changes made there
-        if all(shown.get(k) for k in KEYS) and shown["component"] != "plasma":
+        if not missing_fields(shown) and shown["component"] != "plasma":
             s.place = shown
             return
     if guided and (s.quiet >= 2 or s.unclear >= 4):  # do not keep listening to an empty room
@@ -369,16 +383,10 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
             s.pop("mode", None)
             s.pop("req", None)
             return say(lang, phrase["no_request"], said=said)
-    if guided and not asking and not match_name(s.req["hospital"], NAMES):
-        s.req["hospital"] = None
-        s.lost = s.get("lost", 0) + 1
-        if s.lost >= 3:  # we are not getting anywhere: stop listening, and wait for a touch
-            s.lost, s.quiet = 0, 2
-            return say(lang, phrase["waiting"], "hospital", s.get("question", ""), said)
-        return say(lang, phrase["no_hospital"].format(names=", ".join(NAMES[:3])), "hospital", said=said)
-    if guided and not asking:
-        s.req["hospital"] = match_name(s.req["hospital"], NAMES)
-        words, asking = reply(s.req, lang, not old, slip=bool(slip), guided=True)
+    s.lost = s.get("lost", 0) + 1 if again else 0
+    if guided and s.lost >= 3:  # we are not getting anywhere: stop listening, and wait for a touch
+        s.lost, s.quiet = 0, 2
+        return say(lang, phrase["waiting"], asking, s.get("question", ""), said)
     say(lang, words, asking, None if asking else "", said)
 
 
@@ -552,14 +560,36 @@ def tap_answer(lang, asking):
     """Large buttons in place of speaking."""
     choices = {"blood_group": [(g, g) for g in BLOOD_GROUPS], "units": [(n, str(n)) for n in range(1, 9)],
                "component": [(c, COMPONENT[lang][c]) for c in COMPONENTS if c != "plasma"],
-               "hospital": [(n, n) for n in NAMES]}[asking]
+               "hospital": [(n, n) for n in NAMES], "area": [(n, n) for n in AREA_NAMES],
+               "needed": [((india_today() + timedelta(days=n)).isoformat(), t(lang, key).capitalize())
+                          for n, key in enumerate(("today", "tomorrow"))]}[asking]
     small = asking in ("blood_group", "units")
+
+    def answer(label, value):
+        take_turn(lang, choice=(label, clean({asking: value})))
+        st.session_state.turn += 1
+        st.rerun()
+
     with st.container(horizontal=small, horizontal_alignment="center", gap="small", key="choices"):
         for value, label in choices:
             if st.button(label, key=f"pick_{value}", width=76 if small else "stretch"):
-                take_turn(lang, choice=(label, {**clean({}), asking: value}))
-                st.session_state.turn += 1
-                st.rerun()
+                answer(label, value)
+    if asking == "hospital":
+        with st.form(f"other{st.session_state.turn}"):
+            name = st.text_input(t(lang, "other_hospital"), max_chars=60)
+            if st.form_submit_button(t(lang, "send")) and name.strip():
+                answer(name.strip(), name)
+    if asking == "needed":
+        with st.form(f"day{st.session_state.turn}"):
+            day = pick_day(lang, None)
+            if st.form_submit_button(t(lang, "send")) and day:
+                answer(day_words(lang, day.isoformat()), day.isoformat())
+
+
+def pick_day(lang, value):
+    return st.date_input(t(lang, "needed") if value else t(lang, "pick_day"), value=value, min_value=india_today(),
+                         max_value=india_today() + timedelta(days=180), format="DD/MM/YYYY",
+                         key=f"day_needed{st.session_state.turn}")
 
 
 def open_page(name):
@@ -569,36 +599,45 @@ def open_page(name):
 
 def confirm_request(lang):
     s = st.session_state
-    heard = match_name(s.req["hospital"], NAMES)
+    names = list(dict.fromkeys([*NAMES, s.req["hospital"]]))
     card = st.container(border=True)
 
     def pick(label, options, value, **kw):
         return st.selectbox(t(lang, label), options, index=options.index(value) if value else None,
-                            placeholder=t(lang, "choose"), key=f"{label}{s.turn}", **kw)
+                            placeholder=t(lang, "type_or_choose" if label == "hospital" else "choose"),
+                            key=f"{label}{s.turn}{hospital if label == 'hospital_area' else ''}", **kw)
 
-    with st.expander(t(lang, "change"), expanded=heard is None):
+    with st.expander(t(lang, "change"), expanded=False):
         group = pick("group", BLOOD_GROUPS, s.req["blood_group"])
         units = st.number_input(t(lang, "units"), 1, 20, value=s.req["units"], key=f"units{s.turn}")
         component = pick("component", COMPONENTS, s.req["component"], format_func=COMPONENT[lang].get)
-        hospital = pick("hospital", NAMES, heard)
-    s.shown = {"blood_group": group, "units": units, "component": component, "hospital": hospital}
+        hospital = pick("hospital", names, s.req["hospital"], accept_new_options=True)
+        known = next((h for h in HOSPITALS if h["name"] == match_name(hospital, NAMES)), None)
+        same = hospital == s.req["hospital"]
+        area = known["area"] if known else pick("hospital_area", AREA_NAMES, s.req["area"] if same else None)
+        day = pick_day(lang, date.fromisoformat(max(s.req["needed"], india_today().isoformat())))
+    s.shown = clean({"blood_group": group, "units": units, "component": component,
+                     "hospital": known["name"] if known else hospital, "area": area, "needed": day and day.isoformat()})
     with card:
         st.markdown(f"**{t(lang, 'your_request')}**")
         st.markdown(f"### {group or '?'} · {units or '?'} × {COMPONENT[lang].get(component, '?')}")
-        st.markdown(f"📍 {hospital or t(lang, 'choose') + ': ' + t(lang, 'hospital')}")
+        st.markdown(f"📍 {s.shown['hospital'] or t(lang, 'choose') + ': ' + t(lang, 'hospital')}, "
+                    f"{area or t(lang, 'choose') + ': ' + t(lang, 'hospital_area')}")
+        st.markdown(f"🗓️ {t(lang, 'needed')}: **{day_words(lang, s.shown['needed']) or '?'}**")
         if component == "plasma":
             st.error(t(lang, "plasma"))
         elif s.get("mode") == "voice":
             pass  # they answer by voice, and must not press anything by accident
         elif st.button(t(lang, "alert"), type="primary", width="stretch",
-                       disabled=not all([group, units, component, hospital])):
+                       disabled=bool(missing_fields(s.shown))):
             place_request(lang, s.shown)
 
 
 def place_request(lang, req):
     s = st.session_state
-    request_id = db.add_request(req["blood_group"], req["units"], req["component"], req["hospital"], lang)
-    send_wave(request_id, HOSPITALS)
+    request_id = db.add_request(req["blood_group"], req["units"], req["component"], req["hospital"], lang,
+                                req["area"], req["needed"])
+    send_wave(request_id, PLACES)
     s.speak_news = s.get("mode") == "voice"
     for k in (*TALK, "news"):
         s.pop(k, None)
@@ -650,6 +689,10 @@ def progress(request_id, was_open, lang):
         f'<span>{words}</span></li>' for i, (done, words) in enumerate(steps)) + "</ul>")
 
 
+def place_line(req):
+    return ", ".join(x for x in (req["hospital"], req["area"]) if x)
+
+
 def track_page(token):
     """The family's private page for one request."""
     req = db.one("requests", "token", token)
@@ -661,14 +704,16 @@ def track_page(token):
     hello(t(lang, "track"), t(lang, "closed_q") if not is_open else
           t(lang, "sent_ok").format(n=n) if n else t(lang, "nobody"))
     st.markdown(f"### {req['blood_group']} · {req['units']} × {COMPONENT[lang][req['component']]}")
-    st.markdown(f"📍 {req['hospital']}")
+    st.markdown(f"📍 {place_line(req)}")
+    if req["needed"]:
+        st.markdown(f"🗓️ {t(lang, 'needed')}: **{day_words(lang, req['needed'])}**")
     progress(req["id"], is_open, lang)
     if is_open:
         if st.button(t(lang, "solved"), type="primary", width="stretch"):
             updates.close(req)
             st.rerun()
         if st.button(t(lang, "more"), width="stretch"):
-            if send_wave(req["id"], HOSPITALS):
+            if send_wave(req["id"], PLACES):
                 st.rerun()
             st.info(t(lang, "more_none"))
         st.info(t(lang, "keep_page"))
@@ -679,7 +724,7 @@ def track_page(token):
         more = st.number_input(t(lang, "how_many"), 1, 20, value=1)
         if st.button(t(lang, "still"), width="stretch"):
             updates.reopen(req, more)
-            send_wave(req["id"], HOSPITALS)
+            send_wave(req["id"], PLACES)
             st.rerun()
     home(lang, "bottom")
 
@@ -697,7 +742,7 @@ def give_page(lang):
         weight = st.number_input(t(lang, "weight"), 30, 200, value=None)
         group = st.selectbox(t(lang, "my_group"), BLOOD_GROUPS, index=None, placeholder=t(lang, "choose"))
         area = st.selectbox(t(lang, "area"), [a["name"] for a in AREAS], index=None, placeholder=t(lang, "choose"))
-        last = st.date_input(t(lang, "last"), value=None, max_value=date.today()) if before else None
+        last = st.date_input(t(lang, "last"), value=None, max_value=india_today()) if before else None
         health = st.radio(t(lang, "health"), ["no", "yes"], index=None, format_func=lambda x: t(lang, x))
         st.caption(t(lang, "health_list"))
         consent = st.checkbox(t(lang, "consent"))
@@ -760,7 +805,7 @@ def volunteer_page(token):
     if not v["medical_ok"]:
         st.warning(t(lang, "hold"))
     free = next_date(v)
-    if free and free > date.today():
+    if free and free > india_today():
         st.info(t(lang, "rest_until").format(date=free.strftime("%d-%m-%Y")))
     st.info(t(lang, "keep_page"))
     privacy(lang)
@@ -788,7 +833,9 @@ def reply_page(token):
     if alert["reply"] == "donated":
         hello(t(lang, "care0_title"), t(lang, "care0_body"))
     elif alert["reply"] == "yes" and req["status"] == "open":
-        hello(req["blood_group"], t(lang, "thanks_yes").format(hospital=req["hospital"]))
+        hello(req["blood_group"], t(lang, "thanks_yes").format(hospital=place_line(req)))
+        if req["needed"]:
+            st.markdown(f"🗓️ {t(lang, 'needed')}: **{day_words(lang, req['needed'])}**")
         st.write(t(lang, "after_gave"))
         button("gave", updates.donated, type="primary")
         button("cannot_now", updates.say_no)
@@ -799,7 +846,8 @@ def reply_page(token):
             button("gave", updates.donated)
     else:
         hello(t(lang, "need_title").format(group=req["blood_group"]), t(lang, "need_body").format(
-            component=COMPONENT[lang][req["component"]], hospital=req["hospital"], km=alert["km"]))
+            component=COMPONENT[lang][req["component"]], hospital=place_line(req), km=alert["km"],
+            day=day_words(lang, req["needed"])))
         button("can", updates.say_yes, type="primary")
         if alert["reply"] == "no":
             st.info(t(lang, "thanks_no"))
@@ -832,7 +880,7 @@ def organiser_page(lang):
         if len(waiting) > 20:
             st.caption(t(lang, "and_more").format(n=len(waiting) - 20))
     with messages_tab:
-        day = date.today()
+        day = india_today()
         if os.environ.get("PUSH_MODE", "simulate") != "ntfy":
             day = st.date_input(t(lang, "test_day"), value=day, key="test_day")
         if st.button(t(lang, "run_due"), key="run_due"):
@@ -852,9 +900,9 @@ def organiser_requests(lang):
         return st.caption(t(lang, "no_requests"))
     req = st.selectbox(t(lang, "request"), reqs, key="organiser_request", format_func=lambda r: (
         f"#{r['id']}  {r['blood_group']}  {r['units']} × {COMPONENT[lang][r['component']]}  "
-        f"{r['hospital']}  ({t(lang, 's_' + r['status'])})"))
+        f"{place_line(r)}  {day_words(lang, r['needed'])}  ({t(lang, 's_' + r['status'])})"))
     if req["status"] == "open" and st.button(t(lang, "next_group")):
-        n = send_wave(req["id"], HOSPITALS)
+        n = send_wave(req["id"], PLACES)
         st.toast(t(lang, "n_more").format(n=n) if n else t(lang, "more_none"))
     live_counts(req["id"], lang)
     sent = db.alerts(req["id"])
@@ -864,8 +912,7 @@ def organiser_requests(lang):
         if st.button(t(lang, "has_donated").format(name=a["name"]), key=a["token"]):
             updates.donated(a)
             st.rerun()
-    place = next(h for h in HOSPITALS if h["name"] == req["hospital"])
-    _, skipped = plan(db.volunteers(), req, place)
+    _, skipped = plan(db.volunteers(), req, find_place(PLACES, req))
     with st.expander(t(lang, "skipped").format(n=len(skipped))):
         table(lang, [{"reason": t(lang, f"why_{reason}").format(n=n), "people": people}
                      for (reason, n), people in Counter(v["reason"] for v in skipped).most_common()])

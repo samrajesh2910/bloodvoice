@@ -56,13 +56,17 @@ def transcribe(client, audio: bytes, filename: str = "voice.wav", language: str 
     return r.transcript or "", (r.language_code or (language if language != "unknown" else "en-IN"))
 
 
-def extract_request(client, text: str, question: str = "", hospitals=()) -> dict:
-    """Free text in any language -> checked request fields. `question` is what the app just asked, if anything."""
+def extract_request(client, text: str, question: str = "", hospitals=(), areas=(), asked=None) -> dict:
+    """Free text in any language -> checked request fields. `question` is what the app just asked, if anything, and `asked` which detail.
+    Each detail is kept only if the person's own words show it."""
+    said = text
     if question:
         text = f"App's last question: {question}\nPerson's answer: {text}"
     names = ("\nHospitals in the app: " + "; ".join(hospitals) + ". If the person means one of these, even with only part "
              "of its name, another spelling or another script, return it exactly as written here. "
-             "Otherwise return the name they said." if hospitals else "")
+             "Otherwise return the name they said, even if it is not in the list. "
+             "'Demo Hospital' alone is not one of them." if hospitals else "")
+    names += "\nAreas in the app: " + "; ".join(areas) + ". Spell these the same way." if areas else ""
     r = client.chat.completions_v2(
         model=LLM_MODEL,
         temperature=0,
@@ -73,7 +77,7 @@ def extract_request(client, text: str, question: str = "", hospitals=()) -> dict
             {"role": "user", "content": text},
         ],
     )
-    return parse_reply(r.choices[0].message.content)
+    return parse_reply(r.choices[0].message.content, said, hospitals, asked)
 
 
 def speak(client, text: str, language: str, codec="wav", voice=None) -> bytes:

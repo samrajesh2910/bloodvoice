@@ -1,81 +1,121 @@
 # BloodVoice
 
-BloodVoice connects people who need blood with donors nearby. Just speak in your own language. Built with Sarvam AI.
+**Ask for blood in your own language, just by speaking.** BloodVoice finds eligible volunteers nearby and alerts the
+nearest first. Built with Sarvam AI.
 
-Built for the Sarvam Year-End Hackathon 2026. Track: Open Initiative.
+**Try it: https://bloodvoice-demo.streamlit.app** (demo only: the volunteers and hospitals are made up)
 
-**Status:** working prototype, in development 25-29 December 2026. All volunteers and hospitals are made up.
-Messages are simulated by default.
+<!-- Demo video: paste the YouTube link here -->
 
-## How it happens today
+Sarvam AI Year-End Hackathon 2026 · Open Initiative · My first app
 
-When a hospital asks a family to arrange blood, the search often falls on the family, at the worst possible time.
+<img src="docs/before_after.png" width="480" alt="Today, a family is stuck in a loop of calls and forwards. With BloodVoice, one request reaches the right donor">
 
-```mermaid
-flowchart TD
-    A[Hospital asks the family to arrange blood] --> B[Family calls friends and relatives]
-    B --> C[Message is forwarded across WhatsApp groups]
-    C --> D[Strangers call back, one by one]
-    D --> E{Right group? Nearby?<br/>Donated recently? Healthy?}
-    E -- No --> B
-    E -- Yes --> F[Donor travels to the hospital]
-    F --> G[The message keeps circulating<br/>after the need is met]
-```
+## Why I am building this
 
-| Problem today | What BloodVoice does |
+Around 2017-18, a few like-minded people started a small effort to help families find blood. We were the donors too, and
+we still donate at least three times a year. WhatsApp was just becoming common, so we made groups, gathered the requests
+and validated each one before pressing send.
+
+Almost a decade later, it is still hard. Families wait longer than they should. Some requests were never fulfilled. And
+scammers have added one more headache for people already in distress.
+
+BloodVoice is my attempt to bring what we did by hand to anyone, in their own language.
+
+## Try it in one minute
+
+1. Open the app and tap **Try an example**, or tap the green microphone and say what you need. The demo hospitals are
+   Demo City, Demo North and Demo South Hospital. Name any other hospital, and the app asks which area it is in.
+2. Listen to the reply, check the details, and confirm.
+3. Follow the request on its own page.
+
+**Want a real alert on your phone?** Tap **I want to donate**, sign up with a made-up name, blood group O+ and area Adyar,
+subscribe in the free ntfy app, tap **Accept alerts**, and then try the example again.
+
+## What it solves
+
+| Today | With BloodVoice |
 |---|---|
-| The family has to type and explain the same details again and again | They say it once, in their own language |
-| Details go missing or get mixed up in forwarded messages | The app asks for what is missing, reads it back, and waits for a yes |
-| Everyone gets the message, whether or not they can donate | Only eligible volunteers get an alert, nearest first |
-| Phone numbers and patient names spread to strangers | Alerts show only the blood group, hospital and distance |
-| Donors keep calling or travelling after the need is met | Everyone is told as soon as the request is complete |
-| Donors are forgotten once they have given | They get simple care messages for a week, and rest before the next alert |
+| The family repeats the same details to everyone | They say it once, in their own language |
+| Details go missing in forwarded messages | The app asks for what is missing, reads it back, and waits for a yes |
+| Everyone gets the message, whether or not they can donate | Only eligible volunteers are alerted, nearest first |
+| Patient names and phone numbers spread to strangers | Alerts show only what is needed, where, when and how far |
+| Donors keep calling after the need is met | Everyone involved is told when the request is complete |
+| Donors are forgotten afterwards | They get simple care messages for a week, and rest before the next alert |
 
-## How BloodVoice works
+## Four ways to ask
+
+| For someone who | BloodVoice offers |
+|---|---|
+| can speak | Tap the microphone and talk |
+| cannot see the screen, or finds it hard to tap | **Voice guide:** touch anywhere, say your language, and answer by voice. It listens by itself and sends the alert only after a spoken yes |
+| cannot speak | **Tap only:** large buttons for each answer |
+| has the hospital slip, or prefers to write | Photo of the slip, or typing |
+
+The voice guide and tap-only mode are designed for people with disabilities. They have not been tested with them yet.
+
+## How it works
 
 ```mermaid
 flowchart TD
-    A[Person speaks or types] --> B[Saaras: speech to text]
-    S[Person scans the hospital slip] --> V[Document AI: reads the slip]
+    A["Speak"] --> B["Saaras: speech to text"]
+    T["Type"] --> C
+    S["Photo of the slip"] --> V["Document AI: reads the details"]
+    B --> C["Sarvam 105B: finds the details"]
+    C --> D{"Anything missing?"}
     V --> D
-    B --> C[Sarvam 105B: finds the details]
-    C --> D{Anything missing?}
-    D -- Yes --> E[Bulbul asks one question aloud]
-    E --> A
-    D -- No --> F[Bulbul reads it back]
-    F --> G[Person confirms]
-    G --> H[Rules choose eligible volunteers]
-    H --> I[Alert: within 5 km, then 10, then 25]
-    I --> J[Volunteer says yes, donates, and taps 'I have donated']
-    J --> K{Enough units?}
-    K -- Not yet --> L[Family gets a progress update]
-    K -- Yes --> M[Family and volunteers are told it is complete]
-    J --> N[Donor gets care messages for a week]
+    D -- Yes --> E["Bulbul asks one question aloud"]
+    E -- "They answer" --> C
+    D -- No --> F["Bulbul reads it all back"]
+    F --> P{"A clear yes? By button, or by voice with Prism"}
+    P -- "No, or not sure" --> E
+    P -- Yes --> H["Fixed rules choose eligible volunteers"]
+    H --> I["Alert within 5 km, then 10, then 25"]
+    I --> J["A volunteer says yes, then donates"]
+    J --> K["The family sees each step"]
+    J --> N["The donor gets care messages for a week"]
 ```
 
-**AI understands the person. Fixed rules make the safety checks.** Sarvam never decides who gets an alert.
+**AI understands the person. Fixed rules choose who is alerted.** The rules are plain Python, so every decision can be
+explained and tested.
 
-| Sarvam product | Job |
-|---|---|
-| Saaras (`saaras:v4`) | Turns speech into text and detects the language |
-| Sarvam 105B (`sarvam-105b`) | Finds the blood group, units, component and hospital, including in short answers such as "two" |
-| Bulbul (`bulbul:v4-flash`, and `bulbul:v3` for Malayalam and Odia) | Speaks the questions and reads the details back |
-| Document AI (Extract) | Reads a photo or PDF of the hospital slip: blood group, units, component and hospital only |
-| Sarvam Translate | Translates health and privacy sentences back to English, so translations can be checked |
+## The Sarvam products, and why each one is here
+
+| Product | What it does in BloodVoice | Why we use it | Where |
+|---|---|---|---|
+| **Saaras** `saaras:v4` | Turns speech into text and recognises the language | A worried person should not have to type. People mix English into their own language, and Saaras is built for that | `transcribe` |
+| **Sarvam 105B** `sarvam-105b` | Finds the blood group, units, component, hospital, area and day, even in short answers such as "two" | People do not speak in form fields. It finds the facts and must show the words each one came from. Our code drops anything the person did not say | `extract_request` |
+| **Bulbul** `bulbul:v4-flash`, `bulbul:v3` | Welcomes the person, asks for what is missing, and reads the details back | A calm voice helps someone under stress, and makes the app usable without reading | `speak` |
+| **Sarvam Prism** `sarvam-prism` | Decides whether a spoken answer was really a yes, and whether the person wants to speak, type or take a photo | It gives a probability, not just a word. If it is less than 80% sure of a yes, the app asks again and alerts nobody | `yes_or_no`, `which_way` |
+| **Document AI** | Reads a photo or PDF of the hospital slip | The slip already has the answer, so the family need not explain medical words | `read_slip` |
+| **Sarvam Translate and Mayura** | Help prepare the app's languages, and turn health and privacy sentences back into English | So a wrong health sentence can be noticed even by someone who cannot read that language | `make_languages.py` |
+
+The first five are called from `sarvam_api.py` while someone uses the app. Translation is done beforehand.
+
+**Where we chose not to use AI:** matching donors, distance, and the waiting time between donations.
+
+**Keeping it light:** sentences already spoken are reused, simple answers skip the model's long thinking, and there is a
+daily limit on the public link.
 
 ## Languages
 
 English, Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia.
 
-Choose a language from the list, say its name, or just start speaking: the screen, the voice and the messages all follow.
-English, Tamil and Hindi are written by hand. The other eight are prepared by Sarvam 105B with `make_languages.py`,
-which rejects any sentence that loses a detail such as the hospital name. Health and privacy sentences are translated
-back to English in `data/languages/review.csv`. **They still need a native speaker's check before real use.**
+Choose from the list, or say the language's name: the screen, the voice and the messages all follow. Eight languages are
+prepared by Sarvam 105B with `make_languages.py`, which rejects any sentence that loses a detail such as the hospital
+name. Health and privacy sentences are translated back to English in `data/languages/review.csv`.
+**All languages still need a native speaker's check before real use.**
 
-## Hospital slips
+## What has been tested
 
-The app asks people to cover names and phone numbers, removes hidden photo details such as location, and asks
-Document AI for four fields only. What it reads is always shown and read back, because handwriting can be misread.
+| Test | Result |
+|---|---|
+| Two real phones, 27 December: one asked for blood, the other got the alert, said yes and marked "I have donated" | Worked from start to finish. The family's page showed every step |
+| Is it a yes? 15 typed answers in English, Tamil and Hindi, checked with Prism | 12 as expected. **None was wrongly taken as a yes.** The 3 others were "wait a moment", taken as no |
+| A friend tried it alone, 27 December | Found a serious bug: after "Yes", the app read back different details. No one was alerted, because it asked again. The app now checks for a yes first and keeps only details the person really said |
+| Rules, texts and browser scripts (`pytest`) | 104 automatic tests pass |
+
+Still to do: an accuracy test with real recordings and slips.
 
 ## Who gets an alert
 
@@ -88,6 +128,8 @@ A volunteer is alerted only after they **accept alerts** on their own page, and 
 | Age | 18-65, first-time donors up to 60 | 18-60 |
 | Health | no listed condition, or cleared by an organiser | same |
 | Blood group | whole blood: same group; red cells: compatible | same group |
+
+The rest period is checked for **the day the blood is needed**: today, or a later date for a planned surgery.
 
 Plasma requests go to the blood bank. These rules follow the NBTC 2017 guidelines, simplified and sometimes stricter.
 They are a first filter only: the blood bank makes the final decision.
@@ -108,15 +150,26 @@ Care messages are general advice and do not replace a doctor.
 ## Privacy
 
 - Details are used only to match blood requests with donors. They are never sold or used for anything else.
-- Voice recordings and the person's words are not saved by the app. Only the confirmed details are.
-- Sarvam AI processes voice, text and slips, and keeps uploaded slips for up to 45 days. The app does not save slips.
-  If real alerts are on, ntfy.sh carries the messages, which contain no names.
+- The app does not save voice recordings, photos or the person's words. Only the confirmed details are saved.
+- Sarvam AI processes voice, text and slips, and keeps uploaded slips for up to 45 days. The app asks people to cover
+  names and phone numbers, and removes hidden photo details such as location.
+- Alerts travel through ntfy.sh and contain no names. Anyone who knows a private channel name can read its alerts, so
+  the name should not be shared.
 - The app saves whether a health check is needed, never which condition.
-- Volunteers can pause alerts or delete their details at any time from their own page.
-- Closed requests are deleted after 30 days.
-- The database is not committed to GitHub.
+- Volunteers can pause alerts or delete their details at any time. Closed requests are deleted after 30 days.
 
-## Run it
+**Before any real use**, this needs a proper review of data protection and government guidelines, real hospital and
+volunteer checks, and a permanent database.
+
+## How it grew
+
+| Day | What changed |
+|---|---|
+| **Day 1**, 25 Dec | Voice request, reply and matching in English, Tamil and Hindi |
+| **Day 2**, 26 Dec | Hospital slips, 8 more languages, privacy, donor care messages, the leaf green design, and the live link |
+| **Day 3**, 27 Dec | Real phone alerts, voice guide, tap-only mode, yes by voice with Prism, calmer voices, one-tap examples, the day blood is needed, any hospital by name and area, and fixes found by testing on real phones and by a friend |
+
+## Run it yourself
 
 ```
 python -m venv .venv
@@ -128,24 +181,32 @@ copy .env.example .env          # Mac/Linux: cp .env.example .env
 In `.env`, add your key from https://indus.sarvam.ai/key-management and choose an ORGANISER_PIN. Then:
 
 ```
-python day1_check.py            # tests all three Sarvam products
-python slip_check.py            # tests reading a hospital slip
-python make_languages.py        # prepares the other 8 languages (run once, then commit data/languages)
 python make_demo.py             # adds 150 made-up volunteers
 streamlit run app.py
-python updates.py               # sends follow-ups that are due (run daily)
-pytest                          # tests the rules, uses no credits
 ```
 
-For real phone messages, set `PUSH_MODE=ntfy`, register yourself, and subscribe to the channel shown using the
-free ntfy app. Links in messages need `APP_URL` to be an address your phone can open.
+| Command | What it does |
+|---|---|
+| `python day1_check.py` | Tests speech, understanding and voice |
+| `python slip_check.py` | Tests reading a hospital slip |
+| `python detail_check.py` | Checks that Sarvam 105B keeps to what people really said |
+| `python prism_check.py` | Shows how Prism judges real answers |
+| `python voice_samples.py` | Makes voice samples to compare |
+| `python make_languages.py` | Prepares the other 8 languages |
+| `python updates.py` | Sends follow-ups that are due |
+| `pytest` | Runs the automatic tests, without using credits |
+
+Messages are only simulated until you set `PUSH_MODE=ntfy`. Links in messages need `APP_URL` to be an address your phone
+can open.
+
+## What's next
+
+- Phone calls for volunteers without internet, with Sarvam Voice Agents
+- WhatsApp alerts, with consent
+- Checks to keep out false and scam requests
+- Testing with people who cannot see, speak or tap easily
+- Working with blood banks and existing volunteer groups
 
 ## Fonts
 
 Indian scripts use the Noto Sans family, included in `static/` under the SIL Open Font License.
-
-## What's next
-
-- Test with more voices, accents and background noise
-- Telegram and WhatsApp alerts
-- A public link anyone can try

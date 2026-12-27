@@ -237,11 +237,11 @@ Odia,ui.care7_body,"Keep eating iron-rich food. If you still feel weak or breath
 Odia,say.blood_group,What's the patient's blood group? Is it positive or negative?,ରୋଗୀଙ୍କ ବ୍ଲଡ୍ ଗ୍ରୁପ୍ କ'ଣ? ଏହା ପଜିଟିଭ୍ କି ନେଗେଟିଭ୍?,What is the patient's blood group? Is it positive or negative?
 Odia,say.+,positive,ପଜିଟିଭ୍,Positive
 Odia,say.-,negative,ନେଗେଟିଭ୍,Negative
-Telugu,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","సరే, మీకు {hospital} లో {amount} అవసరం. నేను సరిగ్గా అర్థం చేసుకున్నానా?","Okay, you need {amount} at {hospital}. Do I have that right?"
-Kannada,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","ಸರಿ, ಹಾಗಾದ್ರೆ ನಿಮಗೆ {hospital} ಅಲ್ಲಿ {amount} ಬೇಕಾಗುತ್ತೆ. ನಾನು ಹೇಳಿದ್ದು ಸರಿಯಾಗಿದೆಯಾ?","So, you need {amount} at the {hospital}. Am I right?"
-Malayalam,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","ശരി, അപ്പൊ {hospital}-ൽ {amount} വേണമല്ലേ? അങ്ങനെയല്ലേ?","Okay, so you need {amount} at {hospital}, right? Is that right?"
-Marathi,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","ठीक आहे, तर तुम्हाला {hospital} मध्ये {amount} हवे आहे. मी बरोबर समजले का?","Okay, so you need {amount} at {hospital}. Do I have that right?"
-Bengali,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","ঠিক আছে, তো {hospital}-এ {amount} লাগবে। আমি কি ঠিক বললাম?","Okay, so {amount} is needed at {hospital}. Did I say it right?"
-Gujarati,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","સારું, તો તમારે {hospital} માં {amount} જોઈએ છે. મેં બરાબર સમજ્યું છે ને?","So, you need {amount} in {hospital}. Is that right?"
-Punjabi,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","ਠੀਕ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ {hospital} 'ਚ {amount} ਚਾਹੀਦਾ ਹੈ। ਕੀ ਮੈਂ ਸਹੀ ਸਮਝਿਆ?","Okay, so you need {amount} at {hospital}. Do I have that right?"
-Odia,say.confirm,"Okay, so you need {amount} at {hospital}. Did I get that right?","ଠିକ୍ ଅଛି, ତ {hospital} ରେ {amount} ଦରକାର, ମୁଁ ଠିକ୍ ବୁଝିଲି ତ?","Okay, so I need {amount} at {hospital}, is that right?"
+Telugu,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","సరే, {day} నాడు {hospital} లో {amount} కావాలి, అంతే కదా?","Okay, so you need {amount} at {hospital} on {day}, right?"
+Kannada,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ಸರಿ, ಹಾಗಾದ್ರೆ {day} {hospital} ನಲ್ಲಿ {amount} ಬೇಕು. ನಾನು ಹೇಳಿದ್ದು ಸರಿನಾ?","Okay, so I need {amount} at {day}{hospital}. Am I right?"
+Malayalam,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ശരി, അപ്പൊ {day} {hospital}-ൽ {amount} വേണമല്ലേ? അങ്ങനെയല്ലേ?","Okay, so you need {amount} at {day} {hospital}, right? Is that right?"
+Marathi,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ठीक आहे, तर तुम्हाला {hospital} मध्ये {day} ला {amount} ची गरज आहे. मी बरोबर समजले का?","Okay, so you need {amount} for {day} at {hospital}. Is that right?"
+Bengali,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ঠিক আছে, তাহলে {day} {hospital}-তে {amount} লাগবে। আমি কি ঠিক বুঝলাম?","Okay, so {day} {hospital} will need {amount}. Do I understand correctly?"
+Gujarati,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ઠીક છે, તો {day} ના રોજ {hospital} માં {amount} ની જરૂર છે, શું મેં બરાબર સમજ્યું?","Okay, so {amount} is needed at {hospital} on {day}, do I understand correctly?"
+Punjabi,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ਠੀਕ ਹੈ, ਤਾਂ {day} {hospital} ਵਿੱਚ {amount} ਚਾਹੀਦਾ ਹੈ, ਸਹੀ ਹੈ ਨਾ?","Okay, so {day} {hospital} needs {amount}, right?"
+Odia,say.confirm,"Okay, so you need {amount} at {hospital}, {day}. Did I get that right?","ଠିକ୍ ଅଛି, ତ {day} {hospital} ରେ {amount} ଦରକାର, ନା?","Okay, so you need {amount} at {day} {hospital}, right?"

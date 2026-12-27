@@ -1,7 +1,10 @@
 """Every sentence people see. English, Tamil and Hindi are here; the others are in data/languages,
 made by make_languages.py. Ask native speakers to check the wording."""
 import json
+from datetime import date, timedelta
 from pathlib import Path
+
+from rules import india_today
 
 # code: (name in English, name in the language itself)
 ALL_LANGUAGES = {
@@ -48,6 +51,8 @@ T = {
   "speak": "Tap the microphone and speak", "answer": "Tap the microphone and answer", "rather_type": "I'd rather type",
   "type": "Type here", "send": "Send", "thinking": "I'm listening. One moment...", "restart": "Start again",
   "sorry": "Sorry, something went wrong. Please try once more.",
+  "needed": "When it is needed", "today": "today", "tomorrow": "tomorrow", "on_day": "on {date}", "pick_day": "Pick a date",
+  "other_hospital": "Another hospital: type its name", "hospital_area": "Area of the hospital", "type_or_choose": "Choose, or type another",
   "your_request": "Your request", "change": "Change something", "group": "Patient's blood group", "units": "Units",
   "component": "What is needed", "hospital": "Hospital", "choose": "Choose",
   "alert": "Yes, that's right. Alert volunteers",
@@ -63,7 +68,7 @@ T = {
   "guide_thinking": "One moment...", "guide_idle": "Touch anywhere and speak",
   "listen": "Hear how it works", "try_it": "New here? Try it with one tap.",
   "try_example": "Try an example", "try_slip": "Try a sample slip",
-  "example": "My father needs 2 units of O positive whole blood at Demo City Hospital.",
+  "example": "My father needs 2 units of O positive whole blood at Demo City Hospital today.",
   "open_ntfy": "Open in ntfy", "test_btn": "Send me a test message",
   "test_title": "BloodVoice test", "test_body": "It works. Your alerts will arrive here.",
   "test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy.",
@@ -110,7 +115,7 @@ T = {
   "already_gave": "If you have already donated for this request, please tap below so we can look after you.",
   "bad_link": "This link is not valid any more.",
   # Messages
-  "need_title": "{group} blood needed", "need_body": "{hospital} needs {component}, about {km} km away. Can you help?",
+  "need_title": "{group} blood needed", "need_body": "{hospital} needs {component} {day}, about {km} km away. Can you help?",
   "coming_title": "Someone is coming to help", "coming_body": "{coming} of {units} volunteers have said they can come.",
   "progress_title": "A donation has been made", "progress_body": "{done} of {units} units have been donated so far.",
   "met_title": "Your request is complete", "met_body": "The donations you asked for have been made. We wish the patient a good recovery.",
@@ -156,6 +161,8 @@ T = {
   "speak": "மைக்கைத் தொட்டுப் பேசுங்கள்", "answer": "மைக்கைத் தொட்டுப் பதில் சொல்லுங்கள்", "rather_type": "எழுத விரும்புகிறேன்",
   "type": "இங்கே எழுதுங்கள்", "send": "அனுப்பு", "thinking": "கேட்டுக்கொண்டிருக்கிறேன். ஒரு நிமிடம்...", "restart": "மீண்டும் தொடங்கு",
   "sorry": "மன்னிக்கவும், ஏதோ தவறு நடந்துவிட்டது. மீண்டும் ஒருமுறை முயற்சிக்கவும்.",
+  "needed": "எப்போது தேவை", "today": "இன்று", "tomorrow": "நாளை", "on_day": "{date} அன்று", "pick_day": "தேதியைத் தேர்வு செய்யவும்",
+  "other_hospital": "வேறு மருத்துவமனை: பெயரை எழுதுங்கள்", "hospital_area": "மருத்துவமனை உள்ள பகுதி", "type_or_choose": "தேர்வு செய்யவும், அல்லது வேறு பெயரை எழுதவும்",
   "your_request": "உங்கள் கோரிக்கை", "change": "மாற்ற வேண்டும்", "group": "நோயாளியின் இரத்த வகை", "units": "யூனிட்",
   "component": "என்ன தேவை", "hospital": "மருத்துவமனை", "choose": "தேர்வு செய்யவும்",
   "alert": "ஆம், சரிதான். தன்னார்வலர்களுக்குத் தெரிவிக்கவும்",
@@ -170,7 +177,7 @@ T = {
   "guide_thinking": "ஒரு நிமிடம்...", "guide_idle": "எங்கு வேண்டுமானாலும் தொட்டுப் பேசுங்கள்",
   "listen": "எப்படிப் பயன்படுத்துவது? கேளுங்கள்", "try_it": "புதியவரா? ஒரே தொடுதலில் முயன்று பாருங்கள்.",
   "try_example": "ஓர் உதாரணம் பார்க்க", "try_slip": "மாதிரிச் சீட்டு பார்க்க",
-  "example": "என் அப்பாவுக்கு Demo City Hospital-ல் 2 யூனிட் O பாசிட்டிவ் முழு இரத்தம் தேவை.",
+  "example": "என் அப்பாவுக்கு இன்று Demo City Hospital-ல் 2 யூனிட் O பாசிட்டிவ் முழு இரத்தம் தேவை.",
   "open_ntfy": "ntfy-இல் திறக்கவும்", "test_btn": "சோதனைச் செய்தி அனுப்பவும்",
   "test_title": "BloodVoice சோதனை", "test_body": "வேலை செய்கிறது. உங்கள் அறிவிப்புகள் இங்கே வரும்.",
   "test_ok": "அனுப்பப்பட்டது. ஒரு நிமிடத்தில் வரவில்லை என்றால், சேனல் பெயரையும் ntfy அறிவிப்பு அனுமதியையும் சரிபார்க்கவும்.",
@@ -212,7 +219,7 @@ T = {
   "thanks_no": "பதிலளித்ததற்கு நன்றி.", "closed": "நன்றி! இந்தத் தேவை பூர்த்தியாகிவிட்டது. நீங்கள் வர வேண்டியதில்லை.",
   "already_gave": "இந்தக் கோரிக்கைக்கு ஏற்கனவே தானம் செய்திருந்தால், கீழே தொடவும். உங்கள் நலனை நாங்கள் விசாரிப்போம்.",
   "bad_link": "இந்த இணைப்பு இனி செல்லாது.",
-  "need_title": "{group} இரத்தம் தேவை", "need_body": "{hospital}-இல் {component} தேவை, சுமார் {km} கி.மீ. தூரம். உதவ முடியுமா?",
+  "need_title": "{group} இரத்தம் தேவை", "need_body": "{hospital}-இல் {day} {component} தேவை, சுமார் {km} கி.மீ. தூரம். உதவ முடியுமா?",
   "coming_title": "உதவ ஒருவர் வருகிறார்", "coming_body": "தேவையான {units} பேரில் {coming} பேர் வருவதாகச் சொல்லியுள்ளனர்.",
   "progress_title": "ஒருவர் தானம் செய்துள்ளார்", "progress_body": "இதுவரை {units} யூனிட்டில் {done} யூனிட் கிடைத்துள்ளது.",
   "met_title": "உங்கள் கோரிக்கை நிறைவடைந்தது", "met_body": "நீங்கள் கேட்ட இரத்தம் கிடைத்துவிட்டது. நோயாளி விரைவில் குணமடைய வாழ்த்துகள்.",
@@ -254,6 +261,8 @@ T = {
   "speak": "माइक दबाकर बोलिए", "answer": "माइक दबाकर जवाब दीजिए", "rather_type": "मैं लिखना चाहूँगा/चाहूँगी",
   "type": "यहाँ लिखें", "send": "भेजें", "thinking": "सुन रहे हैं। एक पल...", "restart": "फिर से शुरू करें",
   "sorry": "माफ़ कीजिए, कुछ गड़बड़ हो गई। कृपया एक बार फिर कोशिश करें।",
+  "needed": "कब चाहिए", "today": "आज", "tomorrow": "कल", "on_day": "{date} को", "pick_day": "तारीख चुनें",
+  "other_hospital": "दूसरा अस्पताल: नाम लिखें", "hospital_area": "अस्पताल का इलाका", "type_or_choose": "चुनें, या दूसरा नाम लिखें",
   "your_request": "आपका अनुरोध", "change": "कुछ बदलना है", "group": "मरीज़ का ब्लड ग्रुप", "units": "यूनिट",
   "component": "क्या चाहिए", "hospital": "अस्पताल", "choose": "चुनें",
   "alert": "हाँ, सही है। स्वयंसेवकों को सूचित करें",
@@ -268,7 +277,7 @@ T = {
   "guide_thinking": "एक पल...", "guide_idle": "कहीं भी छूकर बोलिए",
   "listen": "सुनिए, यह कैसे काम करता है", "try_it": "पहली बार आए हैं? एक टैप में आज़माएँ।",
   "try_example": "उदाहरण आज़माएँ", "try_slip": "नमूना पर्ची आज़माएँ",
-  "example": "मेरे पिताजी को Demo City Hospital में 2 यूनिट O पॉज़िटिव होल ब्लड चाहिए।",
+  "example": "मेरे पिताजी को आज Demo City Hospital में 2 यूनिट O पॉज़िटिव होल ब्लड चाहिए।",
   "open_ntfy": "ntfy में खोलें", "test_btn": "मुझे एक टेस्ट संदेश भेजें",
   "test_title": "BloodVoice टेस्ट", "test_body": "यह काम कर रहा है। आपकी सूचनाएँ यहीं आएँगी।",
   "test_ok": "भेज दिया। एक मिनट में न आए, तो चैनल का नाम और ntfy की सूचना अनुमति जाँचें।",
@@ -310,7 +319,7 @@ T = {
   "thanks_no": "जवाब देने के लिए धन्यवाद।", "closed": "धन्यवाद! यह ज़रूरत पूरी हो चुकी है, अब आने की ज़रूरत नहीं है।",
   "already_gave": "अगर आप इस अनुरोध के लिए रक्तदान कर चुके हैं, तो नीचे दबाएँ, ताकि हम आपका ध्यान रख सकें।",
   "bad_link": "यह लिंक अब मान्य नहीं है।",
-  "need_title": "{group} रक्त चाहिए", "need_body": "{hospital} में {component} चाहिए, लगभग {km} किमी दूर। क्या आप मदद कर सकते हैं?",
+  "need_title": "{group} रक्त चाहिए", "need_body": "{hospital} में {day} {component} चाहिए, लगभग {km} किमी दूर। क्या आप मदद कर सकते हैं?",
   "coming_title": "कोई मदद के लिए आ रहा है", "coming_body": "ज़रूरी {units} में से {coming} स्वयंसेवकों ने आने की बात कही है।",
   "progress_title": "एक रक्तदान हो गया है", "progress_body": "अब तक {units} में से {done} यूनिट मिल चुके हैं।",
   "met_title": "आपका अनुरोध पूरा हो गया", "met_body": "आपने जो रक्त माँगा था, वह मिल गया है। मरीज़ के जल्दी ठीक होने की शुभकामनाएँ।",
@@ -329,11 +338,14 @@ def _load_more():
     """Add every language that make_languages.py has prepared. Missing sentences stay in English."""
     from_file = {}
     for path in Path("data/languages").glob("*.json"):
-        words = json.loads(path.read_text(encoding="utf-8"))["words"]
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        english = {**{f"ui.{k}": v for k, v in T["en-IN"].items()}, **{f"component.{k}": v for k, v in COMPONENT["en-IN"].items()}}
+        # A sentence whose English has changed since is out of date: show English until make_languages.py is run again.
+        words = {k: v for k, v in saved["words"].items() if k not in english or saved["english"].get(k) == english[k]}
         code = path.stem
         T[code] = {k: words.get(f"ui.{k}", v) for k, v in T["en-IN"].items()}
         COMPONENT[code] = {k: words.get(f"component.{k}", v) for k, v in COMPONENT["en-IN"].items()}
-        from_file[code] = words
+        from_file[code] = words, saved["english"]
     return from_file
 
 
@@ -343,3 +355,18 @@ LANGUAGES = {code: names[1] for code, names in ALL_LANGUAGES.items() if code in 
 
 def t(lang, key):
     return T.get(lang, T["en-IN"])[key]
+
+
+def day_words(lang, day, words=None):
+    """'2026-12-30' -> 'today', 'tomorrow' or 'on 30 December', in the person's language."""
+    if not day:
+        return ""
+    words, day = words or T.get(lang, T["en-IN"]), date.fromisoformat(day)
+    if day == india_today():
+        return words["today"]
+    if day == india_today() + timedelta(days=1):
+        return words["tomorrow"]
+    return words["on_day"].format(date=f"{day.day} {MONTHS[day.month - 1]}")
+
+
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")

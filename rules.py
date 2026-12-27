@@ -4,7 +4,7 @@ Based on India's NBTC 2017 donor guidelines, used only as a first filter.
 The blood bank always makes the final decision after its own checks.
 """
 import math
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 GAP_DAYS = {"M": 90, "F": 120}      # days since the last donation; anything else uses 120
 RINGS_KM = [5, 10, 25]              # nearest ring is alerted first
@@ -13,6 +13,17 @@ LIMITS = {                          # component: (minimum weight in kg, maximum 
     "red_cells": (45, 65),
     "platelets": (50, 60),
 }
+
+
+def india_today() -> date:
+    """The date in India. Servers often run on UTC, where it is still yesterday until 5:30 in the morning."""
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+
+
+def find_place(places, request):
+    """The hospital if it is in our list, otherwise the middle of the area the family named."""
+    return next((p for p in places if p["name"] == request["hospital"]), None) or next(
+        p for p in places if p["name"] == request["area"])
 
 
 def can_match(donor: str, patient: str, component: str) -> bool:
@@ -68,8 +79,11 @@ def ring(km: float):
 
 
 def plan(volunteers, request, place, today=None):
-    """Return (ranked, skipped). Order: nearest ring, then same blood group, then distance."""
-    today = today or date.today()
+    """Return (ranked, skipped). Order: nearest ring, then same blood group, then distance.
+    Volunteers must be free to donate on the day the blood is needed, which may be later than today."""
+    today = today or india_today()
+    if request.get("needed"):
+        today = max(today, date.fromisoformat(request["needed"]))
     ranked, skipped = [], []
     for v in volunteers:
         km = distance_km(v["lat"], v["lon"], float(place["lat"]), float(place["lon"]))

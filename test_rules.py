@@ -5,12 +5,13 @@ import pytest
 import db
 import push
 import updates
+from rules import india_today
 from extract import BLOOD_GROUPS, COMPONENTS, SLIP_SCHEMA, clean, merge, missing_fields, parse_reply
 from rules import can_match, next_wave, plan, why_not
 from talk import SAY, reply
 from texts import COMPONENT, T
 
-TODAY = date.today()
+TODAY = india_today()
 PLACE = {"name": "H", "lat": 13.0, "lon": 80.2}
 RED_CELLS = {  # patient -> donors they can receive red cells from
     "O-": {"O-"}, "O+": {"O-", "O+"}, "A-": {"O-", "A-"}, "A+": {"O-", "O+", "A-", "A+"},
@@ -192,16 +193,20 @@ def test_every_text_exists_and_fits():
 def test_conversation():
     empty = parse_reply(None)
     for bad in ("", "sorry", "{broken}", '{"blood_group":"O","units":0}'):
-        assert missing_fields(parse_reply(bad)) == ["blood_group", "units", "component", "hospital"]
+        assert missing_fields(parse_reply(bad)) == ["blood_group", "units", "component", "hospital", "area", "needed"]
     r = merge(empty, parse_reply('{"blood_group":"o +","component":"whole_blood"}'))
     assert reply(r, "en-IN")[1] == "units"
     r = merge(r, parse_reply('{"units":"1"}'))
     assert r["blood_group"] == "O+" and reply(r, "en-IN", first=False)[1] == "hospital"
-    r = merge(r, parse_reply('{"hospital":"Demo City Hospital","blood_group":"O-"}'))  # a correction
+    r = merge(r, parse_reply('{"hospital":"MIOT Hospital","blood_group":"O-"}'))  # a correction
+    assert reply(r, "en-IN")[1] == "area"
+    r = merge(r, parse_reply('{"hospital":"Demo City Hospital","area":"T Nagar"}'))
+    assert reply(r, "en-IN")[1] == "needed"
+    r = merge(r, parse_reply('{"needed":"today"}'))
     for lang in T:
         words, asking = reply(r, lang, first=False)
         assert asking is None and SAY[lang]["-"] in words and "Demo City Hospital" in words
-    assert "1 unit of O negative whole blood at Demo City Hospital" in reply(r, "en-IN")[0]
+    assert "1 unit of O negative whole blood at Demo City Hospital, T Nagar, today." in reply(r, "en-IN")[0]
 
 
 @pytest.mark.parametrize("written,group", [("B +ve", "B+"), ("O Positive", "O+"), ("AB Rh Negative", "AB-"), ("A1", None),
@@ -211,8 +216,8 @@ def test_blood_group_as_written_on_slips(written, group):
 
 
 def test_slip():
-    assert set(SLIP_SCHEMA["properties"]) == {"blood_group", "units", "component", "hospital"}  # no personal details
-    r = clean({"blood_group": "B +ve", "units": 2.0, "component": "red_cells", "hospital": "H"})
+    assert set(SLIP_SCHEMA["properties"]) == {"blood_group", "units", "component", "hospital", "needed"}  # no personal details
+    r = clean({"blood_group": "B +ve", "units": 2.0, "component": "red_cells", "hospital": "H", "area": "Porur", "needed": "today"})
     words, asking = reply(r, "en-IN", slip=True)
     assert asking is None and "I've read the slip." in words and "check these details against your slip" in words
     assert reply(clean({}), "en-IN", heard_nothing=True, slip=True)[1] == "blood_group"
@@ -282,3 +287,122 @@ def test_hospital_names_as_people_say_them():
         assert match_name(said, names) == "Demo South Hospital", said
     for said in ("Apollo", "Demo Hospital", "Demo", "hospital", "", None):
         assert match_name(said, names) is None, said
+
+
+LISTED = [{"name": n, "area": a} for n, a in (("Demo City Hospital", "T Nagar"), ("Demo North Hospital", "Perambur"),
+                                              ("Demo South Hospital", "Velachery"))]
+AREAS = [{"name": n} for n in ("Adyar", "Anna Nagar", "Porur", "T Nagar")]
+
+
+def test_yes_can_never_change_the_details():
+    """Found by a friend on 27 December: "Yes" turned 3 units of A+ into 1 unit of O-."""
+    import json
+    names = [h["name"] for h in LISTED]
+    made_up = {"blood_group": "O-", "units": 1, "component": "red_cells", "hospital": "Demo City Hospital", "needed": "today"}
+    proofs = ({}, None, {"blood_group": "O negative", "units": "1 unit", "hospital": "Demo City"}, dict.fromkeys(made_up, "Yes"),
+              {"blood_group": "Yes."})
+    for said in ("Yes.", "yes please", "ஆமா", "हाँ", "சரி", "okay go ahead"):
+        for words in proofs:
+            assert not any(parse_reply(json.dumps({**made_up, "words": words}), said, names).values()), (said, words)
+
+
+@pytest.mark.parametrize("said,answer,expected", [
+    ("I need A positive, 3 units at demo hospital.",
+     {"blood_group": "A+", "units": 3, "component": "whole_blood", "hospital": "Demo City Hospital",
+      "words": {"blood_group": "A positive", "units": "3 units", "hospital": "demo hospital"}},
+     {"blood_group": "A+", "units": 3, "hospital": "demo hospital"}),
+    ("We need a A+Ve blood 2 units, at Miot hospital by today",
+     {"blood_group": "A+", "units": 2, "component": "whole_blood", "hospital": "MIOT Hospital", "needed": "today",
+      "words": {"blood_group": "A+Ve", "units": "2 units", "component": "blood", "hospital": "Miot hospital", "needed": "today"}},
+     {"blood_group": "A+", "units": 2, "hospital": "MIOT Hospital", "needed": TODAY.isoformat()}),
+    ("ஓ பாசிட்டிவ் இரத்தம் இரண்டு யூனிட்", {"blood_group": "O+", "units": 2, "component": "whole_blood",
+     "words": {"blood_group": "ஓ பாசிட்டிவ்", "units": "இரண்டு யூனிட்", "component": "இரத்தம்"}},
+     {"blood_group": "O+", "units": 2}),  # plain "blood" may mean red cells, so the app asks
+    ("two", {"units": 2, "words": {"units": "two"}}, {"units": 2}),
+    ("O group", {"blood_group": "O+", "words": {"blood_group": "O group"}}, {}),  # the sign was not said
+    ("O negative", {"blood_group": "O+", "words": {"blood_group": "O negative"}}, {}),
+    ("make it 3 units", {"units": 4, "words": {"units": "3 units"}}, {})])
+def test_only_what_was_said_is_kept(said, answer, expected):
+    import json
+    found = parse_reply(json.dumps(answer), said, [h["name"] for h in LISTED])
+    assert {k: v for k, v in found.items() if v} == expected
+
+
+def test_any_hospital_with_its_area():
+    from extract import settle
+    empty = clean({})
+
+    def look(hospital, area=None):
+        r, unclear = settle({**empty, "hospital": hospital, "area": area}, LISTED, AREAS)
+        return r["hospital"], r["area"], unclear
+    assert look("demo south", "Porur") == ("Demo South Hospital", "Velachery", None)
+    assert look("Demo Hospital") == (None, None, "hospital")
+    assert look("MIOT Hospital") == ("MIOT Hospital", None, None)
+    assert look("MIOT Hospital", "porur") == ("MIOT Hospital", "Porur", None)
+    assert look("MIOT Hospital", "Mars") == ("MIOT Hospital", None, "area")
+    assert look("MIOT Hospital", "Nagar") == ("MIOT Hospital", None, "area")
+    first = {**empty, "hospital": "MIOT Hospital", "area": "Porur"}
+    assert merge(first, {**empty, "hospital": "Rainbow Hospital"})["area"] is None  # the area belonged to the other one
+    assert clean({"hospital": "<b>City</b> [x](http://a.b) 9876543210"})["hospital"] == "b City b x (http a.b)"
+
+
+@pytest.mark.parametrize("words,expected", [
+    ("today", "2026-12-27"), ("Urgent", "2026-12-27"), ("tomorrow", "2026-12-28"), ("in 3 days", "2026-12-30"),
+    ("friday", "2027-01-01"), ("next monday", "2026-12-28"), ("sunday", "2027-01-03"), ("30-12", "2026-12-30"),
+    ("5/1", "2027-01-05"), ("30 December", "2026-12-30"), ("2nd Jan 2027", "2027-01-02"), ("2026-12-26", None),
+    ("26-12-2026", None), ("31-02", None), ("soon", None), ("2028-01-01", None), (None, None)])
+def test_day_needed(words, expected):
+    from extract import read_day
+    assert read_day(words, date(2026, 12, 27)) == expected
+
+
+def test_donors_must_be_free_on_the_day_needed(store):
+    from texts import day_words
+    store(last_donation=ago(85))  # may donate again in 5 days
+    near = {"name": "Porur", "lat": 13.0, "lon": 80.2}
+
+    def ask(days):
+        return db.add_request("O+", 1, "whole_blood", "MIOT Hospital", area="Porur",
+                              needed=(TODAY + timedelta(days=days)).isoformat())
+    assert push.send_wave(ask(1), [PLACE, near]) == 0
+    assert push.send_wave(ask(6), [PLACE, near]) == 1
+    message = db.run("SELECT * FROM messages")[0]["body"]
+    assert "MIOT Hospital, Porur" in message and day_words("en-IN", ago(-6)) in message
+    assert day_words("ta-IN", ago(-1)) == "நாளை" and day_words("en-IN", None) == ""
+
+
+def test_demo_alerts_say_so(store, monkeypatch):
+    monkeypatch.setenv("DEMO_DATA", "1")
+    store(topic="real")
+    push.send_wave(db.add_request("O+", 1, "whole_blood", "H"), [PLACE])
+    assert db.run("SELECT * FROM messages")[0]["title"].startswith("[Demo]")
+
+
+def test_database_from_an_earlier_version(tmp_path, monkeypatch):
+    import sqlite3
+    path = str(tmp_path / "old.db")
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE requests (id INTEGER PRIMARY KEY, token TEXT, topic TEXT, language TEXT, blood_group TEXT,"
+                " units INTEGER, component TEXT, hospital TEXT, status TEXT DEFAULT 'open', closed_on TEXT)")
+    con.execute("INSERT INTO requests (token, hospital) VALUES ('a', 'H')")
+    con.commit(), con.close()
+    monkeypatch.setenv("DB_PATH", path)
+    assert db.requests()[0]["needed"] is None
+
+
+@pytest.mark.parametrize("said,units", [("two", 2), ("Two.", 2), ("2 units please", 2), ("ரெண்டு", 2), ("இரண்டு யூனிட்", 2), ("तीन", 3),
+                                        ("మూడు", 3), ("one minute please", None), ("ஒரு நிமிஷம்", None), ("एक मिनट", None),
+                                        ("two or three", None), ("yes", None), ("50", None), ("", None)])
+def test_short_answer_for_units(said, units):
+    for model in ("{}", '{"units": "two", "words": {"units": "two units"}}'):  # even when the model does not help
+        assert parse_reply(model, said, asked="units")["units"] == units
+        assert parse_reply(model, said)["units"] in (None, units)
+
+
+def test_dates_inside_a_sentence():
+    from extract import read_date, read_day
+    for said in ("surgery is on 5th January", "on January 5", "the 5th of January please"):
+        assert read_date(said) == read_day("5-1") == parse_reply("{}", said)["needed"], said
+    added_year = '{"needed": "05-01-2024", "words": {"needed": "5/1"}}'
+    assert parse_reply(added_year, "we need it on 5/1")["needed"] == read_day("5-1")
+    assert read_date("may be 2 units") is None and read_date("I need 2 mars") is None

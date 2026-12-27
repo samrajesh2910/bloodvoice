@@ -1,9 +1,10 @@
 """Adds 150 made-up volunteers so there is something to match. Run once. Never commit real people's details."""
 import csv
 import random
-from datetime import date, timedelta
+from datetime import timedelta
 
 import db
+from rules import india_today
 from texts import LANGUAGES
 
 GROUPS = ["O+", "B+", "A+", "AB+", "O-", "B-", "A-", "AB-"]
@@ -22,9 +23,9 @@ def add_demo_volunteers():
         db.add_volunteer(
             name=f"Demo Volunteer {i:03}", sex=pick.choice("MF"), age=pick.randint(18, 65),
             weight_kg=pick.randint(42, 90), blood_group=pick.choices(GROUPS, [34, 30, 20, 6, 4, 3, 2, 1])[0],
-            last_donation=(date.today() - timedelta(days=pick.randint(10, 500))).isoformat() if gave else None,
+            last_donation=(india_today() - timedelta(days=pick.randint(10, 500))).isoformat() if gave else None,
             medical_ok=int(pick.random() < 0.9), area=a["name"], lat=float(a["lat"]), lon=float(a["lon"]),
-            language=pick.choice(list(LANGUAGES)), status="on", checked_in=date.today().isoformat())
+            language=pick.choice(list(LANGUAGES)), status="on", checked_in=india_today().isoformat())
     return True
 
 

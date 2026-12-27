@@ -3,7 +3,7 @@
 These are fixed sentences filled with checked details, so the voice can never invent a blood group.
 """
 from extract import missing_fields
-from texts import COMPONENT, MORE
+from texts import COMPONENT, MORE, day_words
 
 # Before we know someone's language: a greeting, and the question, in three languages.
 GREET = {
@@ -30,7 +30,7 @@ SAY = {
         "say_yes": "Say yes, and I'll alert volunteers nearby. Or tell me what to change.",
         "change_what": "Alright, tell me what I should change.",
         "unsure": "I want to be sure before I alert anyone. Please say yes if the details are right, or tell me what to change.",
-        "no_hospital": "I couldn't find that hospital in my list. Please say its name once more. I have {names}.",
+        "no_hospital": "I want to get the hospital right. Do you mean {names}? If it's another one, please say its full name.",
         "told_sent": "Done. I've alerted volunteers nearby. Please keep this page open, and I'll tell you when someone says yes.",
         "told_nobody": "Your request is saved, but I couldn't find a matching volunteer nearby yet. Please also ask the hospital blood bank.",
         "told_coming": "Good news. A volunteer has said yes and is coming to help.",
@@ -45,7 +45,11 @@ SAY = {
         "units": "How many units did the doctor ask for?",
         "component": "Do they need whole blood, red cells or platelets?",
         "hospital": "And which hospital are they in?",
-        "confirm": "Okay, so you need {amount} at {hospital}. Did I get that right?",
+        "area": "Which area is that hospital in?",
+        "no_area": "I don't know that area yet. Please say the nearest of these: {names}.",
+        "needed": "When do you need the blood? Today, or on another day?",
+        "today": "today", "tomorrow": "tomorrow", "on_day": "on {date}",
+        "confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?",
         "tap_yes": "If yes, tap the button below or just say yes, and I'll alert volunteers nearby.",
         "units_of": "{units} units of {rest}", "one_unit_of": "1 unit of {rest}",
         "units_only": "{units} units", "one_unit_only": "1 unit", "+": "positive", "-": "negative",
@@ -62,7 +66,7 @@ SAY = {
         "say_yes": "சரின்னா ஆமான்னு சொல்லுங்க, பக்கத்துல இருக்க தன்னார்வலர்களுக்கு உடனே சொல்லிடுறேன். இல்லன்னா என்ன மாத்தணும்னு சொல்லுங்க.",
         "change_what": "சரிங்க, என்ன மாத்தணும்னு சொல்லுங்க.",
         "unsure": "தன்னார்வலர்களுக்குச் சொல்றதுக்கு முன்னாடி உறுதி பண்ணிக்கிறேன். விவரம் சரின்னா ஆமான்னு சொல்லுங்க, இல்லன்னா என்ன மாத்தணும்னு சொல்லுங்க.",
-        "no_hospital": "அந்த ஹாஸ்பிடல் என் பட்டியல்ல இல்ல. பேரை இன்னொரு தடவை சொல்லுங்க. என்கிட்ட இருக்கிறது {names}.",
+        "no_hospital": "ஹாஸ்பிடல் பேரை உறுதி பண்ணிக்கிறேன். {names}, இதுல எது? வேற ஹாஸ்பிடல்னா முழுப் பேரைச் சொல்லுங்க.",
         "told_sent": "முடிஞ்சது. பக்கத்துல இருக்க தன்னார்வலர்களுக்குச் சொல்லிட்டேன். இந்தப் பக்கத்தைத் திறந்தே வைங்க, யாராவது சம்மதிச்சா உடனே சொல்றேன்.",
         "told_nobody": "உங்க கோரிக்கையைச் சேமிச்சுட்டேன், ஆனா பக்கத்துல பொருத்தமான தன்னார்வலர் இன்னும் கிடைக்கல. ஹாஸ்பிடல் இரத்த வங்கியிலயும் கேளுங்க.",
         "told_coming": "நல்ல செய்தி. ஒரு தன்னார்வலர் சம்மதிச்சு, உதவிக்கு வர்றாங்க.",
@@ -77,7 +81,11 @@ SAY = {
         "units": "எத்தனை யூனிட் வேணும்னு டாக்டர் சொன்னாங்க?",
         "component": "முழு இரத்தமா, சிவப்பணுவா, இல்ல பிளேட்லெட்டா?",
         "hospital": "எந்த ஹாஸ்பிடல்ல இருக்காங்க?",
-        "confirm": "சரி, {hospital}-ல {amount} வேணும், சரிதானே?",
+        "area": "அந்த ஹாஸ்பிடல் எந்த ஏரியாவுல இருக்கு?",
+        "no_area": "அந்த ஏரியா எனக்கு இன்னும் தெரியல. இதுல பக்கத்துல இருக்கிற ஒண்ணைச் சொல்லுங்க: {names}.",
+        "needed": "இரத்தம் எப்போ வேணும்? இன்னைக்கா, இல்ல வேற ஒரு நாளா?",
+        "today": "இன்னைக்கு", "tomorrow": "நாளைக்கு", "on_day": "{date} அன்னைக்கு",
+        "confirm": "சரி, {day} {hospital}-ல {amount} வேணும், சரிதானே?",
         "tap_yes": "சரின்னா கீழ இருக்க பட்டனை அழுத்துங்க, இல்ல ஆமான்னு சொல்லுங்க. பக்கத்துல இருக்க தன்னார்வலர்களுக்கு உடனே சொல்லிடுறேன்.",
         "units_of": "{rest} {units} யூனிட்", "one_unit_of": "{rest} ஒரு யூனிட்",
         "units_only": "{units} யூனிட்", "one_unit_only": "ஒரு யூனிட்", "+": "பாசிட்டிவ்", "-": "நெகட்டிவ்",
@@ -94,7 +102,7 @@ SAY = {
         "say_yes": "सही है तो हाँ बोलिए, मैं आस-पास के स्वयंसेवकों को तुरंत ख़बर दे दूँगी। नहीं तो बताइए क्या बदलना है।",
         "change_what": "ठीक है, बताइए क्या बदलना है।",
         "unsure": "किसी को ख़बर देने से पहले मैं पक्का करना चाहती हूँ। जानकारी सही है तो हाँ बोलिए, या बताइए क्या बदलना है।",
-        "no_hospital": "यह अस्पताल मेरी सूची में नहीं मिला। नाम एक बार फिर बताइए। मेरे पास हैं {names}।",
+        "no_hospital": "मैं अस्पताल का नाम पक्का करना चाहती हूँ। {names}, इनमें से कौन सा? कोई और अस्पताल है तो पूरा नाम बताइए।",
         "told_sent": "हो गया। आस-पास के स्वयंसेवकों को ख़बर दे दी है। यह पेज खुला रखिए, कोई हाँ कहेगा तो मैं तुरंत बताऊँगी।",
         "told_nobody": "आपका अनुरोध सेव हो गया है, पर आस-पास अभी कोई मेल खाता स्वयंसेवक नहीं मिला। अस्पताल के ब्लड बैंक से भी पूछिए।",
         "told_coming": "अच्छी ख़बर। एक स्वयंसेवक ने हाँ कहा है और मदद के लिए आ रहे हैं।",
@@ -109,15 +117,20 @@ SAY = {
         "units": "डॉक्टर ने कितने यूनिट बताए हैं?",
         "component": "पूरा खून चाहिए, रेड सेल्स या प्लेटलेट्स?",
         "hospital": "मरीज़ किस अस्पताल में हैं?",
-        "confirm": "ठीक है, तो {hospital} में {amount} चाहिए, सही है ना?",
+        "area": "वह अस्पताल किस इलाके में है?",
+        "no_area": "यह इलाका मुझे अभी नहीं पता। इनमें से जो सबसे पास हो, वह बताइए: {names}।",
+        "needed": "खून कब चाहिए? आज, या किसी और दिन?",
+        "today": "आज", "tomorrow": "कल", "on_day": "{date} को",
+        "confirm": "ठीक है, तो {day} {hospital} में {amount} चाहिए, सही है ना?",
         "tap_yes": "अगर सही है, तो नीचे वाला बटन दबाइए, या बस हाँ बोलिए। आस-पास के स्वयंसेवकों को तुरंत ख़बर मिल जाएगी।",
         "units_of": "{units} यूनिट {rest}", "one_unit_of": "एक यूनिट {rest}",
         "units_only": "{units} यूनिट", "one_unit_only": "एक यूनिट", "+": "पॉज़िटिव", "-": "नेगेटिव",
     },
 }
 
-for _code, _words in MORE.items():
-    SAY[_code] = {k: _words.get(f"say.{k}", v) for k, v in SAY["en-IN"].items()}
+for _code, (_words, _english) in MORE.items():  # only sentences that still match the English
+    SAY[_code] = {k: _words[f"say.{k}"] if f"say.{k}" in _words and _english.get(f"say.{k}") == v else v
+                  for k, v in SAY["en-IN"].items()}
 
 
 def _amount(say, names, req):
@@ -132,8 +145,9 @@ def _amount(say, names, req):
     return say[key].format(units=units, rest=rest)
 
 
-def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False, just=None):
+def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False, just=None, unclear=""):
     """Return (what to say, which detail we are asking for or None when everything is there).
+    `unclear`: asks again about a hospital or area we could not place.
     `just`: only what was said this time, so the voice guide does not repeat the whole list each turn."""
     lang = language if language in SAY else "en-IN"
     say, amount = SAY[lang], _amount(SAY[lang], COMPONENT[lang], req)
@@ -144,12 +158,13 @@ def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False,
     elif slip:
         words.append(say["slip"])
     if not missing:
-        words.append(say["confirm"].format(amount=amount, hospital=req["hospital"]))
+        words.append(say["confirm"].format(amount=amount, hospital=f"{req['hospital']}, {req['area']}",
+                                           day=day_words(lang, req["needed"], say)))
         words.append(say["say_yes" if guided else "tap_yes"])
         return " ".join(words + ([say["check_slip"]] if slip else [])), None
     if just is not None:
         amount, req = _amount(say, COMPONENT[lang], just), just
-    bits = ", ".join(x for x in (amount, req.get("hospital")) if x)
+    bits = ", ".join(x for x in (amount, req.get("hospital"), day_words(lang, req.get("needed"), say)) if x)
     if bits and not heard_nothing:
         words.append(say["so_far"].format(bits=bits))
-    return " ".join(words + [say[missing[0]]]), missing[0]
+    return " ".join(words + [unclear or say[missing[0]]]), missing[0]

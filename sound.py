@@ -68,7 +68,9 @@ WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script
     if (!e.isTrusted || !document.querySelector(".hear") || e.target.closest(OWN)) return;
     const mic = e.target.closest('[data-testid="stAudioInput"]');
     const control = e.target.closest("button, a, input, textarea, summary, label, [role=combobox]");
-    if (w.bvOffer && (mic ? w.bvOffer.mic : !control)) { e.preventDefault(); e.stopImmediatePropagation(); w.bvOffer.guide(); return; }
+    // Phones move a touch to the nearest button, so one near the greeting button or the microphone counts too.
+    const near = mic || e.target.closest(".hear button");
+    if (w.bvOffer && (near ? w.bvOffer.mic : !control)) { e.preventDefault(); e.stopImmediatePropagation(); w.bvOffer.guide(); return; }
     if (mic || control) { w.bvPlaying?.pause(); return; }          // never record our own voice
     if (!Object.keys(w.bvHeard).length) w.bvWelcome();             // sound was blocked until this first touch
   }, true);
