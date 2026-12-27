@@ -5,18 +5,17 @@ import json
 import os
 from collections import Counter
 from datetime import date
-from difflib import get_close_matches
 from pathlib import Path
 
 import streamlit as st
 
 import db
 import updates
-from extract import BLOOD_GROUPS, COMPONENTS, clean, merge
+from extract import BLOOD_GROUPS, COMPONENTS, clean, match_name, merge
 from make_demo import add_demo_volunteers
 from push import notify, send_wave
 from rules import next_date, plan
-from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe, yes_or_no
+from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe, which_way, yes_or_no
 from sound import LISTEN, WELCOME
 from talk import GREET, SAY, WHICH_LANGUAGE, reply
 from texts import ALL_LANGUAGES, COMPONENT, LANGUAGES, t
@@ -71,7 +70,7 @@ st.html("""<style>
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Reset"]) > div:has([data-testid="stAudioInputWaveSurfer"]),
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Reset"]) > [data-testid="stAudioInputWaveformTimeCode"] {display: none;}
 
-.st-key-nomic {display: none;}
+.st-key-nomic, .st-key-guide_off {display: none;}
 .st-key-choices button {min-height: 4rem; border: 2px solid #A9CDB6;}
 .st-key-choices button p {font-size: 1.35rem; font-weight: 700;}
 .hear {text-align: center;}
@@ -238,13 +237,7 @@ def home(lang, place="top"):
 # ---------- Asking for blood ----------
 
 KEYS = ("blood_group", "units", "component", "hospital")
-TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode")
-
-
-def listed_hospital(name):
-    """The hospital in our list that was most likely meant, or None."""
-    close = get_close_matches((name or "").lower(), [n.lower() for n in NAMES], 1, 0.75)
-    return next((n for n in NAMES if close and n.lower() == close[0]), None)
+TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode", "open", "lost")
 
 
 @st.cache_data(ttl=86400, max_entries=300, show_spinner=False)
@@ -278,6 +271,16 @@ def ask_language():
             s.voices.append(spoken(code, words))
         except Exception as e:
             print("Voice failed:", e)
+
+
+def other_way(lang, way, said=None):
+    """They would rather type, or show the slip: leave the voice guide and open that box."""
+    s = st.session_state
+    for k in ("mode", "stage", "req", "unclear", "quiet"):
+        s.pop(k, None)
+    s.open = way
+    s.chat = []
+    say(lang, SAY[lang]["type_here" if way == "type" else "photo_here"], said=said)
 
 
 def hear_language(lang, audio):
@@ -327,16 +330,19 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
             if not old and heard in LANGUAGES and not s.get("chosen_language") \
                     and (heard != "en-IN" or len(said.split()) > 2):  # "yes" or "OK" alone does not mean English
                 lang = s.switch_language = heard
-            new = extract_request(client, said, s.get("question", "")) if said.strip() else clean({})
+            new = extract_request(client, said, s.get("question", ""), NAMES) if said.strip() else clean({})
         s.req = merge(old, new)
         nothing = not any(new[k] for k in KEYS)
         if ready and not slip and all(s.req[k] == old[k] for k in KEYS) and said.strip():
             meant = yes_or_no(client, s.chat[-1][1], said, "They agree that the details are right",
                               "They disagree, are unsure, or want to change something")
         elif s.get("stage") == "ask" and nothing and said.strip():
-            meant = yes_or_no(client, s.question, said, "They want to ask for blood, or they need help",
-                              "They do not want to ask for blood now")
-        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), s.get("mode") == "voice")
+            way = which_way(client, s.question, said)
+            if way in ("type", "photo"):
+                return other_way(lang, way, said)
+            meant = None if way is None else way == "speak"
+        guided = s.get("mode") == "voice"
+        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), guided, new if guided else None)
     except Exception as e:
         print("Turn failed:", e)
         s.problem = str(e) if "SARVAM_API_KEY" in str(e) else t(lang, "sorry")
@@ -363,11 +369,15 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
             s.pop("mode", None)
             s.pop("req", None)
             return say(lang, phrase["no_request"], said=said)
-    if guided and not asking and not listed_hospital(s.req["hospital"]):
+    if guided and not asking and not match_name(s.req["hospital"], NAMES):
         s.req["hospital"] = None
+        s.lost = s.get("lost", 0) + 1
+        if s.lost >= 3:  # we are not getting anywhere: stop listening, and wait for a touch
+            s.lost, s.quiet = 0, 2
+            return say(lang, phrase["waiting"], "hospital", s.get("question", ""), said)
         return say(lang, phrase["no_hospital"].format(names=", ".join(NAMES[:3])), "hospital", said=said)
     if guided and not asking:
-        s.req["hospital"] = listed_hospital(s.req["hospital"])
+        s.req["hospital"] = match_name(s.req["hospital"], NAMES)
         words, asking = reply(s.req, lang, not old, slip=bool(slip), guided=True)
     say(lang, words, asking, None if asking else "", said)
 
@@ -442,7 +452,7 @@ def need_page(lang):
         tap_answer(lang, s.asking)
 
     # Big while we need the person to speak, small once the button to confirm matters more.
-    with st.container(key="nomic" if s.get("mode") == "tap" else "smallmic" if ready else "bigmic"):
+    with st.container(key="nomic" if s.get("mode") == "tap" or s.get("open") else "smallmic" if ready else "bigmic"):
         audio = st.audio_input(t(lang, "answer" if chat else "speak"), key=f"mic{s.turn}")
         under_mic = st.empty()  # the hint, then "one moment" while we work
         if not ready:
@@ -451,7 +461,7 @@ def need_page(lang):
                            f'<div class="tap retry"><b>{t(lang, "sorry")}</b></div>')
     if s.get("mode") == "voice":
         paused = s.get("quiet", 0) >= 2 or s.get("unclear", 0) >= 4
-        data = {"turn": f"{s.turn} {lang}", "auto": not paused, "stop": t(lang, "guide_off"),
+        data = {"turn": f"{s.turn} {lang}", "auto": not paused, "stage": s.get("stage"), "stop": t(lang, "guide_off"),
                 "sounds": [base64.b64encode(x).decode() for x in s.get("voices") or [s.get("voice")] if x],
                 **{k: t(lang, f"guide_{k}") for k in ("speaking", "listening", "thinking", "idle")}}
         st.html(LISTEN.replace("DATA", as_script(data)), unsafe_allow_javascript=True)
@@ -465,11 +475,18 @@ def need_page(lang):
             take_turn(lang, audio)
             s.turn += 1
             st.rerun()
+        if not ready:
+            with st.container(horizontal=True, horizontal_alignment="center", key="skips"):
+                for way, label, icon in (("type", "rather_type", "keyboard"), ("photo", "scan", "photo_camera")):
+                    if st.button(t(lang, label), icon=f":material/{icon}:", key=f"skip_{way}"):
+                        other_way(lang, way)
+                        s.turn += 1
+                        st.rerun()
         return privacy(lang)
-    with st.expander(t(lang, "rather_type"), icon=":material/keyboard:"), st.form(f"typing{s.turn}", border=False):
+    with st.expander(t(lang, "rather_type"), icon=":material/keyboard:", expanded=s.get("open") == "type"), st.form(f"typing{s.turn}", border=False):
         typed = st.text_input(t(lang, "type"))
         sent = st.form_submit_button(t(lang, "send"))
-    with st.expander(t(lang, "scan"), icon=":material/description:"):
+    with st.expander(t(lang, "scan"), icon=":material/description:", expanded=s.get("open") == "photo"):
         st.caption(t(lang, "scan_help"))
         slip = st.file_uploader(t(lang, "scan_file"), type=["jpg", "jpeg", "png", "pdf"], key=f"slip{s.turn}")
         read = st.button(t(lang, "scan_send"), type="primary", disabled=not slip, key=f"read{s.turn}")
@@ -486,7 +503,9 @@ def need_page(lang):
             slip = SampleSlip
     read, sent = read or sample, sent or example
     if audio or (sent and typed.strip()) or read:
-        with under_mic.container(horizontal_alignment="center"), st.spinner(t(lang, "reading" if read else "thinking")):
+        hidden = s.get("open") or s.get("mode") == "tap"
+        with (st if hidden else under_mic).container(horizontal_alignment="center"), st.spinner(t(lang, "reading" if read else "thinking")):
+            s.pop("open", None)
             take_turn(lang, None if read else audio, typed.strip() if sent and not read else "", slip if read else None)
         s.turn += 1  # a fresh microphone, so the same recording is not sent twice
         st.rerun()
@@ -550,7 +569,7 @@ def open_page(name):
 
 def confirm_request(lang):
     s = st.session_state
-    heard = next((n for n in NAMES if n.lower() == s.req["hospital"].lower()), None)
+    heard = match_name(s.req["hospital"], NAMES)
     card = st.container(border=True)
 
     def pick(label, options, value, **kw):

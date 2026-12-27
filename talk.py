@@ -7,12 +7,12 @@ from texts import COMPONENT, MORE
 
 # Before we know someone's language: a greeting, and the question, in three languages.
 GREET = {
-    "en-IN": "Hello, I'm BloodVoice. If you need blood, touch anywhere on the screen, and I'll help you by voice.",
-    "ta-IN": "வணக்கம், நான் BloodVoice. இரத்தம் வேணும்னா, திரையில எங்க வேணும்னாலும் தொடுங்க, நான் குரல் வழியா உதவுறேன்.",
-    "hi-IN": "नमस्ते, मैं BloodVoice हूँ। खून की ज़रूरत हो, तो स्क्रीन पर कहीं भी छुइए, मैं बोलकर मदद करूँगी।",
+    "en-IN": "Welcome to BloodVoice. To talk with me, touch the screen, and say your language.",
+    "ta-IN": "தமிழ்ல பேச, திரையைத் தொட்டு, தமிழ்னு சொல்லுங்க.",
+    "hi-IN": "हिंदी के लिए, स्क्रीन को छूकर, हिंदी बोलिए।",
 }
 WHICH_LANGUAGE = {
-    "en-IN": "Which language would you like to speak? After the beep, say its name, like Telugu, Tamil or Hindi.",
+    "en-IN": "Which language would you like? After the beep, say its name.",
     "ta-IN": "தமிழ்ல பேசணும்னா, தமிழ்னு சொல்லுங்க.",
     "hi-IN": "हिंदी में बात करने के लिए, हिंदी बोलिए।",
 }
@@ -22,7 +22,9 @@ SAY = {
         "welcome": "Hello, I'm BloodVoice. If someone you love needs blood, you're not alone. Tap the green "
                    "microphone and tell me what you need. You can also type, or show me the hospital slip. "
                    "If you'd like me to guide you by voice, touch anywhere on the screen now.",
-        "ask_request": "I'm here with you, and I'll guide you by voice. Do you need to make a blood request? After the beep, say yes or no.",
+        "ask_request": "I'll help you ask for blood. Would you like to speak, type, or take a photo of the hospital slip? Tell me after the beep.",
+        "type_here": "Alright. Type what you need in the box below, then tap Send.",
+        "photo_here": "Alright. Tap the box below to take a photo of the slip. Please cover the patient's name and phone number.",
         "waiting": "That's alright. I'll wait here. Touch anywhere on the screen when you're ready, and I'll listen again.",
         "no_request": "That's alright. I'm here whenever you need me. Take care.",
         "say_yes": "Say yes, and I'll alert volunteers nearby. Or tell me what to change.",
@@ -52,7 +54,9 @@ SAY = {
         "welcome": "வணக்கம், நான் BloodVoice. உங்களுக்கு வேண்டியவங்களுக்கு இரத்தம் தேவைப்பட்டா, கவலைப்படாதீங்க, "
                    "நாங்க உங்களோட இருக்கோம். பச்சை மைக்கைத் தொட்டு, என்ன வேணும்னு சொல்லுங்க. "
                    "எழுதியும் அனுப்பலாம், சீட்டையும் காட்டலாம். நான் குரல் வழியா வழிகாட்டணும்னா, இப்போ திரையில எங்க வேணும்னாலும் தொடுங்க.",
-        "ask_request": "நான் உங்களோட இருக்கேன், குரல் வழியா வழிகாட்டுறேன். உங்களுக்கு இரத்தம் வேணும்னு கேக்கணுமா? பீப் சத்தம் வந்ததும், ஆமா இல்ல இல்லைன்னு சொல்லுங்க.",
+        "ask_request": "இரத்தம் கேக்க நான் உதவுறேன். பேசுறீங்களா, டைப் பண்றீங்களா, இல்ல சீட்டை ஃபோட்டோ எடுக்கிறீங்களா? பீப் சத்தம் வந்ததும் சொல்லுங்க.",
+        "type_here": "சரிங்க. என்ன வேணும்னு கீழ இருக்க பெட்டியில எழுதி அனுப்புங்க.",
+        "photo_here": "சரிங்க. கீழ இருக்க பெட்டியைத் தொட்டு, சீட்டை ஃபோட்டோ எடுங்க. நோயாளியோட பேரையும் ஃபோன் நம்பரையும் மறைச்சுடுங்க.",
         "waiting": "பரவாயில்ல, நான் இங்கேயே காத்திருக்கேன். தயாரானதும் திரையில எங்க வேணும்னாலும் தொடுங்க, மறுபடியும் கேக்கறேன்.",
         "no_request": "பரவாயில்ல. எப்போ வேணும்னாலும் நான் இங்க இருக்கேன். உடம்பப் பார்த்துக்கோங்க.",
         "say_yes": "சரின்னா ஆமான்னு சொல்லுங்க, பக்கத்துல இருக்க தன்னார்வலர்களுக்கு உடனே சொல்லிடுறேன். இல்லன்னா என்ன மாத்தணும்னு சொல்லுங்க.",
@@ -82,7 +86,9 @@ SAY = {
         "welcome": "नमस्ते, मैं BloodVoice हूँ। अगर आपके किसी अपने को खून की ज़रूरत है, तो घबराइए मत, हम आपके साथ हैं। "
                    "हरे माइक को दबाइए और बताइए क्या चाहिए। आप लिख भी सकते हैं, या पर्ची दिखा सकते हैं। "
                    "अगर आप चाहते हैं कि मैं बोलकर रास्ता बताऊँ, तो अब स्क्रीन पर कहीं भी छुइए।",
-        "ask_request": "मैं आपके साथ हूँ, और बोलकर रास्ता बताऊँगी। क्या आपको खून के लिए अनुरोध करना है? बीप के बाद, हाँ या नहीं बोलिए।",
+        "ask_request": "खून के लिए अनुरोध करने में मैं मदद करूँगी। आप बोलकर बताएँगे, टाइप करेंगे, या पर्ची की फ़ोटो लेंगे? बीप के बाद बताइए।",
+        "type_here": "ठीक है। नीचे के बॉक्स में लिखिए कि क्या चाहिए, फिर भेजिए।",
+        "photo_here": "ठीक है। नीचे के बॉक्स को छूकर पर्ची की फ़ोटो लीजिए। मरीज़ का नाम और फ़ोन नंबर ढक दीजिए।",
         "waiting": "कोई बात नहीं, मैं यहीं हूँ। तैयार होने पर स्क्रीन पर कहीं भी छुइए, मैं फिर से सुनूँगी।",
         "no_request": "कोई बात नहीं। जब भी ज़रूरत हो, मैं यहीं हूँ। अपना ख़याल रखिए।",
         "say_yes": "सही है तो हाँ बोलिए, मैं आस-पास के स्वयंसेवकों को तुरंत ख़बर दे दूँगी। नहीं तो बताइए क्या बदलना है।",
@@ -126,8 +132,9 @@ def _amount(say, names, req):
     return say[key].format(units=units, rest=rest)
 
 
-def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False):
-    """Return (what to say, which detail we are asking for or None when everything is there)."""
+def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False, just=None):
+    """Return (what to say, which detail we are asking for or None when everything is there).
+    `just`: only what was said this time, so the voice guide does not repeat the whole list each turn."""
     lang = language if language in SAY else "en-IN"
     say, amount = SAY[lang], _amount(SAY[lang], COMPONENT[lang], req)
     missing = missing_fields(req)
@@ -140,6 +147,8 @@ def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False,
         words.append(say["confirm"].format(amount=amount, hospital=req["hospital"]))
         words.append(say["say_yes" if guided else "tap_yes"])
         return " ".join(words + ([say["check_slip"]] if slip else [])), None
+    if just is not None:
+        amount, req = _amount(say, COMPONENT[lang], just), just
     bits = ", ".join(x for x in (amount, req.get("hospital")) if x)
     if bits and not heard_nothing:
         words.append(say["so_far"].format(bits=bits))

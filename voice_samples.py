@@ -3,7 +3,7 @@ The files go to voices/. To change a voice, edit VOICES in sarvam_api.py.
 """
 from pathlib import Path
 
-from sarvam_api import get_client, speak
+from sarvam_api import OTHER_PACE, PACE, get_client, speak
 from talk import reply
 
 V4, V3 = "bulbul:v4-flash", "bulbul:v3"
@@ -16,6 +16,7 @@ CHOICES = {
 if __name__ == "__main__":
     folder, client = Path("voices"), get_client()
     folder.mkdir(exist_ok=True)
+    print("Pace:", PACE, "others:", OTHER_PACE)
     for lang, voices in CHOICES.items():
         words = reply({"blood_group": "O+", "units": 2, "component": "whole_blood"}, lang)[0]
         for n, voice in enumerate(voices, 1):

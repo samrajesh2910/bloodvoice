@@ -273,3 +273,12 @@ def test_browser_scripts_are_not_dropped():
     for page in (sound.WELCOME, sound.LISTEN):
         script = re.search(r"<script>(.*)</script>", page, re.S)[1]
         assert not re.search(r"<[/\w!]", script)
+
+
+def test_hospital_names_as_people_say_them():
+    from extract import match_name
+    names = ["Demo City Hospital", "Demo North Hospital", "Demo South Hospital"]
+    for said in ("Demo South Hospital", "Demo South", "demo south hospital", "South", "south hospital", "Demo Sowth Hospitals"):
+        assert match_name(said, names) == "Demo South Hospital", said
+    for said in ("Apollo", "Demo Hospital", "Demo", "hospital", "", None):
+        assert match_name(said, names) is None, said

@@ -218,7 +218,6 @@
   "ui.try_example": "ఒక ఉదాహరణ ప్రయత్నించండి",
   "ui.try_slip": "ఒక నమూనా స్లిప్ ప్రయత్నించండి",
   "ui.example": "Demo City Hospital లో నా తండ్రికి 2 యూనిట్ల O పాజిటివ్ హోల్ బ్లడ్ అవసరం.",
-  "say.ask_request": "నేను మీతో ఉన్నాను, మరియు వాయిస్ ద్వారా మీకు మార్గదర్శనం చేస్తాను. మీరు రక్త అభ్యర్థన చేయాలా? బీప్ తర్వాత, అవును లేదా కాదు అని చెప్పండి.",
   "say.no_request": "పర్లేదులే. నీకు ఎప్పుడు అవసరమైతే అప్పుడు నేను ఇక్కడే ఉంటాను. జాగ్రత్తగా ఉండు.",
   "say.change_what": "సరే, నేను ఏం మార్చాలో చెప్పండి.",
   "say.unsure": "నేను ఎవరికైనా చెప్పే ముందు కచ్చితంగా తెలుసుకోవాలి. వివరాలు సరిగ్గా ఉంటే అవును అని చెప్పండి, లేదా ఏది మార్చాలో చెప్పండి.",
@@ -239,7 +238,10 @@
   "ui.guide_speaking": "నేను మాట్లాడుతున్నాను. ఇప్పుడు ఆన్సర్ చేయడానికి టచ్ చేయండి.",
   "ui.guide_listening": "నేను వింటున్నాను. అయిపోయాక టచ్ చేయండి.",
   "ui.guide_thinking": "ఒక్క నిమిషం...",
-  "ui.guide_idle": "ఎక్కడైనా నొక్కి మాట్లాడండి"
+  "ui.guide_idle": "ఎక్కడైనా నొక్కి మాట్లాడండి",
+  "say.ask_request": "నేను రక్త దానం కోసం అడగడానికి సహాయం చేస్తాను. బీప్ తర్వాత చెప్పండి, మీరు మాట్లాడాలనుకుంటున్నారా, టైప్ చేయాలనుకుంటున్నారా లేదా హాస్పిటల్ స్లిప్ ఫోటో తీయాలనుకుంటున్నారా?",
+  "say.type_here": "సరే. కింద ఉన్న బాక్స్‌లో మీకు కావాల్సింది టైప్ చేసి, ఆ తర్వాత సెండ్ నొక్కండి.",
+  "say.photo_here": "సరే. స్లిప్ ఫోటో తీయడానికి కింద ఉన్న బాక్స్‌ను నొక్కండి. దయచేసి పేషెంట్ పేరు, ఫోన్ నంబర్ కవర్ చేయండి."
  },
  "english": {
   "ui.scan_file": "Take or choose a photo of the slip",
@@ -460,7 +462,6 @@
   "ui.try_example": "Try an example",
   "ui.try_slip": "Try a sample slip",
   "ui.example": "My father needs 2 units of O positive whole blood at Demo City Hospital.",
-  "say.ask_request": "I'm here with you, and I'll guide you by voice. Do you need to make a blood request? After the beep, say yes or no.",
   "say.no_request": "That's alright. I'm here whenever you need me. Take care.",
   "say.change_what": "Alright, tell me what I should change.",
   "say.unsure": "I want to be sure before I alert anyone. Please say yes if the details are right, or tell me what to change.",
@@ -481,6 +482,9 @@
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
-  "ui.guide_idle": "Touch anywhere and speak"
+  "ui.guide_idle": "Touch anywhere and speak",
+  "say.ask_request": "I'll help you ask for blood. Would you like to speak, type, or take a photo of the hospital slip? Tell me after the beep.",
+  "say.type_here": "Alright. Type what you need in the box below, then tap Send.",
+  "say.photo_here": "Alright. Tap the box below to take a photo of the slip. Please cover the patient's name and phone number."
  }
 }

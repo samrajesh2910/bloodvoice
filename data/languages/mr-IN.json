@@ -218,7 +218,6 @@
   "ui.try_example": "एक उदाहरण तपासून पाहा",
   "ui.try_slip": "एक नमुना स्लिप तपासून पाहा",
   "ui.example": "माझ्या वडिलांना Demo City Hospital मध्ये 2 युनिट O पॉझिटिव्ह होल ब्लडची गरज आहे.",
-  "say.ask_request": "मी तुमच्या सोबत आहे, आणि मी तुम्हाला आवाजाद्वारे मार्गदर्शन करेन. तुम्हाला रक्ताची विनंती करायची आहे का? बीपनंतर, हो किंवा नाही सांगा.",
   "say.no_request": "ते ठीक आहे. मी इथेच आहे, जेव्हाही गरज पडेल तेव्हा. काळजी घ्या.",
   "say.change_what": "ठीक आहे, सांगा मी काय बदलू.",
   "say.unsure": "कोणालाही सांगण्यापूर्वी मी खात्री करू इच्छिते. माहिती बरोबर असल्यास हो सांगा, किंवा काय बदल करायचे ते सांगा.",
@@ -239,7 +238,10 @@
   "say.waiting": "ठीक आहे, मी इथेच थांबते. तुम्ही तयार झाल्यावर स्क्रीनवर कुठेही स्पर्श करा, आणि मी पुन्हा ऐकेन.",
   "say.say_yes": "होय म्हणा, आणि मी जवळच्या स्वयंसेवकांना अलर्ट करेन. किंवा काय बदल करायचा आहे ते सांगा.",
   "say.confirm": "ठीक आहे, तर तुम्हाला {hospital} मध्ये {amount} हवे आहे. मी बरोबर समजले का?",
-  "say.tap_yes": "जर होय, तर खालील बटणावर टॅप करा किंवा फक्त होय म्हणा, आणि मी जवळच्या स्वयंसेवकांना अलर्ट करेन."
+  "say.tap_yes": "जर होय, तर खालील बटणावर टॅप करा किंवा फक्त होय म्हणा, आणि मी जवळच्या स्वयंसेवकांना अलर्ट करेन.",
+  "say.ask_request": "खून के लिए अनुरोध करने में मी तुमची मदत करेन. तुम्ही बोलून सांगाल, टाईप कराल की पर्चीचा फोटो घ्याल? बीप नंतर सांगा.",
+  "say.type_here": "ठीक आहे. खाली बॉक्समध्ये तुम्हाला काय हवं ते टाईप करा आणि मग सेंडवर टॅप करा.",
+  "say.photo_here": "ठीक आहे. खाली बॉक्सला टॅप करून पर्चीचा फोटो घ्या. कृपया रुग्णाचे नाव आणि फोन नंबर झाकून टाका."
  },
  "english": {
   "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
@@ -460,7 +462,6 @@
   "ui.try_example": "Try an example",
   "ui.try_slip": "Try a sample slip",
   "ui.example": "My father needs 2 units of O positive whole blood at Demo City Hospital.",
-  "say.ask_request": "I'm here with you, and I'll guide you by voice. Do you need to make a blood request? After the beep, say yes or no.",
   "say.no_request": "That's alright. I'm here whenever you need me. Take care.",
   "say.change_what": "Alright, tell me what I should change.",
   "say.unsure": "I want to be sure before I alert anyone. Please say yes if the details are right, or tell me what to change.",
@@ -481,6 +482,9 @@
   "say.waiting": "That's alright. I'll wait here. Touch anywhere on the screen when you're ready, and I'll listen again.",
   "say.say_yes": "Say yes, and I'll alert volunteers nearby. Or tell me what to change.",
   "say.confirm": "Okay, so you need {amount} at {hospital}. Did I get that right?",
-  "say.tap_yes": "If yes, tap the button below or just say yes, and I'll alert volunteers nearby."
+  "say.tap_yes": "If yes, tap the button below or just say yes, and I'll alert volunteers nearby.",
+  "say.ask_request": "I'll help you ask for blood. Would you like to speak, type, or take a photo of the hospital slip? Tell me after the beep.",
+  "say.type_here": "Alright. Type what you need in the box below, then tap Send.",
+  "say.photo_here": "Alright. Tap the box below to take a photo of the slip. Please cover the patient's name and phone number."
  }
 }

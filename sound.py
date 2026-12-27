@@ -31,7 +31,7 @@ _TOOLS = """
     return w.bvPlaying = run;
   };
   // These keep working as usual, whatever else a touch means.
-  const OWN = ".bv-bar, .st-key-headbar, [role=listbox], [role=dialog], [data-baseweb=popover], [data-testid=stPopoverBody], [data-testid=stHeader]";
+  const OWN = ".bv-bar, .st-key-headbar, .st-key-skips, [role=listbox], [role=dialog], [data-baseweb=popover], [data-testid=stPopoverBody], [data-testid=stHeader]";
 """
 
 WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script>
@@ -41,7 +41,7 @@ WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script
   w.bvHeard = w.bvHeard || {};
   let offer = null, timer = null;
   const close = () => { clearTimeout(timer); offer?.remove(); offer = w.bvOffer = null; };
-  const guide = () => { close(); w.bvPlaying?.pause(); document.querySelector(".st-key-guide button")?.click(); };
+  const guide = () => { close(); w.bvPlaying?.pause(); w.bvAsked = d.greeting; document.querySelector(".st-key-guide button")?.click(); };
   const invite = () => {   // from the first word until 12 seconds after the last: touch anywhere for the voice guide
     close();
     offer = bar("bv-offer", d.touch, d.no);
@@ -169,6 +169,9 @@ LISTEN = """<div class="listening"></div><script>
   }
   show("speaking", "🔊");
   const next = () => { if (d.auto) listen(); else show("idle", "👆"); };
-  if (d.sounds.length) playAll(d.sounds, next).started.catch(() => show("idle", "👆")); else next();
+  // The greeting has just said "say your language", so listen at once instead of asking again.
+  const asked = d.stage === "language" && w.bvAsked;
+  w.bvAsked = false;
+  if (d.sounds.length && !asked) playAll(d.sounds, next).started.catch(() => show("idle", "👆")); else next();
 })();
 </script>"""

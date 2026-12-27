@@ -1,6 +1,7 @@
 """The LLM prompt, plus checks on what it returns. The LLM only reads; it never decides who can donate."""
 import json
 import re
+from difflib import SequenceMatcher
 
 BLOOD_GROUPS = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
 COMPONENTS = ["whole_blood", "red_cells", "platelets", "plasma"]
@@ -67,6 +68,30 @@ def clean(raw: dict) -> dict:
         "hospital": hospital.strip() if isinstance(hospital, str) and hospital.strip() else None,
         "urgency": raw.get("urgency") if raw.get("urgency") in URGENCIES else None,
     }
+
+
+COMMON = {"hospital", "hospitals", "medical", "college", "centre", "center", "clinic", "the", "at", "in"}
+
+
+def match_name(said, names):
+    """Which hospital in our list was meant? 'Demo South' and 'demo sowth hospital' are Demo South Hospital.
+    None if nothing is close, or if two are equally close."""
+    def core(name):
+        words = re.findall(r"\w+", (name or "").lower())
+        return " ".join(w for w in words if w not in COMMON) or " ".join(words)
+
+    wanted = core(said)
+    if not wanted:
+        return None
+    scores = []
+    for name in names:
+        have = core(name)
+        # "South" alone is enough when only one hospital has that word.
+        part = set(wanted.split()) <= set(have.split())
+        scores.append((0.95 if part and wanted != have else SequenceMatcher(None, wanted, have).ratio(), name))
+    scores.sort(reverse=True)
+    clear = len(scores) < 2 or scores[0][0] - scores[1][0] > 0.05
+    return scores[0][1] if scores and scores[0][0] >= 0.75 and clear else None
 
 
 def missing_fields(req: dict) -> list:

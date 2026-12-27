@@ -36,7 +36,8 @@ VOICES = {
     "ml-IN": ("bulbul:v3", "roopa"),
     "od-IN": ("bulbul:v3", "roopa"),
 }
-PACE = 0.9  # a little slower than normal, for someone under stress
+PACE = {"en-IN": 1.15}  # 1 is the voice's own speed. Raise it if the voice feels slow
+OTHER_PACE = 1.05
 
 
 def get_client() -> SarvamAI:
@@ -55,17 +56,20 @@ def transcribe(client, audio: bytes, filename: str = "voice.wav", language: str 
     return r.transcript or "", (r.language_code or (language if language != "unknown" else "en-IN"))
 
 
-def extract_request(client, text: str, question: str = "") -> dict:
+def extract_request(client, text: str, question: str = "", hospitals=()) -> dict:
     """Free text in any language -> checked request fields. `question` is what the app just asked, if anything."""
     if question:
         text = f"App's last question: {question}\nPerson's answer: {text}"
+    names = ("\nHospitals in the app: " + "; ".join(hospitals) + ". If the person means one of these, even with only part "
+             "of its name, another spelling or another script, return it exactly as written here. "
+             "Otherwise return the name they said." if hospitals else "")
     r = client.chat.completions_v2(
         model=LLM_MODEL,
         temperature=0,
         reasoning_effort=None,  # picking out four details needs no long thinking, and people are waiting
         response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": SYSTEM_PROMPT + names},
             {"role": "user", "content": text},
         ],
     )
@@ -82,7 +86,7 @@ def speak(client, text: str, language: str, codec="wav", voice=None) -> bytes:
         language_code=language,
         model=model,
         speaker=speaker,
-        pace=PACE,
+        pace=PACE.get(language, OTHER_PACE),
         output_audio_codec=codec,
     )
     return base64.b64decode(r.audios[0])
@@ -109,6 +113,27 @@ def yes_or_no(client, question: str, answer: str, yes: str, no: str):
         print("Prism failed:", e)
         return None
     return True if chance >= SURE else False if chance <= 1 - SURE else None
+
+
+WAYS = {
+    "speak": "They want to speak or be guided by voice, or they simply say yes",
+    "type": "They want to type or write",
+    "photo": "They want to take a photo, or scan or show the hospital slip",
+    "no": "They do not need blood now, or want to stop",
+}
+
+
+def which_way(client, question: str, answer: str):
+    """Speak, type, photo or no? None when it is not clear."""
+    try:
+        r = client.decisions.create(
+            model=DECISION_MODEL, state={"app_asked": question, "person_answered": answer},
+            questions={"way": {"type": "choice", "instructions": "How does the person want to continue?", "criteria": WAYS}})
+        way = r.answers["way"]
+    except Exception as e:
+        print("Prism failed:", e)
+        return None
+    return way.choice if way.probabilities[way.choice] >= 0.6 else None
 
 
 def named_language(text: str):
