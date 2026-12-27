@@ -263,3 +263,13 @@ def test_yes_must_be_clear():
     assert ask(0.95) is True and ask(0.05) is False
     assert ask(0.6) is None  # not sure: ask again, alert nobody
     assert yes_or_no(N(), "Is that right?", "yes", "agrees", "disagrees") is None  # no connection
+
+
+def test_browser_scripts_are_not_dropped():
+    """Streamlit silently removes a script that contains anything like an HTML tag."""
+    import re
+
+    import sound
+    for page in (sound.WELCOME, sound.LISTEN):
+        script = re.search(r"<script>(.*)</script>", page, re.S)[1]
+        assert not re.search(r"<[/\w!]", script)

@@ -1,6 +1,7 @@
 import base64
 import csv
 import hmac
+import json
 import os
 from collections import Counter
 from datetime import date
@@ -77,6 +78,18 @@ st.html("""<style>
 .hear button {border: 1px solid #A9CDB6; background: #fff; color: #34704F; font: inherit; font-weight: 600;
   border-radius: 2rem; padding: .55rem 1.2rem; cursor: pointer;}
 .hear.on button {background: #34704F; color: #fff;}
+
+/* The voice guide fills the screen, as one large button */
+.bv-guide {position: fixed; inset: 0; z-index: 999999; background: #FBFCF8; display: flex; flex-direction: column;}
+.bv-guide button {border: 0; font: inherit; cursor: pointer; font-family: inherit;}
+.bv-all {flex: 1; min-height: 0; background: linear-gradient(160deg, #3F8460, #2A5B40); color: #fff; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.2rem; padding: 1.5rem; text-align: center;}
+.bv-all i {font-style: normal; font-size: 5rem; line-height: 1.2;} .bv-all b {font-size: 1.9rem; line-height: 1.35;}
+.bv-all span {font-size: 1.15rem; line-height: 1.5; opacity: .92; max-width: 34rem;}
+.bv-stop {padding: 1.3rem; background: #EAF4EC; color: #22332A; font-size: 1.15rem !important; font-weight: 700;}
+[data-state="listening"] .bv-all {background: linear-gradient(160deg, #C65A4C, #9E372D);}
+[data-state="listening"] .bv-all i {animation: bv 1.2s ease-in-out infinite;} @keyframes bv {50% {transform: scale(1.18);}}
+[data-state="thinking"] .bv-all {background: #4A5A50;}
 
 /* The donate card */
 .st-key-donate button {justify-content: flex-start; text-align: left; padding: 1rem 1.2rem; border-radius: 20px;
@@ -217,7 +230,7 @@ def home(lang, place="top"):
 # ---------- Asking for blood ----------
 
 KEYS = ("blood_group", "units", "component", "hospital")
-TALK = ("chat", "req", "question", "asking", "voice", "shown", "stage", "quiet", "mode")
+TALK = ("chat", "req", "question", "asking", "voice", "shown", "stage", "quiet", "unclear", "mode")
 
 
 def listed_hospital(name):
@@ -226,11 +239,17 @@ def listed_hospital(name):
     return next((n for n in NAMES if close and n.lower() == close[0]), None)
 
 
+@st.cache_data(ttl=86400, max_entries=300, show_spinner=False)
+def spoken(lang, words):
+    """The same sentence is made only once, so common questions are answered without waiting."""
+    return speak(get_client(), words, lang, "mp3")
+
+
 def say(lang, words, asking=None, question=None, said=None):
     """BloodVoice speaks. `question` is what we now wait for an answer to; empty when we have everything."""
     s = st.session_state
     try:
-        s.voice = speak(get_client(), words, lang)
+        s.voice = spoken(lang, words)
     except Exception as e:
         print("Voice failed:", e)
         s.voice = None  # the written words are enough to carry on
@@ -259,7 +278,10 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
                 print("Slip not read:", e)
                 new = {k: None for k in ("blood_group", "units", "component", "hospital", "urgency")}
         else:
-            said, heard = (typed, lang) if typed else transcribe(client, audio.getvalue(), audio.name)
+            # In the middle of a conversation we know the language, unless it is only the browser's default.
+            known = lang if s.get("chat") and (s.get("chosen_language") or old or lang != "en-IN") else "unknown"
+            said, heard = (typed, lang) if typed else transcribe(client, audio.getvalue(), audio.name, known)
+            print(f"Heard {len(said.split())} words in {heard}")  # never the words themselves
             # Follow the language of the first message, unless they have already picked one.
             if not old and heard in LANGUAGES and not s.get("chosen_language") \
                     and (heard != "en-IN" or len(said.split()) > 2):  # "yes" or "OK" alone does not mean English
@@ -273,20 +295,21 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
         elif s.get("stage") == "ask" and nothing and said.strip():
             meant = yes_or_no(client, s.question, said, "They want to ask for blood, or they need help",
                               "They do not want to ask for blood now")
-        words, asking = reply(s.req, lang, not old, nothing and not meant, slip=bool(slip))
+        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), s.get("mode") == "voice")
     except Exception as e:
         print("Turn failed:", e)
         s.problem = str(e) if "SARVAM_API_KEY" in str(e) else t(lang, "sorry")
         return
     guided, phrase = s.get("mode") == "voice", SAY[lang]
-    s.quiet = s.get("quiet", 0) + 1 if nothing and meant is None else 0
+    s.unclear = s.get("unclear", 0) + 1 if nothing and meant is None else 0
+    s.quiet = s.get("quiet", 0) + 1 if not said.strip() else 0
     said = said.strip() or "…"
-    if ready and not slip and s.quiet == 0 and meant:
+    if ready and not slip and meant:
         shown = s.get("shown") or {}  # what is on the screen, with any changes made there
         if all(shown.get(k) for k in KEYS) and shown["component"] != "plasma":
             s.place = shown
             return
-    if guided and s.quiet >= 2:  # do not keep listening to an empty room
+    if guided and (s.quiet >= 2 or s.unclear >= 4):  # do not keep listening to an empty room
         return say(lang, phrase["waiting"], s.get("asking"), s.get("question", ""), said)
     if ready and nothing and meant is not True:
         return say(lang, phrase["change_what" if meant is False else "unsure"], None,
@@ -304,7 +327,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
         return say(lang, phrase["no_hospital"].format(names=", ".join(NAMES[:3])), "hospital", said=said)
     if guided and not asking:
         s.req["hospital"] = listed_hospital(s.req["hospital"])
-        words, asking = reply(s.req, lang, not old, slip=bool(slip))
+        words, asking = reply(s.req, lang, not old, slip=bool(slip), guided=True)
     say(lang, words, asking, None if asking else "", said)
 
 
@@ -312,7 +335,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
 def welcome_voice(lang, words):
     """Made once an hour for each language, not for every visitor. None if the voice is not available."""
     try:
-        return base64.b64encode(speak(get_client(), words, lang, "mp3")).decode()
+        return base64.b64encode(spoken(lang, words)).decode()
     except Exception as e:
         print("Welcome voice failed:", e)
 
@@ -321,7 +344,9 @@ def welcome(lang):
     """Say hello and what to do. Phones allow sound only after a first tap, so there is a button as well."""
     sound = welcome_voice(lang, SAY[lang]["welcome"])
     if sound:
-        st.html(WELCOME.replace("LANG", lang).replace("LABEL", t(lang, "listen")).replace("SOUND", sound),
+        st.html(WELCOME.replace("LANG", lang).replace("LABEL", t(lang, "listen"))
+                .replace("GUIDE", json.dumps(t(lang, "guide_touch")))
+                .replace("SCREEN", json.dumps(t(lang, "guide_no"))).replace("SOUND", sound),
                 unsafe_allow_javascript=True)
 
 
@@ -339,7 +364,7 @@ def need_page(lang):
     s.setdefault("turn", 0)
     chat = s.get("chat", [])
     if chat and s.chat_language != lang:  # language changed part-way: say the last thing again in the new one
-        words, asking = reply(s.get("req") or {}, lang, first=False)
+        words, asking = reply(s.get("req") or {}, lang, first=False, guided=s.get("mode") == "voice")
         if s.get("stage") == "ask":
             words = asking = SAY[lang]["ask_request"]
         chat[-1], s.voice, s.chat_language = ("assistant", words), None, lang
@@ -350,8 +375,8 @@ def need_page(lang):
     ready = chat and not s.question
     for who, words in chat[-2:] if ready else chat[-4:]:
         st.chat_message(who, avatar="static/logo.png" if who == "assistant" else "🙂").write(words)
-    if chat and s.get("voice"):
-        st.audio(s.voice, format="audio/wav", autoplay=True)
+    if chat and s.get("voice") and s.get("mode") != "voice":
+        st.audio(s.voice, format="audio/mpeg", autoplay=True)
     if s.get("problem"):
         st.error(s.pop("problem"))
 
@@ -371,13 +396,14 @@ def need_page(lang):
                            f'<span>{t(lang, "speak_sub")}</span></div>'
                            f'<div class="tap retry"><b>{t(lang, "sorry")}</b></div>')
     if s.get("mode") == "voice":
-        st.html(LISTEN.replace("TURN", f"{s.turn}").replace("AUTO", "false" if s.get("quiet", 0) >= 2 else "true"),
-                unsafe_allow_javascript=True)
-        st.caption("🎧 " + t(lang, "guide_on"), text_alignment="center")
-        with st.container(horizontal_alignment="center"):
-            if st.button(t(lang, "guide_off"), type="tertiary"):
-                s.pop("mode")
-                st.rerun()
+        paused = s.get("quiet", 0) >= 2 or s.get("unclear", 0) >= 4
+        data = {"turn": f"{s.turn} {lang}", "auto": not paused, "words": chat[-1][1], "stop": t(lang, "guide_off"),
+                "sound": base64.b64encode(s.voice).decode() if s.get("voice") else "",
+                **{k: t(lang, f"guide_{k}") for k in ("speaking", "listening", "thinking", "idle")}}
+        st.html(LISTEN.replace("DATA", json.dumps(data).replace("<", "\\u003c")), unsafe_allow_javascript=True)
+        if st.button(t(lang, "guide_off"), type="tertiary", key="guide_off"):
+            s.pop("mode")
+            st.rerun()
     if not chat:
         other_ways(lang)
     with st.expander(t(lang, "rather_type"), icon=":material/keyboard:"), st.form(f"typing{s.turn}", border=False):
@@ -499,12 +525,12 @@ def tell_news(lang, event):
     s = st.session_state
     if s.get("news", (None,))[0] != event:
         try:
-            s.news = event, speak(get_client(), SAY[lang][event], lang)
+            s.news = event, spoken(lang, SAY[lang][event])
         except Exception as e:
             print("Voice failed:", e)
             s.news = event, None
     if s.news[1]:
-        st.audio(s.news[1], format="audio/wav", autoplay=True)
+        st.audio(s.news[1], format="audio/mpeg", autoplay=True)
 
 
 @st.fragment(run_every=15)

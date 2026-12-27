@@ -46,12 +46,13 @@ def get_client() -> SarvamAI:
     return SarvamAI(api_subscription_key=key)
 
 
-def transcribe(client, audio: bytes, filename: str = "voice.wav"):
-    """Audio (30 seconds or less) -> (text, language code). The language is detected automatically."""
+def transcribe(client, audio: bytes, filename: str = "voice.wav", language: str = "unknown"):
+    """Audio (30 seconds or less) -> (text, language code). Say which language, if known: a short
+    answer such as "yes" is hard to recognise without it. Otherwise it is detected."""
     r = client.speech_to_text.transcribe(
-        file=(filename, audio), model=STT_MODEL, mode="codemix", language_code="unknown"
+        file=(filename, audio), model=STT_MODEL, mode="codemix", language_code=language
     )
-    return r.transcript, (r.language_code or "en-IN")
+    return r.transcript or "", (r.language_code or (language if language != "unknown" else "en-IN"))
 
 
 def extract_request(client, text: str, question: str = "") -> dict:
@@ -61,6 +62,7 @@ def extract_request(client, text: str, question: str = "") -> dict:
     r = client.chat.completions_v2(
         model=LLM_MODEL,
         temperature=0,
+        reasoning_effort=None,  # picking out four details needs no long thinking, and people are waiting
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},

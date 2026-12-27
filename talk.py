@@ -8,11 +8,12 @@ from texts import COMPONENT, MORE
 SAY = {
     "en-IN": {
         "welcome": "Hello, I'm BloodVoice. If someone you love needs blood, you're not alone. Tap the green "
-                   "microphone, and tell me the blood group, how many units, and which hospital. You can also type, "
-                   "or show me the hospital slip. To be guided by voice, touch anywhere on the screen when I finish.",
+                   "microphone and tell me what you need. You can also type, or show me the hospital slip. "
+                   "If you'd like me to guide you by voice, touch anywhere on the screen now.",
         "ask_request": "I'm here with you, and I'll guide you by voice. Do you need to make a blood request? After the beep, say yes or no.",
-        "waiting": "That's alright. I'll wait here. Touch the middle of the screen when you're ready, and I'll listen again.",
+        "waiting": "That's alright. I'll wait here. Touch anywhere on the screen when you're ready, and I'll listen again.",
         "no_request": "That's alright. I'm here whenever you need me. Take care.",
+        "say_yes": "Say yes, and I'll alert volunteers nearby. Or tell me what to change.",
         "change_what": "Alright, tell me what I should change.",
         "unsure": "I want to be sure before I alert anyone. Please say yes if the details are right, or tell me what to change.",
         "no_hospital": "I couldn't find that hospital in my list. Please say its name once more. I have {names}.",
@@ -30,18 +31,19 @@ SAY = {
         "units": "How many units did the doctor ask for?",
         "component": "Do they need whole blood, red cells or platelets?",
         "hospital": "And which hospital are they in?",
-        "confirm": "Okay, so you need {amount} at {hospital}. Did I get that right? "
-                   "If yes, tap the button below or just say yes, and I'll alert volunteers nearby.",
+        "confirm": "Okay, so you need {amount} at {hospital}. Did I get that right?",
+        "tap_yes": "If yes, tap the button below or just say yes, and I'll alert volunteers nearby.",
         "units_of": "{units} units of {rest}", "one_unit_of": "1 unit of {rest}",
         "units_only": "{units} units", "one_unit_only": "1 unit", "+": "positive", "-": "negative",
     },
     "ta-IN": {
         "welcome": "வணக்கம், நான் BloodVoice. உங்களுக்கு வேண்டியவங்களுக்கு இரத்தம் தேவைப்பட்டா, கவலைப்படாதீங்க, "
-                   "நாங்க உங்களோட இருக்கோம். பச்சை மைக்கைத் தொட்டு, இரத்த வகை, எத்தனை யூனிட், எந்த ஹாஸ்பிடல்னு "
-                   "சொல்லுங்க. எழுதியும் அனுப்பலாம், சீட்டையும் காட்டலாம். குரல் வழியா வழிகாட்டணும்னா, நான் பேசி முடிச்சதும் திரையில எங்க வேணும்னாலும் தொடுங்க.",
+                   "நாங்க உங்களோட இருக்கோம். பச்சை மைக்கைத் தொட்டு, என்ன வேணும்னு சொல்லுங்க. "
+                   "எழுதியும் அனுப்பலாம், சீட்டையும் காட்டலாம். நான் குரல் வழியா வழிகாட்டணும்னா, இப்போ திரையில எங்க வேணும்னாலும் தொடுங்க.",
         "ask_request": "நான் உங்களோட இருக்கேன், குரல் வழியா வழிகாட்டுறேன். உங்களுக்கு இரத்தம் வேணும்னு கேக்கணுமா? பீப் சத்தம் வந்ததும், ஆமா இல்ல இல்லைன்னு சொல்லுங்க.",
-        "waiting": "பரவாயில்ல, நான் இங்கேயே காத்திருக்கேன். தயாரானதும் திரையோட நடுவுல தொடுங்க, மறுபடியும் கேக்கறேன்.",
+        "waiting": "பரவாயில்ல, நான் இங்கேயே காத்திருக்கேன். தயாரானதும் திரையில எங்க வேணும்னாலும் தொடுங்க, மறுபடியும் கேக்கறேன்.",
         "no_request": "பரவாயில்ல. எப்போ வேணும்னாலும் நான் இங்க இருக்கேன். உடம்பப் பார்த்துக்கோங்க.",
+        "say_yes": "சரின்னா ஆமான்னு சொல்லுங்க, பக்கத்துல இருக்க தன்னார்வலர்களுக்கு உடனே சொல்லிடுறேன். இல்லன்னா என்ன மாத்தணும்னு சொல்லுங்க.",
         "change_what": "சரிங்க, என்ன மாத்தணும்னு சொல்லுங்க.",
         "unsure": "தன்னார்வலர்களுக்குச் சொல்றதுக்கு முன்னாடி உறுதி பண்ணிக்கிறேன். விவரம் சரின்னா ஆமான்னு சொல்லுங்க, இல்லன்னா என்ன மாத்தணும்னு சொல்லுங்க.",
         "no_hospital": "அந்த ஹாஸ்பிடல் என் பட்டியல்ல இல்ல. பேரை இன்னொரு தடவை சொல்லுங்க. என்கிட்ட இருக்கிறது {names}.",
@@ -59,18 +61,19 @@ SAY = {
         "units": "எத்தனை யூனிட் வேணும்னு டாக்டர் சொன்னாங்க?",
         "component": "முழு இரத்தமா, சிவப்பணுவா, இல்ல பிளேட்லெட்டா?",
         "hospital": "எந்த ஹாஸ்பிடல்ல இருக்காங்க?",
-        "confirm": "சரி, {hospital}-ல {amount} வேணும், சரிதானே? "
-                   "சரின்னா கீழ இருக்க பட்டனை அழுத்துங்க, இல்ல ஆமான்னு சொல்லுங்க. பக்கத்துல இருக்க தன்னார்வலர்களுக்கு உடனே சொல்லிடுறேன்.",
+        "confirm": "சரி, {hospital}-ல {amount} வேணும், சரிதானே?",
+        "tap_yes": "சரின்னா கீழ இருக்க பட்டனை அழுத்துங்க, இல்ல ஆமான்னு சொல்லுங்க. பக்கத்துல இருக்க தன்னார்வலர்களுக்கு உடனே சொல்லிடுறேன்.",
         "units_of": "{rest} {units} யூனிட்", "one_unit_of": "{rest} ஒரு யூனிட்",
         "units_only": "{units} யூனிட்", "one_unit_only": "ஒரு யூனிட்", "+": "பாசிட்டிவ்", "-": "நெகட்டிவ்",
     },
     "hi-IN": {
         "welcome": "नमस्ते, मैं BloodVoice हूँ। अगर आपके किसी अपने को खून की ज़रूरत है, तो घबराइए मत, हम आपके साथ हैं। "
-                   "हरे माइक को दबाइए, और ब्लड ग्रुप, कितने यूनिट, और अस्पताल का नाम बताइए। आप लिख भी सकते हैं, "
-                   "या पर्ची दिखा सकते हैं। बोलकर रास्ता जानने के लिए, मेरी बात पूरी होने पर स्क्रीन पर कहीं भी छुइए।",
+                   "हरे माइक को दबाइए और बताइए क्या चाहिए। आप लिख भी सकते हैं, या पर्ची दिखा सकते हैं। "
+                   "अगर आप चाहते हैं कि मैं बोलकर रास्ता बताऊँ, तो अब स्क्रीन पर कहीं भी छुइए।",
         "ask_request": "मैं आपके साथ हूँ, और बोलकर रास्ता बताऊँगी। क्या आपको खून के लिए अनुरोध करना है? बीप के बाद, हाँ या नहीं बोलिए।",
-        "waiting": "कोई बात नहीं, मैं यहीं हूँ। तैयार होने पर स्क्रीन के बीच में छुइए, मैं फिर से सुनूँगी।",
+        "waiting": "कोई बात नहीं, मैं यहीं हूँ। तैयार होने पर स्क्रीन पर कहीं भी छुइए, मैं फिर से सुनूँगी।",
         "no_request": "कोई बात नहीं। जब भी ज़रूरत हो, मैं यहीं हूँ। अपना ख़याल रखिए।",
+        "say_yes": "सही है तो हाँ बोलिए, मैं आस-पास के स्वयंसेवकों को तुरंत ख़बर दे दूँगी। नहीं तो बताइए क्या बदलना है।",
         "change_what": "ठीक है, बताइए क्या बदलना है।",
         "unsure": "किसी को ख़बर देने से पहले मैं पक्का करना चाहती हूँ। जानकारी सही है तो हाँ बोलिए, या बताइए क्या बदलना है।",
         "no_hospital": "यह अस्पताल मेरी सूची में नहीं मिला। नाम एक बार फिर बताइए। मेरे पास हैं {names}।",
@@ -88,8 +91,8 @@ SAY = {
         "units": "डॉक्टर ने कितने यूनिट बताए हैं?",
         "component": "पूरा खून चाहिए, रेड सेल्स या प्लेटलेट्स?",
         "hospital": "मरीज़ किस अस्पताल में हैं?",
-        "confirm": "ठीक है, तो {hospital} में {amount} चाहिए, सही है ना? "
-                   "अगर सही है, तो नीचे वाला बटन दबाइए, या बस हाँ बोलिए। आस-पास के स्वयंसेवकों को तुरंत ख़बर मिल जाएगी।",
+        "confirm": "ठीक है, तो {hospital} में {amount} चाहिए, सही है ना?",
+        "tap_yes": "अगर सही है, तो नीचे वाला बटन दबाइए, या बस हाँ बोलिए। आस-पास के स्वयंसेवकों को तुरंत ख़बर मिल जाएगी।",
         "units_of": "{units} यूनिट {rest}", "one_unit_of": "एक यूनिट {rest}",
         "units_only": "{units} यूनिट", "one_unit_only": "एक यूनिट", "+": "पॉज़िटिव", "-": "नेगेटिव",
     },
@@ -111,7 +114,7 @@ def _amount(say, names, req):
     return say[key].format(units=units, rest=rest)
 
 
-def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False):
+def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False):
     """Return (what to say, which detail we are asking for or None when everything is there)."""
     lang = language if language in SAY else "en-IN"
     say, amount = SAY[lang], _amount(SAY[lang], COMPONENT[lang], req)
@@ -123,6 +126,7 @@ def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False)
         words.append(say["slip"])
     if not missing:
         words.append(say["confirm"].format(amount=amount, hospital=req["hospital"]))
+        words.append(say["say_yes" if guided else "tap_yes"])
         return " ".join(words + ([say["check_slip"]] if slip else [])), None
     bits = ", ".join(x for x in (amount, req.get("hospital")) if x)
     if bits and not heard_nothing:
