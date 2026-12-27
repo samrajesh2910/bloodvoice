@@ -25,7 +25,8 @@ def notify(kind, person, key, link="", *, volunteer_id=None, request_id=None, to
         try:
             httpx.post("https://ntfy.sh/", timeout=10, json=data).raise_for_status()
             delivery = "sent"
-        except httpx.HTTPError:
+        except httpx.HTTPError as e:
+            print("ntfy message failed:", e)
             delivery = "failed"
     db.insert("messages", sent_on=(today or date.today()).isoformat(), kind=kind, volunteer_id=volunteer_id,
               request_id=request_id, title=title, body=body, delivery=delivery)
@@ -41,6 +42,10 @@ def send_wave(request_id, hospitals) -> int:
     place = next(h for h in hospitals if h["name"] == request["hospital"])
     ranked, _ = plan(db.volunteers(), request, place)
     wave = next_wave(ranked, {a["volunteer_id"] for a in db.alerts(request_id)}, request["units"])
+    if os.environ.get("DEMO_DATA") == "1":
+        # Demo only: the made-up volunteers must not crowd out a real person trying the app. Real sign-ups have a topic.
+        done = {a["volunteer_id"] for a in db.alerts(request_id)} | {v["id"] for v in wave}
+        wave += [v for v in ranked if v["topic"] and v["id"] not in done]
     for v in wave:
         token = db.new_token()
         alert_id = db.insert("alerts", request_id=request_id, volunteer_id=v["id"], token=token, km=v["km"])

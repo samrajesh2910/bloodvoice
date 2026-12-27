@@ -204,7 +204,15 @@
   "ui.p_alerted": "{n} വോളന്റിയർമാരെ അലർട്ട് ചെയ്തു",
   "ui.p_waiting": "ഒരു വോളന്റിയർ 'അതെ' എന്ന് പറയാൻ കാത്തിരിക്കുന്നു",
   "ui.p_coming": "അതെ പറഞ്ഞ വോളന്റിയർമാർ: {n}",
-  "ui.p_complete": "റിക്വസ്റ്റ് പൂർത്തിയായി"
+  "ui.p_complete": "റിക്വസ്റ്റ് പൂർത്തിയായി",
+  "ui.test_off": "ഈ ആപ്പിന്റെ കോപ്പിയിൽ ഫോൺ മെസ്സേജുകൾ സ്വിച്ച് ഓഫ് ആക്കിയിട്ടുണ്ട്.",
+  "ui.test_fail": "മെസ്സേജ് അയക്കാൻ പറ്റിയില്ല. കുറച്ച് മിനിറ്റുകൾക്ക് ശേഷം വീണ്ടും ശ്രമിക്കൂ.",
+  "ui.p_donated": "{units} യൂണിറ്റുകളിൽ {done} എണ്ണം നൽകി",
+  "ui.open_ntfy": "ntfy-ൽ തുറക്കുക",
+  "ui.test_btn": "എനിക്ക് ഒരു ടെസ്റ്റ് മെസ്സേജ് അയക്കൂ",
+  "ui.test_title": "ബ്ലഡ്‌വോയ്‌സ് ടെസ്റ്റ്",
+  "ui.test_body": "ഇത് ശരിയായി പ്രവർത്തിക്കുന്നു. നിങ്ങളുടെ അലർട്ടുകൾ ഇവിടെ എത്തും.",
+  "ui.test_ok": "അയച്ചു. ഒരു മിനിറ്റിനുള്ളിൽ ഒന്നും വന്നില്ലെങ്കിൽ, ചാനലിന്റെ പേരും ntfy-യുടെ നോട്ടിഫിക്കേഷൻ പെർമിഷനും ഒന്ന് പരിശോധിക്കണേ."
  },
  "english": {
   "ui.pin": "PIN",
@@ -411,6 +419,14 @@
   "ui.p_alerted": "{n} volunteers alerted",
   "ui.p_waiting": "Waiting for a volunteer to say yes",
   "ui.p_coming": "Volunteers who said yes: {n}",
-  "ui.p_complete": "Request complete"
+  "ui.p_complete": "Request complete",
+  "ui.test_off": "Phone messages are switched off in this copy of the app.",
+  "ui.test_fail": "The message could not be sent. Please try again in a few minutes.",
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.open_ntfy": "Open in ntfy",
+  "ui.test_btn": "Send me a test message",
+  "ui.test_title": "BloodVoice test",
+  "ui.test_body": "It works. Your alerts will arrive here.",
+  "ui.test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy."
  }
 }

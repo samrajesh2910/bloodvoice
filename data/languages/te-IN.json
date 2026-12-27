@@ -205,7 +205,14 @@
   "ui.p_waiting": "ఒక వాలంటీర్ సరే అని చెప్పడానికి వేచి ఉంది",
   "ui.p_coming": "అవును అని చెప్పిన వాలంటీర్లు: {n}",
   "ui.p_complete": "రిక్వెస్ట్ పూర్తయింది",
-  "ui.p_donated": "{done} {units} యూనిట్లు దానం చేయబడ్డాయి"
+  "ui.p_donated": "{done} {units} యూనిట్లు దానం చేయబడ్డాయి",
+  "ui.open_ntfy": "ntfy లో ఓపెన్ చేయండి",
+  "ui.test_btn": "నాకు ఒక టెస్ట్ మెసేజ్ పంపండి",
+  "ui.test_title": "బ్లడ్‌వాయిస్ టెస్ట్",
+  "ui.test_body": "ఇది పనిచేస్తుంది. మీ అలర్ట్స్ ఇక్కడికి వస్తాయి.",
+  "ui.test_ok": "పంపించాను. ఒక నిమిషంలో ఏమీ రాకపోతే, ఛానెల్ పేరు చెక్ చేసి ntfy కి నోటిఫికేషన్స్ ఆన్ చేయండి.",
+  "ui.test_off": "ఈ యాప్‌లో ఫోన్ మెసేజ్‌లు ఆఫ్ చేసి ఉన్నాయి.",
+  "ui.test_fail": "మెసేజ్ పంపలేకపోయాం. దయచేసి కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి."
  },
  "english": {
   "ui.scan_file": "Take or choose a photo of the slip",
@@ -413,6 +420,13 @@
   "ui.p_waiting": "Waiting for a volunteer to say yes",
   "ui.p_coming": "Volunteers who said yes: {n}",
   "ui.p_complete": "Request complete",
-  "ui.p_donated": "{done} of {units} units donated"
+  "ui.p_donated": "{done} of {units} units donated",
+  "ui.open_ntfy": "Open in ntfy",
+  "ui.test_btn": "Send me a test message",
+  "ui.test_title": "BloodVoice test",
+  "ui.test_body": "It works. Your alerts will arrive here.",
+  "ui.test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy.",
+  "ui.test_off": "Phone messages are switched off in this copy of the app.",
+  "ui.test_fail": "The message could not be sent. Please try again in a few minutes."
  }
 }

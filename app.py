@@ -12,7 +12,7 @@ import db
 import updates
 from extract import BLOOD_GROUPS, COMPONENTS, merge
 from make_demo import add_demo_volunteers
-from push import send_wave
+from push import notify, send_wave
 from rules import next_date, plan
 from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe
 from talk import reply
@@ -42,7 +42,7 @@ st.html("""<style>
 .tap {text-align: center; margin-top: -.4rem;}
 .tap b {font-size: 1.2rem; display: block;}
 .tap span {color: #566A5E; font-size: .95rem;}
-.stButton button, .stFormSubmitButton button {min-height: 3rem; font-weight: 600;}
+.stButton button, .stFormSubmitButton button, .stLinkButton a {min-height: 3rem; font-weight: 600;}
 .stButton button[kind="tertiary"] {min-height: 2rem; font-weight: 400;}
 
 /* The big microphone */
@@ -61,6 +61,12 @@ st.html("""<style>
 /* Once something is recorded, keep one button: the recording is already being read. */
 .st-key-bigmic [data-testid="stAudioInput"]:has([aria-label="Play"]) [data-testid="stAudioInputActionButton"]:not([aria-label="Record"]) {display: none;}
 .st-key-bigmic [data-testid="stAudioInput"]:has([aria-label="Play"]) [aria-label="Record"] {pointer-events: none; opacity: .55;}
+/* If a recording does not reach us, say so in the person's language, not Streamlit's English. */
+.retry {display: none;}
+.st-key-bigmic:has([aria-label="Reset"]) .tap {display: none;}
+.st-key-bigmic:has([aria-label="Reset"]) .retry {display: block; margin-top: .6rem;}
+.st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Reset"]) > div:has([data-testid="stAudioInputWaveSurfer"]),
+.st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Reset"]) > [data-testid="stAudioInputWaveformTimeCode"] {display: none;}
 
 /* The donate card */
 .st-key-donate button {justify-content: flex-start; text-align: left; padding: 1rem 1.2rem; border-radius: 20px;
@@ -69,6 +75,10 @@ st.html("""<style>
 .st-key-donate button strong {font-size: 1.1rem; font-weight: 700; color: #34704F;}
 .st-key-donate button strong:first-child {font-size: 1.3rem; color: #22332A;}
 .st-key-donate button [data-testid="stIconMaterial"] {font-size: 2rem; width: 2rem; height: 2rem; color: #34704F; margin-right: .5rem;}
+
+/* The private alert channel */
+.channel {user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; text-align: center; font-size: 1.15rem; font-weight: 700;
+  padding: .9rem 1rem; border-radius: 16px; background: #EAF4EC; border: 1.5px dashed #34704F;}
 
 /* Progress of a request */
 .steps {margin: .4rem 0 .6rem !important; padding: 0 0 0 .3rem !important; list-style: none;}
@@ -86,6 +96,21 @@ st.html("""<style>
 
 def hello(title, text):
     st.html(f'<div class="hello"><b>{title}</b>{text}</div>')
+
+
+def channel(lang, person, **ids):
+    """The private alert channel, and a test message so people can see that it works."""
+    s = st.session_state
+    # Plain HTML needs no extra download; one tap selects it all for copying.
+    st.html(f'<div class="channel" translate="no">{person["topic"]}</div>')
+    with st.container(horizontal=True):
+        st.link_button(t(lang, "open_ntfy"), f"https://ntfy.sh/{person['topic']}", icon=":material/open_in_new:")
+        if st.button(t(lang, "test_btn"), icon=":material/notifications:", key=f"test_{person['topic']}"):
+            s.tests = s.get("tests", 0) + 1
+            result = notify("test", person, "test", **ids) if s.tests <= 5 else "failed"
+            s.test_result = {"sent": "test_ok", "simulated": "test_off"}.get(result, "test_fail")
+    if s.get("test_result"):
+        st.info(t(lang, s.pop("test_result")))
 
 
 def privacy(lang):
@@ -122,9 +147,10 @@ def language_bar(key, current="en-IN"):
         with st.container(horizontal=True, vertical_alignment="center", gap="xxsmall", width="content"):
             lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=LANGUAGES.get, on_change=chosen,
                                 label_visibility="collapsed", width=112)
-            with st.popover("🎤", help=t(lang, "say_lang")):
+            turn = s.setdefault(f"turn_{key}", 0)
+            # The key changes after each recording, so the box closes by itself.
+            with st.popover("🎤", help=t(lang, "say_lang"), key=f"say_{key}{turn}", on_change="rerun"):
                 st.write(t(lang, "say_lang"))
-                turn = s.setdefault(f"turn_{key}", 0)
                 audio = st.audio_input(t(lang, "say_lang_help"), key=f"mic_{key}{turn}")
     if audio:
         with st.spinner(t(lang, "thinking")):
@@ -151,6 +177,7 @@ def saved_language(table, row):
     if lang != row["language"]:
         db.update(table, row["id"], language=lang)
         st.rerun()
+    home(lang)
     return lang
 
 
@@ -158,6 +185,23 @@ def go(**params):
     st.query_params.clear()
     st.query_params.update(params)
     st.rerun()
+
+
+def bad_link():
+    lang = language_bar("language", browser_language())
+    st.error(t(lang, "bad_link"))
+    home(lang)
+
+
+def _to_start(lang):
+    st.query_params.clear()
+    st.session_state.update(page="need", language=lang)
+
+
+def home(lang, place="top"):
+    """The way back, on every page. A callback, so it also works on pages that show only once."""
+    st.button(t(lang, "home"), type="tertiary", icon=":material/arrow_back:", key=f"home_{place}",
+              on_click=_to_start, args=(lang,))
 
 
 # ---------- Asking for blood ----------
@@ -228,7 +272,8 @@ def need_page(lang):
         under_mic = st.empty()  # the hint, then "one moment" while we work
         if not ready:
             under_mic.html(f'<div class="tap"><b>{t(lang, "answer" if chat else "speak")}</b>'
-                           f'<span>{t(lang, "speak_sub")}</span></div>')
+                           f'<span>{t(lang, "speak_sub")}</span></div>'
+                           f'<div class="tap retry"><b>{t(lang, "sorry")}</b></div>')
     with st.expander(t(lang, "rather_type"), icon=":material/keyboard:"), st.form(f"typing{s.turn}", border=False):
         typed = st.text_input(t(lang, "type"))
         sent = st.form_submit_button(t(lang, "send"))
@@ -322,7 +367,7 @@ def track_page(token):
     """The family's private page for one request."""
     req = db.one("requests", "token", token)
     if not req:
-        return st.error(t(language_bar("language", browser_language()), "bad_link"))
+        return bad_link()
     lang = saved_language("requests", req)
     is_open = req["status"] == "open"
     n = db.counts(req["id"])[0]
@@ -342,15 +387,14 @@ def track_page(token):
         st.info(t(lang, "keep_page"))
         with st.expander(t(lang, "phone_updates")):
             st.write(t(lang, "ntfy"))
-            st.code(req["topic"], language=None)
+            channel(lang, req, request_id=req["id"])
     else:
         more = st.number_input(t(lang, "how_many"), 1, 20, value=1)
         if st.button(t(lang, "still"), width="stretch"):
             updates.reopen(req, more)
             send_wave(req["id"], HOSPITALS)
             st.rerun()
-    if st.button(t(lang, "home")):
-        go()
+    home(lang, "bottom")
 
 
 # ---------- Volunteers ----------
@@ -371,11 +415,13 @@ def give_page(lang):
         st.caption(t(lang, "health_list"))
         consent = st.checkbox(t(lang, "consent"))
         done = st.form_submit_button(t(lang, "register"), type="primary", width="stretch")
+    missing = st.empty()  # right under the button, where it will be seen
+    home(lang, "bottom")
     privacy(lang)
     if not done:
         return
     if not all([name.strip(), sex, age, weight, group, area, health, consent]) or (before and not last):
-        st.error(t(lang, "fill"))
+        missing.error(t(lang, "fill"))
         return
     place = next(a for a in AREAS if a["name"] == area)
     # Only "clear" or "needs a check" is saved, never which condition.
@@ -390,16 +436,18 @@ def volunteer_page(token):
     """A volunteer's private page: accept, pause, or delete everything."""
     v = db.one("volunteers", "token", token)
     if st.session_state.pop("deleted", None):
-        return st.success(t(st.session_state.get("deleted_lang", "en-IN"), "deleted"))
+        gone = st.session_state.get("deleted_lang", "en-IN")
+        st.success(t(gone, "deleted"))
+        return home(gone)
     if not v:
-        return st.error(t(language_bar("language", browser_language()), "bad_link"))
+        return bad_link()
     lang = saved_language("volunteers", v)
 
     if v["status"] == "pending":
         hello(t(lang, "setup"), t(lang, "setup_sub"))
         st.markdown(t(lang, "setup_list"))
         st.write(t(lang, "ntfy"))
-        st.code(v["topic"], language=None)
+        channel(lang, v, volunteer_id=v["id"])
         if st.button(t(lang, "accept"), type="primary", width="stretch"):
             updates.accept(v)
             st.rerun()
@@ -411,6 +459,8 @@ def volunteer_page(token):
         if v["asked_on"] and st.button(t(lang, "still_yes"), type="primary", width="stretch"):
             updates.accept(v)
             st.rerun()
+        if v["topic"]:
+            channel(lang, v, volunteer_id=v["id"])
         if st.button(t(lang, "pause"), width="stretch"):
             updates.pause(v)
             st.rerun()
@@ -425,6 +475,7 @@ def volunteer_page(token):
     free = next_date(v)
     if free and free > date.today():
         st.info(t(lang, "rest_until").format(date=free.strftime("%d-%m-%Y")))
+    st.info(t(lang, "keep_page"))
     privacy(lang)
     with st.expander(t(lang, "delete")):
         if st.button(t(lang, "delete_sure")):
@@ -438,7 +489,7 @@ def reply_page(token):
     alert = db.one("alerts", "token", token)
     v = alert and db.one("volunteers", "id", alert["volunteer_id"])
     if not v:
-        return st.error(t(language_bar("language", browser_language()), "bad_link"))
+        return bad_link()
     lang, req = saved_language("volunteers", v), db.get_request(alert["request_id"])
     _, coming, donated = db.counts(req["id"])
 
@@ -559,8 +610,8 @@ elif "v" in params:
 else:
     lang = language_bar("language", browser_language())
     page = st.session_state.get("page", "need")
-    if page != "need" and st.button(t(lang, "home"), type="tertiary", icon=":material/arrow_back:"):
-        open_page("need")
+    if page != "need":
+        home(lang)
     if DEMO:
         st.caption(t(lang, "demo_note" if page == "give" else "demo_short"), text_alignment="center")
     {"need": need_page, "give": give_page, "organiser": organiser_page}[page](lang)

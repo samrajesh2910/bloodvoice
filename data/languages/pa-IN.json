@@ -205,7 +205,14 @@
   "ui.p_sent": "ਰਿਕਵੈਸਟ ਭੇਜ ਦਿੱਤੀ ਗਈ",
   "ui.p_alerted": "{n} ਵਾਲੰਟੀਅਰਾਂ ਨੂੰ ਅਲਰਟ ਕਰ ਦਿੱਤਾ ਗਿਆ",
   "ui.p_waiting": "ਇੱਕ ਵਲੰਟੀਅਰ ਦੇ ਹਾਂ ਕਹਿਣ ਦੀ ਉਡੀਕ ਹੈ",
-  "ui.demo_short": "Demo only। Real emergency ਵਿੱਚ, hospital blood bank ਨੂੰ contact ਕਰੋ।"
+  "ui.demo_short": "Demo only। Real emergency ਵਿੱਚ, hospital blood bank ਨੂੰ contact ਕਰੋ।",
+  "ui.test_body": "यह काम कर ਰਿਹਾ ਹੈ। ਤੁਹਾਡੀ ਸੂਚਨਾ ਇਥੇ ਆਏਗੀ।",
+  "ui.open_ntfy": "ntfy ਵਿੱਚ ਖੋਲ੍ਹੋ",
+  "ui.test_btn": "ਮੈਨੂੰ ਇੱਕ ਟੈਸਟ ਮੈਸੇਜ ਭੇਜੋ",
+  "ui.test_title": "ਬਲੱਡਵੌਇਸ ਟੈਸਟ",
+  "ui.test_ok": "ਭੇਜ ਦਿੱਤਾ ਹੈ। ਜੇ ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਕੁਝ ਨਾ ਆਵੇ, ਤਾਂ ਚੈਨਲ ਦਾ ਨਾਮ ਅਤੇ ntfy ਦੀਆਂ ਨੋਟੀਫਿਕੇਸ਼ਨਾਂ ਚੈੱਕ ਕਰਕੇ ਅਲਾਓ ਕਰ ਦਿਓ।",
+  "ui.test_off": "ਐਪ ਦੀ ਇਸ ਕਾਪੀ ਵਿੱਚ ਫ਼ੋਨ ਮੈਸੇਜ ਬੰਦ ਨੇ।",
+  "ui.test_fail": "ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
  },
  "english": {
   "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
@@ -413,6 +420,13 @@
   "ui.p_sent": "Request sent",
   "ui.p_alerted": "{n} volunteers alerted",
   "ui.p_waiting": "Waiting for a volunteer to say yes",
-  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.test_body": "It works. Your alerts will arrive here.",
+  "ui.open_ntfy": "Open in ntfy",
+  "ui.test_btn": "Send me a test message",
+  "ui.test_title": "BloodVoice test",
+  "ui.test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy.",
+  "ui.test_off": "Phone messages are switched off in this copy of the app.",
+  "ui.test_fail": "The message could not be sent. Please try again in a few minutes."
  }
 }

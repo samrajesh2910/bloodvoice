@@ -204,7 +204,14 @@
   "ui.p_donated": "{done} {units} ইউনিটের মধ্যে ডোনেট করা হয়েছে",
   "ui.p_complete": "রিকোয়েস্ট কমপ্লিট",
   "ui.tab_health": "স্বাস্থ্য পরীক্ষা",
-  "ui.met_stop_body": "{hospital}-তে {group}-এর রিকোয়েস্ট কভার করা হয়েছে। সাহায্য করতে প্রস্তুত থাকার জন্য ধন্যবাদ।"
+  "ui.met_stop_body": "{hospital}-তে {group}-এর রিকোয়েস্ট কভার করা হয়েছে। সাহায্য করতে প্রস্তুত থাকার জন্য ধন্যবাদ।",
+  "ui.test_fail": "বার্তাটি পাঠানো যায়নি। কয়েক মিনিট পর আবার চেষ্টা করুন।",
+  "ui.open_ntfy": "ntfy-তে খুলুন",
+  "ui.test_btn": "আমাকে একটা টেস্ট মেসেজ পাঠাও",
+  "ui.test_title": "ব্লাডভয়েস টেস্ট",
+  "ui.test_body": "এটা কাজ করছে। আপনার অ্যালার্টগুলো এখানেই আসবে।",
+  "ui.test_ok": "পাঠানো হয়ে গেছে। এক মিনিটে যদি কিছু না আসে, তাহলে চ্যানেলের নামটা আর ntfy-তে notification allow করে আছে কি না দেখে নিন।",
+  "ui.test_off": "এই অ্যাপের কপিটিতে ফোন মেসেজ বন্ধ আছে।"
  },
  "english": {
   "ui.scan_help": "Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.",
@@ -411,6 +418,13 @@
   "ui.p_donated": "{done} of {units} units donated",
   "ui.p_complete": "Request complete",
   "ui.tab_health": "Health checks",
-  "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help."
+  "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help.",
+  "ui.test_fail": "The message could not be sent. Please try again in a few minutes.",
+  "ui.open_ntfy": "Open in ntfy",
+  "ui.test_btn": "Send me a test message",
+  "ui.test_title": "BloodVoice test",
+  "ui.test_body": "It works. Your alerts will arrive here.",
+  "ui.test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy.",
+  "ui.test_off": "Phone messages are switched off in this copy of the app."
  }
 }

@@ -203,7 +203,15 @@
   "ui.p_waiting": "ଜଣେ ସ୍ୱେଚ୍ଛାସେବୀ ହଁ କହିବା ପାଇଁ ଅପେକ୍ଷା କରାଯାଇଛି",
   "say.one_unit_of": "1 ୟୁନିଟ୍ {rest}",
   "say.one_unit_only": "1 ୟୁନିଟ୍",
-  "ui.demo_short": "Demo only। Emergency ହେଲେ, hospital blood bank-କୁ contact କରନ୍ତୁ।"
+  "ui.demo_short": "Demo only। Emergency ହେଲେ, hospital blood bank-କୁ contact କରନ୍ତୁ।",
+  "ui.test_off": "ଫୋନ୍ ମେସେଜ୍ ଏହି ଆପ୍ କପିରେ ବନ୍ଦ ଅଛି ।",
+  "ui.test_fail": "ମେସେଜ୍ ପଠାଯାଇପାରିଲା ନାହିଁ । ଦୟାକରି କିଛି ମିନିଟ୍ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ।",
+  "say.units_of": "ଏହା {units} {rest} ୟୁନିଟ୍ ଅଟେ ।",
+  "ui.open_ntfy": "ntfy ରେ ଖୋଲନ୍ତୁ",
+  "ui.test_btn": "ମୋତେ ଗୋଟିଏ ଟେଷ୍ଟ ମେସେଜ୍ ପଠାନ୍ତୁ",
+  "ui.test_title": "ବ୍ଲଡ୍‌ଭଏସ୍ ଟେଷ୍ଟ",
+  "ui.test_body": "ଏହା କାମ କରୁଛି। ଆପଣଙ୍କ ଆଲର୍ଟ ଏଠାରେ ପହଞ୍ଚିବ।",
+  "ui.test_ok": "ପଠେଇ ଦିଆଗଲା। ଯଦି ଗୋଟିଏ ମିନିଟ୍ ଭିତରେ କିଛି ନ ଆସେ, ତେବେ ଚ୍ୟାନେଲ୍ ନାମ ଚେକ୍ କରନ୍ତୁ ଏବଂ ntfy ପାଇଁ ନୋଟିଫିକେସନ୍ ଅନୁମତି ଦିଅନ୍ତୁ।"
  },
  "english": {
   "ui.pin": "PIN",
@@ -409,6 +417,14 @@
   "ui.p_waiting": "Waiting for a volunteer to say yes",
   "say.one_unit_of": "1 unit of {rest}",
   "say.one_unit_only": "1 unit",
-  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.test_off": "Phone messages are switched off in this copy of the app.",
+  "ui.test_fail": "The message could not be sent. Please try again in a few minutes.",
+  "say.units_of": "{units} units of {rest}",
+  "ui.open_ntfy": "Open in ntfy",
+  "ui.test_btn": "Send me a test message",
+  "ui.test_title": "BloodVoice test",
+  "ui.test_body": "It works. Your alerts will arrive here.",
+  "ui.test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy."
  }
 }

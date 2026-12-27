@@ -240,3 +240,13 @@ def test_translations_are_never_swapped():
     assert pick({"1": {"en": "Yes", "te": "అవును"}}, 1, "Yes", "te-IN", alone=False) == "అవును"
     assert pick({"2": "కాదు"}, 1, "Yes", "te-IN", alone=False) is None
     assert pick({"te": "అవును"}, 1, "Yes", "te-IN", alone=True) == "అవును"
+
+
+def test_demo_always_alerts_a_real_sign_up(store, monkeypatch):
+    for _ in range(6):
+        store(topic=None)  # made-up volunteers, all nearer
+    real = store(topic="real", lat=13.07)
+    monkeypatch.setenv("DEMO_DATA", "1")
+    rid = db.add_request("O+", 1, "whole_blood", "H")
+    assert push.send_wave(rid, [PLACE]) == 6
+    assert real["id"] in {a["volunteer_id"] for a in db.alerts(rid)}

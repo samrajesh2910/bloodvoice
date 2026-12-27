@@ -205,7 +205,14 @@
   "ui.p_alerted": "{n} ಸ್ವಯಂಸೇವಕರಿಗೆ ಎಚ್ಚರಿಕೆ ನೀಡಲಾಗಿದೆ",
   "ui.p_waiting": "ಒಬ್ಬ ಸ್ವಯಂಸೇವಕರು ಹೌದು ಎಂದು ಹೇಳಲು ಕಾಯುತ್ತಿದ್ದೇವೆ",
   "ui.p_donated": "{units} ಯೂನಿಟ್‌ಗಳಲ್ಲಿ {done} ಯೂನಿಟ್ ದಾನ ಮಾಡಲಾಗಿದೆ",
-  "ui.demo_short": "Demo ಮಾತ್ರ. Real emergency-ಯಲ್ಲಿ, hospital blood bank-ನ contact ಮಾಡಿ."
+  "ui.demo_short": "Demo ಮಾತ್ರ. Real emergency-ಯಲ್ಲಿ, hospital blood bank-ನ contact ಮಾಡಿ.",
+  "ui.test_fail": "ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕೆಲವು ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "ui.open_ntfy": "ntfy ನಲ್ಲಿ ಓಪನ್ ಮಾಡಿ",
+  "ui.test_btn": "ನನಗೆ ಒಂದು ಟೆಸ್ಟ್ ಮೆಸೇಜ್ ಕಳಿಸಿ",
+  "ui.test_title": "ಬ್ಲಡ್‌ವಾಯ್ಸ್ ಟೆಸ್ಟ್",
+  "ui.test_body": "ಇದು ಕೆಲಸ ಮಾಡುತ್ತೆ. ನಿಮ್ಮ ಅಲರ್ಟ್ಸ್ ಇಲ್ಲೇ ಬರುತ್ತವೆ.",
+  "ui.test_ok": "ಕಳಿಸಲಾಗಿದೆ. ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಏನೂ ಬರದಿದ್ದರೆ, ಚಾನಲ್ ಹೆಸರನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ntfy ಗೆ ನೋಟಿಫಿಕೇಶನ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ.",
+  "ui.test_off": "ಆ್ಯಪ್‌ನ ಈ ಕಾಪಿಯಲ್ಲಿ ಫೋನ್ ಮೆಸೇಜ್‌ಗಳು ಆಫ್ ಆಗಿವೆ."
  },
  "english": {
   "ui.say_lang_help": "For example, say \"Tamil\" or \"Bengali\".",
@@ -413,6 +420,13 @@
   "ui.p_alerted": "{n} volunteers alerted",
   "ui.p_waiting": "Waiting for a volunteer to say yes",
   "ui.p_donated": "{done} of {units} units donated",
-  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank."
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.test_fail": "The message could not be sent. Please try again in a few minutes.",
+  "ui.open_ntfy": "Open in ntfy",
+  "ui.test_btn": "Send me a test message",
+  "ui.test_title": "BloodVoice test",
+  "ui.test_body": "It works. Your alerts will arrive here.",
+  "ui.test_ok": "Sent. If nothing arrives in a minute, check the channel name and allow notifications for ntfy.",
+  "ui.test_off": "Phone messages are switched off in this copy of the app."
  }
 }
