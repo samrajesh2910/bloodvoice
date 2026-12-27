@@ -126,7 +126,7 @@ def spoken_language(client, audio: bytes, filename: str = "voice.wav"):
         return code
     choices = {code: ALL_LANGUAGES[code][0] for code in LANGUAGES}
     answer = ask_json(client, f'Which of these languages does the person name? {json.dumps(choices)} '
-                              'Return {"code": "..."}, or {"code": null} if they do not name one.', text).get("code")
+                              'Return {"code": "..."}, or {"code": null} if they do not name one.', text, reasoning_effort=None).get("code")
     return answer if answer in LANGUAGES else heard if heard in LANGUAGES else None
 
 

@@ -18,8 +18,8 @@ from push import notify, send_wave
 from rules import next_date, plan
 from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe, yes_or_no
 from sound import LISTEN, WELCOME
-from talk import SAY, reply
-from texts import COMPONENT, LANGUAGES, t
+from talk import GREET, SAY, WHICH_LANGUAGE, reply
+from texts import ALL_LANGUAGES, COMPONENT, LANGUAGES, t
 
 
 def load(path):
@@ -36,7 +36,7 @@ st.html("""<style>
 .block-container {max-width: 560px; padding-top: 4.4rem; padding-bottom: 3rem;}
 .brand {display: flex; align-items: center; gap: .45rem; font-size: 1.6rem; font-weight: 700; white-space: nowrap;}
 .brand img {width: 2.6rem; height: 2.6rem;}
-@media (max-width: 480px) {.brand {font-size: 1.35rem; gap: .3rem;} .brand img {width: 2.2rem; height: 2.2rem;}}
+@media (max-width: 480px) {.brand {font-size: 1.2rem; gap: .25rem;} .brand img {width: 2rem; height: 2rem;}}
 [data-testid="stPopover"] button div[aria-hidden="true"] {display: none;}
 .hello {background: linear-gradient(135deg, #DDEEE2, #F2F8F1); border-radius: 22px; padding: 1.2rem 1.4rem;}
 .hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.35;}
@@ -79,17 +79,18 @@ st.html("""<style>
   border-radius: 2rem; padding: .55rem 1.2rem; cursor: pointer;}
 .hear.on button {background: #34704F; color: #fff;}
 
-/* The voice guide fills the screen, as one large button */
-.bv-guide {position: fixed; inset: 0; z-index: 999999; background: #FBFCF8; display: flex; flex-direction: column;}
-.bv-guide button {border: 0; font: inherit; cursor: pointer; font-family: inherit;}
-.bv-all {flex: 1; min-height: 0; background: linear-gradient(160deg, #3F8460, #2A5B40); color: #fff; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 1.2rem; padding: 1.5rem; text-align: center;}
-.bv-all i {font-style: normal; font-size: 5rem; line-height: 1.2;} .bv-all b {font-size: 1.9rem; line-height: 1.35;}
-.bv-all span {font-size: 1.15rem; line-height: 1.5; opacity: .92; max-width: 34rem;}
-.bv-stop {padding: 1.3rem; background: #EAF4EC; color: #22332A; font-size: 1.15rem !important; font-weight: 700;}
-[data-state="listening"] .bv-all {background: linear-gradient(160deg, #C65A4C, #9E372D);}
-[data-state="listening"] .bv-all i {animation: bv 1.2s ease-in-out infinite;} @keyframes bv {50% {transform: scale(1.18);}}
-[data-state="thinking"] .bv-all {background: #4A5A50;}
+/* The voice guide: a bar at the bottom of the normal page */
+.bv-bar {position: fixed; left: 0; right: 0; bottom: 0; z-index: 999999; display: flex; align-items: stretch; justify-content: center;
+  box-shadow: 0 -6px 24px rgba(34, 51, 42, .18); border-radius: 1.4rem 1.4rem 0 0; overflow: hidden;}
+.bv-bar button {border: 0; font: inherit; font-family: inherit; cursor: pointer;}
+.bv-all {flex: 1; background: #34704F; color: #fff; display: flex; align-items: center; justify-content: center; gap: .8rem;
+  min-height: 5.6rem; padding: .8rem 1rem;}
+.bv-all i {font-style: normal; font-size: 2.1rem; line-height: 1;} .bv-all b {font-size: 1.15rem; line-height: 1.4; text-align: left;}
+.bv-stop {width: 6.4rem; padding: .5rem; background: #EAF4EC; color: #22332A; font-size: .92rem !important; font-weight: 700; line-height: 1.35;}
+[data-state="listening"] .bv-all {background: #B4483B;} [data-state="thinking"] .bv-all {background: #4A5A50;}
+[data-state="listening"] .bv-all i {animation: bv 1.2s ease-in-out infinite;} @keyframes bv {50% {transform: scale(1.22);}}
+.bv-on body {cursor: pointer;} .bv-on [data-testid="stMainBlockContainer"], body:has(.bv-offer) [data-testid="stMainBlockContainer"] {padding-bottom: 8rem;}
+.st-key-headbar [data-testid="stSelectbox"] * {font-size: .88rem;}
 
 /* The donate card */
 .st-key-donate button {justify-content: flex-start; text-align: left; padding: 1rem 1.2rem; border-radius: 20px;
@@ -155,6 +156,12 @@ def within_limit():
     return s.calls <= 40 and usage()[date.today()] <= int(os.environ.get("DAILY_LIMIT", "300"))
 
 
+def both_names(code):
+    """தமிழ் - Tamil: people find their language in their own script or in English."""
+    english, own = ALL_LANGUAGES[code]
+    return own if own == english else f"{own} - {english}"
+
+
 def language_bar(key, current="en-IN"):
     """Choose a language from the list, or by saying it. Everything on the page follows."""
     s = st.session_state
@@ -165,11 +172,12 @@ def language_bar(key, current="en-IN"):
     def chosen():
         s[f"chosen_{key}"] = True
 
-    with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", gap="xxsmall"):
+    with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", gap="xxsmall",
+                      key="headbar"):
         st.html(f'<div class="brand"><img src="{LOGO}" alt="">BloodVoice</div>', width="content")
         with st.container(horizontal=True, vertical_alignment="center", gap="xxsmall", width="content"):
-            lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=LANGUAGES.get, on_change=chosen,
-                                label_visibility="collapsed", width=112)
+            lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=both_names, on_change=chosen,
+                                label_visibility="collapsed", width=178)
             turn = s.setdefault(f"turn_{key}", 0)
             # The key changes after each recording, so the box closes by itself.
             with st.popover("🎤", help=t(lang, "say_lang"), key=f"say_{key}{turn}", on_change="rerun"):
@@ -230,7 +238,7 @@ def home(lang, place="top"):
 # ---------- Asking for blood ----------
 
 KEYS = ("blood_group", "units", "component", "hospital")
-TALK = ("chat", "req", "question", "asking", "voice", "shown", "stage", "quiet", "unclear", "mode")
+TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode")
 
 
 def listed_hospital(name):
@@ -249,13 +257,44 @@ def say(lang, words, asking=None, question=None, said=None):
     """BloodVoice speaks. `question` is what we now wait for an answer to; empty when we have everything."""
     s = st.session_state
     try:
-        s.voice = spoken(lang, words)
+        s.voices, s.voice = None, spoken(lang, words)
     except Exception as e:
         print("Voice failed:", e)
         s.voice = None  # the written words are enough to carry on
     s.asking, s.question = asking, words if question is None else question
     s.chat = s.get("chat", []) + ([("user", said)] if said else []) + [("assistant", words)]
     s.chat_language = lang
+
+
+def ask_language():
+    """The voice guide starts here: which language? Asked in three, as we do not know yet."""
+    s = st.session_state
+    s.stage, s.asking = "language", None
+    s.question = "\n\n".join(WHICH_LANGUAGE.values())
+    s.chat = [("assistant", s.question)]
+    s.voice, s.voices = None, []
+    for code, words in WHICH_LANGUAGE.items():
+        try:
+            s.voices.append(spoken(code, words))
+        except Exception as e:
+            print("Voice failed:", e)
+
+
+def hear_language(lang, audio):
+    s = st.session_state
+    try:
+        found = spoken_language(get_client(), audio.getvalue(), audio.name)
+    except Exception as e:
+        print("Language not recognised:", e)
+        found = None
+    s.unclear = 0 if found else s.get("unclear", 0) + 1
+    if not found and s.unclear < 2:
+        s.chat_language = lang
+        return ask_language()
+    if found:
+        s.switch_language, s.chosen_language = found, True
+    s.stage, s.chat, s.unclear = "ask", [], 0
+    say(found or lang, SAY[found or lang]["ask_request"])
 
 
 def take_turn(lang, audio=None, typed="", slip=None, choice=None):
@@ -265,6 +304,8 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
     if not within_limit():
         s.problem = t(lang, "busy")
         return
+    if s.get("stage") == "language" and audio:
+        return hear_language(lang, audio)
     try:
         client = get_client()
         ready, meant = bool(old) and not s.get("question"), None
@@ -342,12 +383,18 @@ def welcome_voice(lang, words):
 
 def welcome(lang):
     """Say hello and what to do. Phones allow sound only after a first tap, so there is a button as well."""
-    sound = welcome_voice(lang, SAY[lang]["welcome"])
-    if sound:
-        st.html(WELCOME.replace("LANG", lang).replace("LABEL", t(lang, "listen"))
-                .replace("GUIDE", json.dumps(t(lang, "guide_touch")))
-                .replace("SCREEN", json.dumps(t(lang, "guide_no"))).replace("SOUND", sound),
+    # Until someone picks a language we do not know what they understand, so greet in three.
+    greeting = lang == "en-IN" and not st.session_state.get("chosen_language")
+    sounds = [welcome_voice(*x) for x in (GREET.items() if greeting else [(lang, SAY[lang]["welcome"])])]
+    if sounds := [x for x in sounds if x]:
+        data = {"lang": lang, "sounds": sounds, "greeting": greeting,
+                "touch": t(lang, "guide_touch"), "no": t(lang, "guide_no")}
+        st.html(WELCOME.replace("LABEL", "🔊 " + t(lang, "listen")).replace("DATA", as_script(data)),
                 unsafe_allow_javascript=True)
+
+
+def as_script(data):
+    return json.dumps(data).replace("<", "\\u003c")
 
 
 class SampleSlip:
@@ -365,10 +412,17 @@ def need_page(lang):
     chat = s.get("chat", [])
     if chat and s.chat_language != lang:  # language changed part-way: say the last thing again in the new one
         words, asking = reply(s.get("req") or {}, lang, first=False, guided=s.get("mode") == "voice")
-        if s.get("stage") == "ask":
-            words = asking = SAY[lang]["ask_request"]
-        chat[-1], s.voice, s.chat_language = ("assistant", words), None, lang
+        if s.get("stage") in ("language", "ask"):  # picked from the list: no need to ask for the language
+            s.stage, words = "ask", SAY[lang]["ask_request"]
+            asking = words
+        chat[-1], s.voice, s.voices, s.chat_language = ("assistant", words), None, None, lang
         s.question = words if asking else ""
+        if s.get("mode") == "voice":
+            s.turn += 1
+            try:
+                s.voice = spoken(lang, words)
+            except Exception as e:
+                print("Voice failed:", e)
     if not chat:
         st.html(f'<div class="welcome"><b>{t(lang, "hello")}</b>{t(lang, "hello_sub")}</div>')
         hear = st.container(key="hear")  # filled last, so nobody waits for the sound
@@ -397,15 +451,21 @@ def need_page(lang):
                            f'<div class="tap retry"><b>{t(lang, "sorry")}</b></div>')
     if s.get("mode") == "voice":
         paused = s.get("quiet", 0) >= 2 or s.get("unclear", 0) >= 4
-        data = {"turn": f"{s.turn} {lang}", "auto": not paused, "words": chat[-1][1], "stop": t(lang, "guide_off"),
-                "sound": base64.b64encode(s.voice).decode() if s.get("voice") else "",
+        data = {"turn": f"{s.turn} {lang}", "auto": not paused, "stop": t(lang, "guide_off"),
+                "sounds": [base64.b64encode(x).decode() for x in s.get("voices") or [s.get("voice")] if x],
                 **{k: t(lang, f"guide_{k}") for k in ("speaking", "listening", "thinking", "idle")}}
-        st.html(LISTEN.replace("DATA", json.dumps(data).replace("<", "\\u003c")), unsafe_allow_javascript=True)
+        st.html(LISTEN.replace("DATA", as_script(data)), unsafe_allow_javascript=True)
         if st.button(t(lang, "guide_off"), type="tertiary", key="guide_off"):
             s.pop("mode")
             st.rerun()
     if not chat:
         other_ways(lang)
+    if s.get("mode") == "voice":  # the same page, with only what matters for a conversation
+        if audio:
+            take_turn(lang, audio)
+            s.turn += 1
+            st.rerun()
+        return privacy(lang)
     with st.expander(t(lang, "rather_type"), icon=":material/keyboard:"), st.form(f"typing{s.turn}", border=False):
         typed = st.text_input(t(lang, "type"))
         sent = st.form_submit_button(t(lang, "send"))
@@ -453,8 +513,13 @@ def other_ways(lang):
     s = st.session_state
     with st.container(horizontal=True, horizontal_alignment="center", key="ways"):
         if st.button(t(lang, "guide"), icon=":material/hearing:", key="guide"):
-            s.mode, s.stage = "voice", "ask"
-            say(lang, SAY[lang]["ask_request"])
+            s.mode = "voice"
+            if s.get("chosen_language"):
+                s.stage = "ask"
+                say(lang, SAY[lang]["ask_request"])
+            else:
+                s.chat_language = lang
+                ask_language()
             s.turn += 1
             st.rerun()
         if st.button(t(lang, "tap_mode"), icon=":material/touch_app:", key="tapping"):
@@ -504,6 +569,8 @@ def confirm_request(lang):
         st.markdown(f"📍 {hospital or t(lang, 'choose') + ': ' + t(lang, 'hospital')}")
         if component == "plasma":
             st.error(t(lang, "plasma"))
+        elif s.get("mode") == "voice":
+            pass  # they answer by voice, and must not press anything by accident
         elif st.button(t(lang, "alert"), type="primary", width="stretch",
                        disabled=not all([group, units, component, hospital])):
             place_request(lang, s.shown)

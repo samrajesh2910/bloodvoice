@@ -5,6 +5,18 @@ These are fixed sentences filled with checked details, so the voice can never in
 from extract import missing_fields
 from texts import COMPONENT, MORE
 
+# Before we know someone's language: a greeting, and the question, in three languages.
+GREET = {
+    "en-IN": "Hello, I'm BloodVoice. If you need blood, touch anywhere on the screen, and I'll help you by voice.",
+    "ta-IN": "வணக்கம், நான் BloodVoice. இரத்தம் வேணும்னா, திரையில எங்க வேணும்னாலும் தொடுங்க, நான் குரல் வழியா உதவுறேன்.",
+    "hi-IN": "नमस्ते, मैं BloodVoice हूँ। खून की ज़रूरत हो, तो स्क्रीन पर कहीं भी छुइए, मैं बोलकर मदद करूँगी।",
+}
+WHICH_LANGUAGE = {
+    "en-IN": "Which language would you like to speak? After the beep, say its name, like Telugu, Tamil or Hindi.",
+    "ta-IN": "தமிழ்ல பேசணும்னா, தமிழ்னு சொல்லுங்க.",
+    "hi-IN": "हिंदी में बात करने के लिए, हिंदी बोलिए।",
+}
+
 SAY = {
     "en-IN": {
         "welcome": "Hello, I'm BloodVoice. If someone you love needs blood, you're not alone. Tap the green "

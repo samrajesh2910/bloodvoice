@@ -1,61 +1,86 @@
-"""Small browser scripts: the spoken welcome, and hands-free listening for people who cannot see or tap easily."""
+"""Small browser scripts: the spoken welcome, and the voice guide for people who cannot see or tap easily.
+Both work on the normal page, with a small bar at the bottom that shows what is happening.
+DATA is replaced with JSON. No HTML text inside the scripts: Streamlit silently drops scripts that contain it."""
 
-WELCOME = """<div class="hear"><button type="button">🔊 LABEL</button></div><script>
-(() => {
-  const w = window, box = [...document.querySelectorAll(".hear")].pop(), button = box && box.querySelector("button");
+# Shared: a bar at the bottom, sounds played one after another, and "a touch anywhere" as one action.
+_TOOLS = """
+  const w = window, d = DATA;
+  const make = (kind, name, words, into) => {
+    const e = document.createElement(kind);
+    e.className = name; e.textContent = words; into.append(e);
+    return e;
+  };
+  const bar = (name, words, stop) => {
+    document.querySelectorAll(".bv-bar").forEach(x => x.remove());
+    const box = make("div", "bv-bar " + name, "", document.body), all = make("button", "bv-all", "", box);
+    make("i", "", "", all); make("b", "", words, all); make("button", "bv-stop", stop, box);
+    return box;
+  };
+  const playAll = (sounds, done) => {
+    w.bvPlaying?.pause();
+    const list = sounds.map(x => new Audio("data:audio/mpeg;base64," + x)), run = {over: false, now: null};
+    run.pause = () => { run.over = true; run.now?.pause(); };
+    const next = n => {
+      if (run.over) return;
+      if (n >= list.length) { run.over = true; done?.(); return; }
+      run.now = list[n];
+      run.now.onended = run.now.onerror = () => next(n + 1);
+      return run.now.play().catch(e => { if (n === 0) { run.over = true; throw e; } next(n + 1); });
+    };
+    run.started = Promise.resolve(next(0));
+    return w.bvPlaying = run;
+  };
+  // These keep working as usual, whatever else a touch means.
+  const OWN = ".bv-bar, .st-key-headbar, [role=listbox], [role=dialog], [data-baseweb=popover], [data-testid=stPopoverBody], [data-testid=stHeader]";
+"""
+
+WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script>
+(() => {""" + _TOOLS + """
+  const box = [...document.querySelectorAll(".hear")].pop(), button = box && box.querySelector("button");
   if (!button) return;
   w.bvHeard = w.bvHeard || {};
-  if (w.bvVoice) w.bvVoice.pause();
-  const voice = w.bvVoice = new Audio("data:audio/mpeg;base64,SOUND");
-  const play = () => voice.play().then(() => { w.bvHeard["LANG"] = true; }).catch(() => {});
-  button.onclick = () => { if (voice.paused) { voice.currentTime = 0; play(); } else voice.pause(); };
-  // After the welcome, the whole screen becomes one button for 12 seconds: touch anywhere for the voice guide.
-  voice.onended = () => {
-    if (!box.isConnected || document.querySelector(".bv-offer")) return;
-    const offer = document.createElement("div");
-    offer.className = "bv-guide bv-offer";
-    const part = (kind, name, words, into) => {  // no HTML text here: Streamlit drops scripts that contain it
-      const e = document.createElement(kind);
-      e.className = name; e.textContent = words; into.append(e);
-      return e;
-    };
-    const all = part("button", "bv-all", "", offer);
-    part("i", "", "🎧", all); part("b", "", GUIDE, all); part("button", "bv-stop", SCREEN, offer);
-    const close = () => offer.remove();
-    offer.querySelector(".bv-all").onclick = () => { close(); document.querySelector(".st-key-guide button")?.click(); };
-    offer.querySelector(".bv-stop").onclick = close;
-    document.body.append(offer);
-    offer.querySelector(".bv-all").focus();
-    setTimeout(close, 12000);
+  let offer = null, timer = null;
+  const close = () => { clearTimeout(timer); offer?.remove(); offer = w.bvOffer = null; };
+  const guide = () => { close(); w.bvPlaying?.pause(); document.querySelector(".st-key-guide button")?.click(); };
+  const invite = () => {   // from the first word until 12 seconds after the last: touch anywhere for the voice guide
+    close();
+    offer = bar("bv-offer", d.touch, d.no);
+    offer.querySelector("i").textContent = "🎧";
+    offer.querySelector(".bv-all").onclick = guide;
+    offer.querySelector(".bv-stop").onclick = () => { w.bvPlaying?.pause(); close(); };
+    w.bvOffer = {guide, mic: d.greeting};
   };
-  voice.onplay = voice.onpause = () => box.classList.toggle("on", !voice.paused);
-  if (!w.bvHeard["LANG"]) play();
-  // Stop talking when the person moves on.
-  const gone = setInterval(() => { if (!box.isConnected) { voice.pause(); clearInterval(gone); } }, 300);
-  if (w.bvListening) return;
-  w.bvListening = true;
-  document.addEventListener("pointerdown", e => {
-    // Never record our own voice.
-    if (e.target.closest('[data-testid="stAudioInput"]')) {
-      w.bvVoice.pause();
-      document.querySelectorAll("audio").forEach(a => a.pause());
-    }
-  }, true);
-  // Sound was blocked until a first tap: use a tap on an empty part of the page.
+  const play = () => {
+    const run = playAll(d.sounds, () => { box.classList.remove("on"); timer = setTimeout(close, 12000); });
+    run.started.then(() => { w.bvHeard[d.lang] = true; box.classList.add("on"); invite(); }).catch(() => {});
+  };
+  button.onclick = () => { if (box.classList.contains("on")) { w.bvPlaying?.pause(); box.classList.remove("on"); close(); } else play(); };
+  if (!w.bvHeard[d.lang]) play();
+  w.bvWelcome = play;
+  const gone = setInterval(() => {  // the person has moved on: be quiet
+    if (box.isConnected) return;
+    clearInterval(gone);
+    if (offer) { w.bvPlaying?.pause(); close(); }
+  }, 250);
+  if (w.bvFirst) return;
+  w.bvFirst = true;
   document.addEventListener("click", e => {
-    if (!document.querySelector(".hear")
-        || e.target.closest("button, a, input, summary, label, [role=combobox], [data-testid=stAudioInput]")) return;
-    if (!Object.keys(w.bvHeard).length) w.bvVoice.play().then(() => { w.bvHeard.any = true; }).catch(() => {});
-  });
+    if (!e.isTrusted || !document.querySelector(".hear") || e.target.closest(OWN)) return;
+    const mic = e.target.closest('[data-testid="stAudioInput"]');
+    const control = e.target.closest("button, a, input, textarea, summary, label, [role=combobox]");
+    if (w.bvOffer && (mic ? w.bvOffer.mic : !control)) { e.preventDefault(); e.stopImmediatePropagation(); w.bvOffer.guide(); return; }
+    if (mic || control) { w.bvPlaying?.pause(); return; }          // never record our own voice
+    if (!Object.keys(w.bvHeard).length) w.bvWelcome();             // sound was blocked until this first touch
+  }, true);
 })();
 </script>"""
 
 LISTEN = """<div class="listening"></div><script>
 (() => {
-  // The voice guide. The whole screen is one button, so nobody has to find anything:
-  // speak -> beep -> listen until the person goes quiet -> soft ticks while working -> speak ...
-  const w = window, d = DATA, wait = ms => new Promise(r => setTimeout(r, ms));
-  if (w.bvTurn === d.turn && document.querySelector(".bv-live")) return;
+  // speak -> beep -> listen until the person goes quiet -> soft ticks while working -> speak ...""" + _TOOLS + """
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let box = document.querySelector(".bv-live");
+  if (w.bvTurn === d.turn && box) return;
   w.bvTurn = d.turn;
   const mine = () => w.bvTurn === d.turn && document.querySelector(".listening");
   const mic = label => document.querySelector(
@@ -66,30 +91,22 @@ LISTEN = """<div class="listening"></div><script>
     v.gain.value = volume; o.frequency.value = pitch;
     o.connect(v).connect(sound.destination); o.start(); o.stop(sound.currentTime + seconds);
   };
-
-  let box = document.querySelector(".bv-live");
   if (!box) {
-    box = document.createElement("div");
-    box.className = "bv-guide bv-live";
-    const button = document.createElement("button"), stop = document.createElement("button");
-    button.className = "bv-all"; stop.className = "bv-stop";  // no HTML text here: Streamlit drops scripts that contain it
-    button.append(...["i", "b", "span"].map(x => document.createElement(x)));
-    box.append(button, stop);
-    document.body.append(box);
+    box = bar("bv-live", "", "");
+    document.documentElement.classList.add("bv-on");
     const look = setInterval(() => {  // gone from the page: stop at once
       if (document.querySelector(".listening")) return;
-      clearInterval(look); w.bvTurn = null; w.bvSay?.pause(); box.remove();
+      clearInterval(look);
+      w.bvTurn = null; w.bvPlaying?.pause(); box.remove(); document.documentElement.classList.remove("bv-on");
     }, 250);
   }
   const all = box.querySelector(".bv-all"), show = (state, icon) => {
     box.dataset.state = state;
     all.querySelector("i").textContent = icon;
     all.querySelector("b").textContent = d[state];
-    all.setAttribute("aria-label", d[state]);
   };
-  all.querySelector("span").textContent = d.words;
   box.querySelector(".bv-stop").textContent = d.stop;
-  box.querySelector(".bv-stop").onclick = () => { w.bvSay?.pause(); document.querySelector(".st-key-guide_off button")?.click(); };
+  box.querySelector(".bv-stop").onclick = () => { w.bvPlaying?.pause(); document.querySelector(".st-key-guide_off button")?.click(); };
 
   let finish = false, busy = false;
   async function listen() {
@@ -134,16 +151,24 @@ LISTEN = """<div class="listening"></div><script>
     finally { ears?.getTracks().forEach(x => x.stop()); busy = false; }
   }
 
-  w.bvSay?.pause();
-  const voice = w.bvSay = d.sound ? new Audio("data:audio/mpeg;base64," + d.sound) : null;
-  let said = false;
-  const next = () => { if (said) return; said = true; if (d.auto) listen(); else show("idle", "👆"); };
-  all.onclick = () => {
+  const touched = w.bvTouched = () => {
     sound.resume();
     if (box.dataset.state === "listening") finish = true;       // "I have finished"
-    else if (box.dataset.state !== "thinking") { said = true; voice?.pause(); listen(); }
+    else if (box.dataset.state !== "thinking") { w.bvPlaying?.pause(); listen(); }
   };
+  all.onclick = touched;
+  if (!w.bvCatch) {
+    w.bvCatch = true;
+    // While the guide is on, a touch anywhere on the page is for the guide, so nothing is pressed by accident.
+    for (const kind of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"])
+      document.addEventListener(kind, e => {
+        if (!e.isTrusted || !document.querySelector(".bv-live") || e.target.closest(OWN)) return;
+        e.stopImmediatePropagation();
+        if (kind === "click") { e.preventDefault(); w.bvTouched(); }
+      }, true);
+  }
   show("speaking", "🔊");
-  if (voice) { voice.onended = next; voice.onerror = next; voice.play().catch(() => show("idle", "👆")); } else next();
+  const next = () => { if (d.auto) listen(); else show("idle", "👆"); };
+  if (d.sounds.length) playAll(d.sounds, next).started.catch(() => show("idle", "👆")); else next();
 })();
 </script>"""
