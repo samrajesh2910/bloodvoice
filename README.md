@@ -11,6 +11,10 @@ Sarvam AI Year-End Hackathon 2026 · Open Initiative · My first app
 
 <img src="docs/before_after.png" width="480" alt="Today, a family is stuck in a loop of calls and forwards. With BloodVoice, one request reaches the right donor">
 
+## What it looks like
+
+<img src="docs/screens.png" width="100%" alt="Four screens: asking for blood, checking the details, a volunteer asked in Tamil, and the family following each step">
+
 ## Why I am building this
 
 Around 2017-18, a few like-minded people started a small effort to help families find blood. We were the donors too, and
@@ -111,6 +115,7 @@ name. Health and privacy sentences are translated back to English in `data/langu
 | Test | Result |
 |---|---|
 | Two real phones, 27 December: one asked for blood, the other got the alert, said yes and marked "I have donated" | Worked from start to finish. The family's page showed every step |
+| Does it keep to what people say? 28 typed sentences in English, Tamil and Hindi, checked with Sarvam 105B (`detail_check.py`), 27 December | 28 of 28 right after fixes. The first run was 18 of 26, with **nothing made up** in either run |
 | Is it a yes? 15 typed answers in English, Tamil and Hindi, checked with Prism | 12 as expected. **None was wrongly taken as a yes.** The 3 others were "wait a moment", taken as no |
 | A friend tried it alone, 27 December | Found a serious bug: after "Yes", the app read back different details. No one was alerted, because it asked again. The app now checks for a yes first and keeps only details the person really said |
 | Rules, texts and browser scripts (`pytest`) | 104 automatic tests pass |
