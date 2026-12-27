@@ -250,3 +250,16 @@ def test_demo_always_alerts_a_real_sign_up(store, monkeypatch):
     rid = db.add_request("O+", 1, "whole_blood", "H")
     assert push.send_wave(rid, [PLACE]) == 6
     assert real["id"] in {a["volunteer_id"] for a in db.alerts(rid)}
+
+
+def test_yes_must_be_clear():
+    from types import SimpleNamespace as N
+
+    from sarvam_api import yes_or_no
+
+    def ask(chance):
+        client = N(decisions=N(create=lambda **k: N(answers={"yes": N(noul=chance)})))
+        return yes_or_no(client, "Is that right?", "yes", "agrees", "disagrees")
+    assert ask(0.95) is True and ask(0.05) is False
+    assert ask(0.6) is None  # not sure: ask again, alert nobody
+    assert yes_or_no(N(), "Is that right?", "yes", "agrees", "disagrees") is None  # no connection

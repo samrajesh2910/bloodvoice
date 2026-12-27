@@ -1,5 +1,5 @@
-"""All calls to Sarvam live here: Saaras (speech to text), Sarvam 105B (LLM), Bulbul (text to speech)
-and Document AI (reading hospital slips)."""
+"""All calls to Sarvam live here: Saaras (speech to text), Sarvam 105B (LLM), Bulbul (text to speech),
+Prism (is this a yes?) and Document AI (reading hospital slips)."""
 import base64
 import io
 import json
@@ -18,12 +18,14 @@ load_dotenv()
 
 STT_MODEL = "saaras:v4"
 LLM_MODEL = "sarvam-105b"
+DECISION_MODEL = "sarvam-prism"
+SURE = 0.8  # how sure Prism must be. In between, the app asks again instead of guessing
 
-# Warm, conversational voices. More: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
-# Bulbul v4 Flash has no Malayalam or Odia voice yet, so those two use v3.
+# Gentle, supportive voices. Run voice_samples.py to hear the choices. More: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
+# Roopa in v3 is described as "gentle and soothing". She speaks the languages where v4 Flash has no such voice.
 VOICES = {
-    "en-IN": ("bulbul:v4-flash", "sanchita_en_companion"),
-    "ta-IN": ("bulbul:v4-flash", "gokul_ta_narration"),
+    "en-IN": ("bulbul:v4-flash", "aparna_en_companion"),
+    "ta-IN": ("bulbul:v3", "roopa"),
     "hi-IN": ("bulbul:v4-flash", "roopa_hi_companion"),
     "te-IN": ("bulbul:v4-flash", "kavitha_te_conversation"),
     "kn-IN": ("bulbul:v4-flash", "chaitra_kn_conversation"),
@@ -31,10 +33,10 @@ VOICES = {
     "bn-IN": ("bulbul:v4-flash", "roopa_bn_conversational"),
     "gu-IN": ("bulbul:v4-flash", "pooja_gu_conversational"),
     "pa-IN": ("bulbul:v4-flash", "anand_pa_conversation"),
-    "ml-IN": ("bulbul:v3", "ritu"),
-    "od-IN": ("bulbul:v3", "ritu"),
+    "ml-IN": ("bulbul:v3", "roopa"),
+    "od-IN": ("bulbul:v3", "roopa"),
 }
-PACE = 0.95  # a little slower than normal, for someone under stress
+PACE = 0.9  # a little slower than normal, for someone under stress
 
 
 def get_client() -> SarvamAI:
@@ -68,18 +70,18 @@ def extract_request(client, text: str, question: str = "") -> dict:
     return parse_reply(r.choices[0].message.content)
 
 
-def speak(client, text: str, language: str) -> bytes:
-    """Text -> WAV bytes."""
+def speak(client, text: str, language: str, codec="wav", voice=None) -> bytes:
+    """Text -> sound."""
     if language not in VOICES:
         language = "en-IN"
-    model, speaker = VOICES[language]
+    model, speaker = voice or VOICES[language]
     r = client.text_to_speech.convert(
         text=text,
         language_code=language,
         model=model,
         speaker=speaker,
         pace=PACE,
-        output_audio_codec="wav",
+        output_audio_codec=codec,
     )
     return base64.b64decode(r.audios[0])
 
@@ -91,6 +93,20 @@ def ask_json(client, instructions: str, text: str, **options) -> dict:
         messages=[{"role": "system", "content": instructions}, {"role": "user", "content": text}], **options)
     match = re.search(r"\{.*\}", r.choices[0].message.content or "", re.DOTALL)
     return json.loads(match.group(0)) if match else {}
+
+
+def yes_or_no(client, question: str, answer: str, yes: str, no: str):
+    """What did the person mean? True, False, or None when it is not clear."""
+    try:
+        r = client.decisions.create(
+            model=DECISION_MODEL, state={"app_asked": question, "person_answered": answer},
+            questions={"yes": {"type": "noul", "instructions": "Did the person clearly answer yes to the app?",
+                               "criteria": {"true": yes, "false": no}}})
+        chance = r.answers["yes"].noul
+    except Exception as e:
+        print("Prism failed:", e)
+        return None
+    return True if chance >= SURE else False if chance <= 1 - SURE else None
 
 
 def named_language(text: str):

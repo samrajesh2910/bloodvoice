@@ -10,3 +10,6 @@ __pycache__/
 samples/*.jpg
 samples/*.jpeg
 samples/*.pdf
+
+# Voice samples made by voice_samples.py
+voices/
