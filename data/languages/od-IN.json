@@ -81,7 +81,6 @@
   "ui.care3_body": "ଆପଣଙ୍କ ଖାଦ୍ୟ ଅନୁଯାୟୀ ଆଇରନ୍ ଯୁକ୍ତ ଖାଦ୍ୟ ଖାଆନ୍ତୁ: ଶାଗ, ଡାଲି, ବିନ୍ସ, ଅଣ୍ଡା, ମାଛ କିମ୍ବା ମାଂସ। ଆପଣଙ୍କ ଖାଦ୍ୟ ସହିତ ଲେମ୍ବୁ, କମଳା କିମ୍ବା ଆମଲା ଖାଇବା ଦ୍ୱାରା ଆପଣଙ୍କ ଶରୀର ଆଇରନ୍ ଭଲ ଭାବରେ ବ୍ୟବହାର କରିବାରେ ସାହାଯ୍ୟ କରେ।",
   "ui.care7_title": "ଏକ ସପ୍ତାହ ପରେ, ଧନ୍ୟବାଦ",
   "ui.care7_body": "ଆଇରନ୍ ଥିବା ଖାଦ୍ୟ ଖାଆନ୍ତୁ। ଯଦି ଆପଣ ଏବେ ବି ଦୁର୍ବଳ କିମ୍ବା ନିଶ୍ୱାସ ନେବାରେ କଷ୍ଟ ଅନୁଭବ କରୁଛନ୍ତି, ଦୟାକରି ଜଣେ ଡାକ୍ତରଙ୍କୁ ଦେଖାନ୍ତୁ। ଆମେ {date} ପୂର୍ବରୁ ରକ୍ତ ଅନୁରୋଧ ପଠାଇବୁ ନାହିଁ।",
-  "say.start": "ଆପଣ ଏହି ପରିସ୍ଥିତି ଦେଇ ଗତି କରୁଛନ୍ତି ବୋଲି ମୁଁ ଦୁଃଖିତ। ମୁଁ ସାହାଯ୍ୟ କରିବାକୁ ଏଠାରେ ଅଛି।",
   "say.slip": "ମୁଁ ସ୍ଲିପ୍ ପଢ଼ିଛି।",
   "say.slip_unclear": "ମୁଁ ସେହି ସ୍ଲିପ୍ ସ୍ପଷ୍ଟ ଭାବରେ ପଢ଼ିପାରିଲି ନାହିଁ, କିନ୍ତୁ ଆପଣ ମୋତେ କହିପାରିବେ।",
   "say.-": "ନେଗେଟିଭ୍",
@@ -258,7 +257,8 @@
   "ui.guide_no": "ଛାଡ଼ନ୍ତୁ: ଟାଇପ୍ କିମ୍ବା ଫଟୋ",
   "say.blood_group": "ରୋଗୀର ରକ୍ତ ଗ୍ରୁପ୍ କ'ଣ? A, B, AB କିମ୍ବା O?",
   "say.group_sign": "ଏହା {letter} ପଜିଟିଭ୍ କି, କିମ୍ବା {letter} ନେଗେଟିଭ୍?",
-  "say.group_letter": "ଆଉ କେଉଁ ଗ୍ରୁପ୍? A, B, AB କିମ୍ବା O?"
+  "say.group_letter": "ଆଉ କେଉଁ ଗ୍ରୁପ୍? A, B, AB କିମ୍ବା O?",
+  "say.start": "ବୁଝିଗଲି। ପାଖରେ ଥିବା ସ୍ୱେଚ୍ଛାସେବୀମାନଙ୍କ ପାଖରେ ପହଞ୍ଚିବାରେ ମୁଁ ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରିବି।"
  },
  "english": {
   "ui.pin": "PIN",
@@ -342,7 +342,6 @@
   "ui.care3_body": "Eat iron-rich food that suits your diet: greens, dal, beans, eggs, fish or meat. Lemon, orange or amla with your meal helps your body use the iron.",
   "ui.care7_title": "One week on, thank you",
   "ui.care7_body": "Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.",
-  "say.start": "I'm sorry you're going through this. I'm here to help.",
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.-": "negative",
@@ -519,6 +518,7 @@
   "ui.guide_no": "Skip: type or photo",
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
-  "say.group_letter": "And which group is it? A, B, AB or O?"
+  "say.group_letter": "And which group is it? A, B, AB or O?",
+  "say.start": "Got it. I'm here to help you reach volunteers nearby."
  }
 }

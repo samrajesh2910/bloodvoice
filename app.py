@@ -17,7 +17,7 @@ from push import notify, send_wave
 from rules import find_place, india_today, next_date, plan
 from sarvam_api import extract_request, get_client, read_slip, speak, spoken_language, transcribe, which_way, yes_or_no
 from sound import LISTEN, WELCOME
-from talk import GREET, SAY, WHICH_LANGUAGE, reply
+from talk import GREET, SAY, WHICH_LANGUAGE, reply, written_in
 from texts import ALL_LANGUAGES, COMPONENT, LANGUAGES, day_words, t
 
 
@@ -337,10 +337,13 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
         else:
             # In the middle of a conversation we know the language, unless it is only the browser's default.
             known = lang if s.get("chat") and (s.get("chosen_language") or old or lang != "en-IN") else "unknown"
-            said, heard = (typed, lang) if typed else transcribe(client, audio.getvalue(), audio.name, known)
+            said, heard = (typed, written_in(typed, lang)) if typed else transcribe(client, audio.getvalue(), audio.name, known)
             print(f"Heard {len(said.split())} words in {heard}")  # never the words themselves
             # Follow the language of the first message, unless they have already picked one.
-            if not old and heard in LANGUAGES and not s.get("chosen_language") \
+            if typed:  # the letters show it, so follow them at any time
+                if heard != lang:
+                    lang = s.switch_language = heard
+            elif not old and heard in LANGUAGES and not s.get("chosen_language") \
                     and (heard != "en-IN" or len(said.split()) > 2):  # "yes" or "OK" alone does not mean English
                 lang = s.switch_language = heard
             if ready and said.strip():  # first of all: is it a yes?

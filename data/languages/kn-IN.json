@@ -186,7 +186,6 @@
   "ui.care3_body": "ನಿಮ್ಮ ಡಯಟ್‌ಗೆ ಸರಿಹೊಂದುವಂತಹ ಕಬ್ಬಿಣಾಂಶವಿರುವ ಆಹಾರಗಳನ್ನು ತಿನ್ನಿ: ಸೊಪ್ಪು, ಬೇಳೆ, ಬೀನ್ಸ್, ಮೊಟ್ಟೆ, ಮೀನು ಅಥವಾ ಮಾಂಸ. ಊಟದ ಜೊತೆ ನಿಂಬೆ, ಕಿತ್ತಳೆ ಅಥವಾ ನೆಲ್ಲಿಕಾಯಿ ತಿಂದರೆ ನಿಮ್ಮ ದೇಹವು ಕಬ್ಬಿಣವನ್ನು ಚೆನ್ನಾಗಿ ಬಳಸಿಕೊಳ್ಳುತ್ತದೆ.",
   "ui.care7_title": "ಒಂದು ವಾರದ ನಂತರ, ಧನ್ಯವಾದಗಳು",
   "ui.care7_body": "ಕಬ್ಬಿಣಾಂಶ ಇರುವ ಆಹಾರವನ್ನು ತಿನ್ನುತ್ತಲೇ ಇರಿ. ಈಗಲೂ ಸುಸ್ತು ಅಥವಾ ಉಸಿರಾಟದ ತೊಂದರೆ ಇದ್ದರೆ, ದಯವಿಟ್ಟು ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ. ನಾವು {date} ಗಿಂತ ಮೊದಲು ನಿಮಗೆ ರಕ್ತದ ವಿನಂತಿಗಳನ್ನು ಕಳುಹಿಸುವುದಿಲ್ಲ.",
-  "say.start": "ನೀವು ಈ ಕಷ್ಟದ ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ ಇರೋದಕ್ಕೆ ನನಗೆ ಬೇಸರ ಇದೆ. ನಾನು ನಿಮಗೆ ಸಹಾಯ ಮಾಡೋಕೆ ಇಲ್ಲಿದ್ದೀನಿ.",
   "say.slip": "ನಾನು ಸ್ಲಿಪ್ ಓದಿದ್ದೀನಿ.",
   "say.slip_unclear": "ನನಗೆ ಆ ಚೀಟಿ ಸರಿಯಾಗಿ ಓದಲು ಆಗ್ಲಿಲ್ಲ, ಆದ್ರೆ ನೀವು ಬಾಯಲ್ಲೇ ನನಗೆ ಹೇಳಬಹುದು.",
   "say.units_of": "{units} ಯೂನಿಟ್ಸ್ {rest}",
@@ -258,7 +257,8 @@
   "ui.guide_no": "ಬಿಟ್ಟುಬಿಡಿ: ಟೈಪ್ ಅಥವಾ ಫೋಟೋ",
   "say.blood_group": "ರೋಗಿಯ ರಕ್ತದ ಗುಂಪು ಯಾವುದು? A, B, AB ಅಥವಾ O?",
   "say.group_sign": "ಇದು {letter} ಪಾಸಿಟಿವ್ ಆಗಿದೆಯಾ, ಅಥವಾ {letter} ನೆಗೆಟಿವ್ ಆಗಿದೆಯಾ?",
-  "say.group_letter": "ಮತ್ತು ಇದು ಯಾವ ಗುಂಪು? A, B, AB ಅಥವಾ O?"
+  "say.group_letter": "ಮತ್ತು ಇದು ಯಾವ ಗುಂಪು? A, B, AB ಅಥವಾ O?",
+  "say.start": "ತಿಳಿದುಕೊಂಡೆ. ಹತ್ತಿರದ ಸ್ವಯಂಸೇವಕರನ್ನು ತಲುಪಲು ನಾನು ನಿಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ."
  },
  "english": {
   "ui.say_lang_help": "For example, say \"Tamil\" or \"Bengali\".",
@@ -447,7 +447,6 @@
   "ui.care3_body": "Eat iron-rich food that suits your diet: greens, dal, beans, eggs, fish or meat. Lemon, orange or amla with your meal helps your body use the iron.",
   "ui.care7_title": "One week on, thank you",
   "ui.care7_body": "Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.",
-  "say.start": "I'm sorry you're going through this. I'm here to help.",
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.units_of": "{units} units of {rest}",
@@ -519,6 +518,7 @@
   "ui.guide_no": "Skip: type or photo",
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
-  "say.group_letter": "And which group is it? A, B, AB or O?"
+  "say.group_letter": "And which group is it? A, B, AB or O?",
+  "say.start": "Got it. I'm here to help you reach volunteers nearby."
  }
 }

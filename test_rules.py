@@ -8,7 +8,7 @@ import updates
 from rules import india_today
 from extract import BLOOD_GROUPS, COMPONENTS, SLIP_SCHEMA, clean, merge, missing_fields, parse_reply
 from rules import can_match, next_wave, plan, why_not
-from talk import SAY, reply
+from talk import SAY, reply, written_in
 from texts import COMPONENT, T
 
 TODAY = india_today()
@@ -558,3 +558,25 @@ def test_every_language_has_a_voice_made_for_it():
             raise RuntimeError("unknown speaker")
         return N(audios=[base64.b64encode(b"sound").decode()])
     assert speak(N(text_to_speech=N(convert=convert)), "வணக்கம்", "ta-IN") == b"sound" and used == ["nila_ta_customer", "roopa"]
+
+
+def test_a_typed_message_is_answered_in_its_own_language():
+    """A tester typed in Tamil and was answered in English."""
+    for text, code in {"இரண்டு யூனிட் O பாஸிட்டிவ் இரத்தம் தேவை": "ta-IN", "ஆமா": "ta-IN",
+                       "எனக்கு 2 unit B negative blood வேணும், Demo South Hospital": "ta-IN",
+                       "मुझे दो यूनिट खून चाहिए": "hi-IN", "मला दोन युनिट रक्त पाहिजे.": "mr-IN",
+                       "నాకు రక్తం కావాలి": "te-IN", "ನನಗೆ ರಕ್ತ ಬೇಕು": "kn-IN", "എനിക്ക് രക്തം വേണം": "ml-IN",
+                       "আমার রক্ত দরকার": "bn-IN", "મને લોહી જોઈએ છે": "gu-IN", "ਮੈਨੂੰ ਖੂਨ ਚਾਹੀਦਾ ਹੈ": "pa-IN",
+                       "ମୋର ରକ୍ତ ଦରକାର": "od-IN"}.items():
+        assert written_in(text, "en-IN") == code, text
+    assert written_in("खून चाहिए", "mr-IN") == "mr-IN"
+    for keep in ("I need 2 units", "enakku O positive venum", "yes", "2", "👍", "",
+                 "We need two units of O positive blood at the hospital near தி நகர் today please help us quickly"):
+        assert written_in(keep, "ta-IN") == "ta-IN" and written_in(keep, "en-IN") == "en-IN", keep
+
+
+def test_the_reply_starts_with_confidence_and_only_when_it_understood():
+    empty = {k: None for k in ("blood_group", "units", "component", "hospital", "area", "needed")}
+    words, _ = reply({**empty, "units": 2, "blood_group": "O+"}, "en-IN")
+    assert words.startswith("Got it.") and "sorry" not in words.lower()
+    assert "Got it" not in reply(empty, "en-IN", heard_nothing=True)[0]

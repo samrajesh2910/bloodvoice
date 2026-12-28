@@ -177,7 +177,6 @@
   "ui.care3_body": "আপনার ডায়েটের সাথে মানানসই আয়রনযুক্ত খাবার খান: শাকসবজি, ডাল, বিনস, ডিম, মাছ বা মাংস। খাবারের সাথে লেবু, কমলা বা আমলকী খেলে আপনার শরীর আয়রন ভালোভাবে ব্যবহার করতে পারে।",
   "ui.care7_title": "এক সপ্তাহ হয়ে গেল, ধন্যবাদ",
   "ui.care7_body": "লোহা-জাতীয় খাবার খাওয়া চালিয়ে যান। যদি এখনও দুর্বল বা শ্বাসকষ্ট বোধ হয়, তবে দয়া করে ডাক্তার দেখান। আমরা {date}-এর আগে আপনাকে রক্তের অনুরোধ পাঠাব না।",
-  "say.start": "আমি দুঃখিত যে আপনাকে এই পরিস্থিতির মধ্য দিয়ে যেতে হচ্ছে। আমি সাহায্য করার জন্য এখানে আছি।",
   "say.slip": "আমি স্লিপটা পড়েছি।",
   "say.slip_unclear": "আমি ওই স্লিপটা ঠিকমতো পড়তে পারিনি, কিন্তু আপনি মুখে বলে দিলেই হবে।",
   "say.check_slip": "প্লিজ আপনার স্লিপের সাথে এই ডিটেইলসগুলো একটু মিলিয়ে নিন।",
@@ -258,7 +257,8 @@
   "ui.guide_no": "বাদ দিন: টাইপ বা ছবি",
   "say.blood_group": "রোগীর রক্তের গ্রুপ কী? A, B, AB না O?",
   "say.group_sign": "এটা কি {letter} পজিটিভ, না {letter} নেগেটিভ?",
-  "say.group_letter": "আর কোন গ্রুপ? A, B, AB না O?"
+  "say.group_letter": "আর কোন গ্রুপ? A, B, AB না O?",
+  "say.start": "ঠিক আছে। কাছাকাছি থাকা ভলান্টিয়ারদের কাছে পৌঁছাতে আমি আপনাকে সাহায্য করছি।"
  },
  "english": {
   "ui.scan_help": "Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.",
@@ -438,7 +438,6 @@
   "ui.care3_body": "Eat iron-rich food that suits your diet: greens, dal, beans, eggs, fish or meat. Lemon, orange or amla with your meal helps your body use the iron.",
   "ui.care7_title": "One week on, thank you",
   "ui.care7_body": "Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.",
-  "say.start": "I'm sorry you're going through this. I'm here to help.",
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.check_slip": "Please check these details against your slip.",
@@ -519,6 +518,7 @@
   "ui.guide_no": "Skip: type or photo",
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
-  "say.group_letter": "And which group is it? A, B, AB or O?"
+  "say.group_letter": "And which group is it? A, B, AB or O?",
+  "say.start": "Got it. I'm here to help you reach volunteers nearby."
  }
 }

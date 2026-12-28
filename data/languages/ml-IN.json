@@ -68,7 +68,6 @@
   "ui.care3_body": "നിങ്ങളുടെ ഭക്ഷണത്തിന് അനുയോജ്യമായ ഇരുമ്പ് അടങ്ങിയ ഭക്ഷണം കഴിക്കുക: ഇലക്കറികൾ, പരിപ്പ്, ബീൻസ്, മുട്ട, മത്സ്യം അല്ലെങ്കിൽ ഇറച്ചി. ഭക്ഷണത്തോടൊപ്പം നാരങ്ങ, ഓറഞ്ച് അല്ലെങ്കിൽ നെല്ലിക്ക കഴിക്കുന്നത് ഇരുമ്പ് ശരീരത്തിന് ഉപയോഗിക്കാൻ സഹായിക്കും.",
   "ui.care7_title": "ഒരു ആഴ്ച കഴിഞ്ഞു, നന്ദി",
   "ui.care7_body": "ഇരുമ്പ് അടങ്ങിയ ഭക്ഷണം കഴിക്കുന്നത് തുടരുക. ഇപ്പോഴും ക്ഷീണം തോന്നുകയോ ശ്വാസം മുട്ടുകയോ ചെയ്യുന്നുവെങ്കിൽ ദയവായി ഒരു ഡോക്ടറെ കാണുക. {date} ന് മുമ്പ് ഞങ്ങൾ നിങ്ങൾക്ക് രക്ത അഭ്യർത്ഥനകൾ അയയ്ക്കില്ല.",
-  "say.start": "നിങ്ങൾ ഈ അവസ്ഥയിലൂടെ കടന്നുപോകുന്നതിൽ എനിക്ക് വിഷമമുണ്ട്. സഹായിക്കാൻ ഞാൻ ഇവിടെയുണ്ട്.",
   "say.slip": "സ്ലിപ്പ് വായിച്ചു.",
   "say.slip_unclear": "ആ സ്ലിപ്പ് വ്യക്തമായി വായിക്കാൻ കഴിഞ്ഞില്ല, പക്ഷേ നിങ്ങൾക്ക് പകരം എന്നോട് പറയാം.",
   "say.-": "നെഗറ്റീവ്",
@@ -258,7 +257,8 @@
   "ui.guide_no": "ഒഴിവാക്കുക: ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ ഫോട്ടോ",
   "say.blood_group": "രോഗിയുടെ ബ്ലഡ് ഗ്രൂപ്പ് ഏതാണ്? A, B, AB അതോ O?",
   "say.group_sign": "ഇത് {letter} പോസിറ്റീവ് ആണോ, അതോ {letter} നെഗറ്റീവ് ആണോ?",
-  "say.group_letter": "ഏത് ഗ്രൂപ്പാണ്? A, B, AB അതോ O?"
+  "say.group_letter": "ഏത് ഗ്രൂപ്പാണ്? A, B, AB അതോ O?",
+  "say.start": "മനസ്സിലായി. അടുത്തുള്ള വോളന്റിയർമാരെ കണ്ടെത്താൻ നിങ്ങളെ സഹായിക്കാനാണ് ഞാൻ ഇവിടെയുള്ളത്."
  },
  "english": {
   "ui.pin": "PIN",
@@ -329,7 +329,6 @@
   "ui.care3_body": "Eat iron-rich food that suits your diet: greens, dal, beans, eggs, fish or meat. Lemon, orange or amla with your meal helps your body use the iron.",
   "ui.care7_title": "One week on, thank you",
   "ui.care7_body": "Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.",
-  "say.start": "I'm sorry you're going through this. I'm here to help.",
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.-": "negative",
@@ -519,6 +518,7 @@
   "ui.guide_no": "Skip: type or photo",
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
-  "say.group_letter": "And which group is it? A, B, AB or O?"
+  "say.group_letter": "And which group is it? A, B, AB or O?",
+  "say.start": "Got it. I'm here to help you reach volunteers nearby."
  }
 }

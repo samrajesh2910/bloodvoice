@@ -178,7 +178,6 @@
   "ui.checkin_body": "3 મહિના થઈ ગયા છે. તમારા એલર્ટ ચાલુ રાખવા કે રોકવા માટે ટેપ કરો. જો અમને 14 દિવસમાં તમારો જવાબ નહીં મળે, તો અમે તેને પોઝ કરી દઈશું.",
   "ui.care7_title": "એક અઠવાડિયું થઈ ગયું, આભાર",
   "ui.care7_body": "લોહતત્વવાળો ખોરાક ખાવાનું ચાલુ રાખો. જો હજુ પણ નબળાઈ કે શ્વાસ લેવામાં તકલીફ લાગતી હોય, તો પ્લીઝ ડૉક્ટરને બતાવજો. અમે {date} પહેલાં તમને બ્લડની રિક્વેસ્ટ નહીં મોકલીએ.",
-  "say.start": "મને માફ કરજો કે તમે આ પરિસ્થિતિમાંથી પસાર થઈ રહ્યા છો. હું તમને મદદ કરવા માટે અહીં છું.",
   "say.slip": "મેં સ્લિપ વાંચી લીધી છે.",
   "say.slip_unclear": "મને એ ચિઠ્ઠી બરાબર વંચાઈ નહીં, પણ તમે મને કહી શકો છો.",
   "say.check_slip": "પ્લીઝ તમારી સ્લિપ સાથે આ ડિટેલ્સ ચેક કરી લો.",
@@ -258,7 +257,8 @@
   "ui.guide_no": "સ્કીપ: ટાઈપ અથવા ફોટો",
   "say.blood_group": "દર્દીનું બ્લડ ગ્રુપ શું છે? A, B, AB કે O?",
   "say.group_sign": "શું {letter} પોઝિટિવ છે, કે {letter} નેગેટિવ?",
-  "say.group_letter": "અને કયો ગ્રુપ છે? A, B, AB કે O?"
+  "say.group_letter": "અને કયો ગ્રુપ છે? A, B, AB કે O?",
+  "say.start": "સમજી ગયું. હું તમને નજીકના સ્વયંસેવકો સુધી પહોંચવામાં મદદ કરવા માટે અહીં છું."
  },
  "english": {
   "ui.busy": "The demo has reached its limit for now. Please try again later.",
@@ -439,7 +439,6 @@
   "ui.checkin_body": "It's been 3 months. Tap to keep your alerts on or stop them. If we don't hear from you in 14 days, we'll pause them.",
   "ui.care7_title": "One week on, thank you",
   "ui.care7_body": "Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.",
-  "say.start": "I'm sorry you're going through this. I'm here to help.",
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.check_slip": "Please check these details against your slip.",
@@ -519,6 +518,7 @@
   "ui.guide_no": "Skip: type or photo",
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
-  "say.group_letter": "And which group is it? A, B, AB or O?"
+  "say.group_letter": "And which group is it? A, B, AB or O?",
+  "say.start": "Got it. I'm here to help you reach volunteers nearby."
  }
 }

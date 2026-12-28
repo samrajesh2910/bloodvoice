@@ -36,7 +36,7 @@ SAY = {
         "told_nobody": "Your request is saved, but I couldn't find a matching volunteer nearby yet. Please also ask the hospital blood bank.",
         "told_coming": "Good news. A volunteer has said yes and is coming to help.",
         "told_done": "This request is now complete. I wish the patient a quick recovery.",
-        "start": "I'm sorry you're going through this. I'm here to help.",
+        "start": "Got it. I'm here to help you reach volunteers nearby.",
         "again": "That's alright, I didn't quite catch that. Let's try once more.",
         "slip": "I've read the slip.",
         "slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
@@ -152,6 +152,25 @@ def _amount(say, names, req):
     return say[key].format(units=units, rest=rest)
 
 
+# Where the letters of each language start in Unicode. Every block is 128 characters long.
+LETTERS = {"ta-IN": 0x0B80, "hi-IN": 0x0900, "te-IN": 0x0C00, "kn-IN": 0x0C80, "ml-IN": 0x0D00, "bn-IN": 0x0980,
+           "gu-IN": 0x0A80, "pa-IN": 0x0A00, "od-IN": 0x0B00}
+MARATHI = {"आहे", "आहेत", "पाहिजे", "हवे", "हवं", "हवंय", "हवा", "रक्ताची", "माझ्या", "मला"}  # the same letters as Hindi
+
+
+def written_in(text, current):
+    """The language of a typed message, from its letters. English letters tell us nothing: people also type
+    Tamil or Hindi with them, so keep the language already chosen."""
+    letters = [c for c in text if c.isalpha() or ord(c) > 0x0900]
+    counts = {code: sum(start <= ord(c) < start + 128 for c in letters) for code, start in LETTERS.items()}
+    code = max(counts, key=counts.get)
+    if counts[code] < 2 or counts[code] < len(letters) / 5:  # one word in another language is not a change
+        return current
+    if code == "hi-IN" and (current == "mr-IN" or MARATHI & set(text.replace(".", " ").replace(",", " ").split())):
+        return "mr-IN"
+    return code
+
+
 def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False, just=None, unclear="", half=(None, None)):
     """Return (what to say, which detail we are asking for or None when everything is there).
     `unclear`: asks again about a hospital or area we could not place.
@@ -160,7 +179,7 @@ def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False,
     lang = language if language in SAY else "en-IN"
     say, amount = SAY[lang], _amount(SAY[lang], COMPONENT[lang], req)
     missing = missing_fields(req)
-    words = [say["start"]] if first else []
+    words = [say["start"]] if first and not heard_nothing else []
     if heard_nothing:
         words.append(say["slip_unclear" if slip else "again"])
     elif slip:
