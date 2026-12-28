@@ -253,7 +253,7 @@ TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage"
 
 @st.cache_data(ttl=86400, max_entries=300, show_spinner=False)
 def spoken(lang, words):
-    """The same sentence is made only once, so common questions are answered without waiting."""
+    """The same sentence is made only once in each voice, so common questions are answered without waiting."""
     return speak(get_client(), words, lang, "mp3")
 
 
@@ -412,7 +412,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def welcome_voice(lang, words):
-    """Made once an hour for each language, not for every visitor. None if the voice is not available."""
+    """Made once an hour for each language and voice, not for every visitor. None if there is no sound."""
     try:
         return base64.b64encode(spoken(lang, words)).decode()
     except Exception as e:

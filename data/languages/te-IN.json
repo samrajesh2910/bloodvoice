@@ -254,7 +254,7 @@
   "say.tomorrow": "రేపు",
   "say.on_day": "{date} న",
   "say.confirm": "సరే, {day} నాడు {hospital} లో {amount} కావాలి, అంతే కదా?",
-  "ui.tagline": "అన్నింటికీ ఒక స్వరం",
+  "ui.tagline": "అందరి కోసం ఒక స్వరం",
   "say.blood_group": "పేషెంట్ బ్లడ్ గ్రూప్ ఏది? A, B, AB లేక O?",
   "say.group_sign": "ఇది {letter} పాజిటివ్ ఆ, లేక {letter} నెగటివ్ ఆ?",
   "say.group_letter": "మరి ఏ గ్రూప్ అది? A, B, AB లేక O?",

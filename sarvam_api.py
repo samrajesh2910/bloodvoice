@@ -23,20 +23,21 @@ DECISION_MODEL = "sarvam-prism"
 SURE = 0.8  # how sure Prism must be. In between, the app asks again instead of guessing
 
 # Gentle, supportive voices. Run voice_samples.py to hear the choices. More: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
-# Roopa in v3 is described as "gentle and soothing". She speaks the languages where v4 Flash has no such voice.
+# Chosen by ear on 28 December: each voice is made for its own language.
 VOICES = {
     "en-IN": ("bulbul:v4-flash", "aparna_en_companion"),
-    "ta-IN": ("bulbul:v3", "roopa"),
-    "hi-IN": ("bulbul:v4-flash", "roopa_hi_companion"),
-    "te-IN": ("bulbul:v4-flash", "kavitha_te_conversation"),
+    "ta-IN": ("bulbul:v4-flash", "nila_ta_customer"),
+    "hi-IN": ("bulbul:v4-flash", "sarika_hi_conversation"),
+    "te-IN": ("bulbul:v4-flash", "sravani_te_companion"),
     "kn-IN": ("bulbul:v4-flash", "chaitra_kn_conversation"),
     "mr-IN": ("bulbul:v4-flash", "ishita_mr_conversational"),
     "bn-IN": ("bulbul:v4-flash", "roopa_bn_conversational"),
     "gu-IN": ("bulbul:v4-flash", "pooja_gu_conversational"),
     "pa-IN": ("bulbul:v4-flash", "anand_pa_conversation"),
-    "ml-IN": ("bulbul:v3", "roopa"),
-    "od-IN": ("bulbul:v3", "roopa"),
+    "ml-IN": ("bulbul:v4-flash", "anagha_ml_companion"),
+    "od-IN": ("bulbul:v4-flash", "ipsita_or_customer"),  # Odia voices say "or", not "od"
 }
+SPARE_VOICE = ("bulbul:v3", "roopa")  # speaks every language: used only if the voice above is not available
 PACE = {"en-IN": 1.15}  # 1 is the voice's own speed. Raise it if the voice feels slow
 OTHER_PACE = 1.05
 
@@ -86,14 +87,20 @@ def speak(client, text: str, language: str, codec="wav", voice=None) -> bytes:
     if language not in VOICES:
         language = "en-IN"
     model, speaker = voice or VOICES[language]
-    r = client.text_to_speech.convert(
-        text=text,
-        language_code=language,
-        model=model,
-        speaker=speaker,
-        pace=PACE.get(language, OTHER_PACE),
-        output_audio_codec=codec,
-    )
+    try:
+        r = client.text_to_speech.convert(
+            text=text,
+            language_code=language,
+            model=model,
+            speaker=speaker,
+            pace=PACE.get(language, OTHER_PACE),
+            output_audio_codec=codec,
+        )
+    except Exception as e:
+        if voice:
+            raise
+        print(f"Voice {speaker} failed, using the spare one:", str(e)[:150])
+        return speak(client, text, language, codec, SPARE_VOICE)
     return base64.b64decode(r.audios[0])
 
 

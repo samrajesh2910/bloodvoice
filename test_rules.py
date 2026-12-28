@@ -542,3 +542,19 @@ def test_the_welcome_never_silences_the_voice_guide():
     from sound import WELCOME
     leaving = WELCOME.split("const gone = setInterval")[1].split("}, 250)")[0]
     assert "greeting?.pause()" in leaving and "bvPlaying" not in leaving
+
+
+def test_every_language_has_a_voice_made_for_it():
+    import base64
+    from types import SimpleNamespace as N
+    from sarvam_api import SPARE_VOICE, VOICES, speak
+    for code, (model, speaker) in VOICES.items():
+        assert model == "bulbul:v4-flash" and f"_{'or' if code == 'od-IN' else code[:2]}_" in speaker, code
+    used = []
+
+    def convert(**k):
+        used.append(k["speaker"])
+        if k["speaker"] != SPARE_VOICE[1]:
+            raise RuntimeError("unknown speaker")
+        return N(audios=[base64.b64encode(b"sound").decode()])
+    assert speak(N(text_to_speech=N(convert=convert)), "வணக்கம்", "ta-IN") == b"sound" and used == ["nila_ta_customer", "roopa"]

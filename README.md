@@ -105,7 +105,7 @@ explained and tested.
 |---|---|---|---|
 | **Saaras** `saaras:v4` | Turns speech into text and recognises the language | A worried person should not have to type. People mix English into their own language, and Saaras is built for that | `transcribe` |
 | **Sarvam 105B** `sarvam-105b` | Finds the blood group, units, component, hospital, area and day, even in short answers such as "two" | People do not speak in form fields. It finds the facts and must show the words each one came from. Our code drops anything the person did not say | `extract_request` |
-| **Bulbul** `bulbul:v4-flash`, `bulbul:v3` | Welcomes the person, asks for what is missing, and reads the details back | A calm voice helps someone under stress, and makes the app usable without reading | `speak` |
+| **Bulbul** `bulbul:v4-flash`, a voice made for each of the 11 languages | Welcomes the person, asks for what is missing, and reads the details back | A calm voice helps someone under stress, and makes the app usable without reading | `speak` |
 | **Sarvam Prism** `sarvam-prism` | Decides whether a spoken answer was really a yes, and whether the person wants to speak, type or take a photo | It gives a probability, not just a word. If it is less than 80% sure of a yes, the app asks again and alerts nobody | `yes_or_no`, `which_way` |
 | **Document AI** | Reads a photo or PDF of the hospital slip | The slip already has the answer, so the family need not explain medical words | `read_slip` |
 | **Sarvam Translate and Mayura** | Help prepare the app's languages, and turn health and privacy sentences back into English | So a wrong health sentence can be noticed even by someone who cannot read that language | `make_languages.py` |
@@ -135,7 +135,7 @@ name. Health and privacy sentences are translated back to English in `data/langu
 | Is it a yes? 15 typed answers in English, Tamil and Hindi, checked with Prism | 12 as expected. **None was wrongly taken as a yes.** The 3 others were "wait a moment", taken as no |
 | A friend tried it alone, 27 December | Found a serious bug: after "Yes", the app read back different details. No one was alerted, because it asked again. The app now checks for a yes first and keeps only details the person really said |
 | Testers, 28 December | In Gujarati, the app kept asking for the blood group after "Positive". It now remembers half an answer and asks only for the other half. The four ways to ask are now laid out two by two |
-| Rules, texts and browser scripts (`pytest`) | 146 automatic tests pass |
+| Rules, texts and browser scripts (`pytest`) | 147 automatic tests pass |
 
 Still to do: an accuracy test with real recordings and slips.
 

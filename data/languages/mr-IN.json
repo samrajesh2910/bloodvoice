@@ -254,7 +254,7 @@
   "ui.on_day": "{date} रोजी",
   "ui.need_body": "{hospital} ला {day} ला {component} ची गरज आहे, ते साधारण {km} किमी दूर आहे. तुम्ही मदत करू शकाल का?",
   "say.on_day": "{date} रोजी",
-  "ui.tagline": "सबके लिए एक आवाज़",
+  "ui.tagline": "सर्वांसाठी एक आवाज",
   "ui.guide_no": "Skip: टाइप या फ़ोटो",
   "say.blood_group": "रुग्णाचा ब्लड ग्रुप काय आहे? A, B, AB की O?",
   "say.group_sign": "रिपोर्ट {letter} पॉझिटिव्ह आहे की {letter} निगेटिव्ह?",
