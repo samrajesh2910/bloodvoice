@@ -26,8 +26,9 @@ SCRIPTS = {"te-IN": (0x0C00, 0x0C7F), "kn-IN": (0x0C80, 0x0CFF), "ml-IN": (0x0D0
 CHECK = ["ui.health", "ui.health_list", "ui.no", "ui.yes", "ui.consent", "ui.privacy", "ui.privacy_list", "ui.scan_help",
          "ui.thanks_yes", "ui.closed", "ui.care0_body", "ui.care1_body", "ui.care3_body", "ui.care7_body",
          "say.blood_group", "say.confirm", "say.+", "say.-"]
-# Dates kept losing their {date} blank in these three, so they are written by hand.
-BY_HAND = {"bn-IN": "{date} তারিখে", "gu-IN": "{date}ના રોજ", "od-IN": "{date} ତାରିଖରେ"}
+# "on {date}" is too short to translate well: some lost the blank and others gained stray marks. Written by hand.
+BY_HAND = {"bn-IN": "{date} তারিখে", "gu-IN": "{date}ના રોજ", "od-IN": "{date} ତାରିଖରେ", "kn-IN": "{date} ರಂದು",
+           "ml-IN": "{date}-ന്", "mr-IN": "{date} रोजी"}
 
 PROMPT = """Translate an Indian blood donation app from English into {language}, in {language} script.
 The input is JSON: each number has the English, "en", and a Hindi version, "hi", to show the meaning and tone.
@@ -140,7 +141,7 @@ def main():
         old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"words": {}, "english": {}}
         words = {k: v for k, v in old["words"].items() if old["english"].get(k) == english.get(k)}
         if code in BY_HAND:
-            words = {**{k: BY_HAND[code] for k in ("ui.on_day", "say.on_day")}, **words}
+            words = {**words, **{k: BY_HAND[code] for k in ("ui.on_day", "say.on_day")}}
         todo = [k for k in english if k not in words]
         print(f"{name}: {len(todo)} sentences to translate...")
         words.update(translate(client, code, todo, english, hindi))

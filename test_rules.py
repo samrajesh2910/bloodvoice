@@ -498,3 +498,47 @@ def test_second_round_of_the_accuracy_test():
         chat = N(completions_v2=lambda **k: N(choices=[N(message=N(content=reply_))]))
         found = read_slip(N(doc_ai=ai, chat=chat), Path("samples/demo_slip.png").read_bytes(), hospitals=["Demo City Hospital"])
         assert found["hospital"] == expected
+
+
+def test_welcome_mentions_the_skip_button():
+    from talk import GREET
+    from texts import T
+    for code, words in GREET.items():
+        assert "Skip" in words and T[code]["guide_no"].startswith("Skip")
+
+
+@pytest.mark.parametrize("said,parts", [
+    ("Positive.", (None, "+")), ("negative", (None, "-")), ("O group", ("O", None)), ("A", ("A", None)), ("AB.", ("AB", None)),
+    ("A B", ("AB", None)), ("O positive", ("O", "+")), ("B +ve", ("B", "+")), ("O+", ("O", "+")), ("It's A", ("A", None)),
+    ("a minute please", (None, None)), ("yes", (None, None)), ("positive or negative", (None, None)), ("A or B", (None, None)),
+    ("O group, I think", ("O", None)), ("પોઝિટિવ", (None, "+")), ("ઓ પોઝિટિવ", ("O", "+")), ("ஓ பாசிட்டிவ்", ("O", "+")),
+    ("நெகட்டிவ்", (None, "-")), ("बी नेगेटिव", ("B", "-")), ("पॉज़िटिव", (None, "+")), ("ఏబి పాజిటివ్", ("AB", "+"))])
+def test_half_a_blood_group(said, parts):
+    """Found by a tester in Gujarati on 28 December: "Positive" alone was forgotten, and the same question came again."""
+    from extract import group_parts
+    assert group_parts(said, asked=True) == parts
+
+
+def test_a_blood_group_is_never_completed_by_the_model():
+    import json
+    from extract import group_parts
+    for quote, value in (("Positive", "O+"), ("O", "O+"), ("O group", "O-"), ("પોઝિટિવ", "O+"), ("ஓ", "O+")):
+        assert parse_reply(json.dumps({"blood_group": value, "words": {"blood_group": quote}}), quote, asked="blood_group")["blood_group"] is None
+    for quote, value in (("O group positive", "O+"), ("ஓ பாசிட்டிவ்", "O+"), ("બી નેગેટિવ", "B-"), ("AB Rh negative", "AB-")):
+        assert parse_reply(json.dumps({"blood_group": value, "words": {"blood_group": quote}}), quote)["blood_group"] == value, quote
+    assert group_parts("I need 2 units of O blood for a friend") == ("O", None)
+    assert group_parts("Hello, I am positive it is a hospital") == (None, None)
+
+
+def test_asks_for_the_other_half():
+    empty = clean({})
+    assert "A, B, AB or O" in reply(empty, "en-IN")[0]
+    assert "O positive, or O negative" in reply(empty, "en-IN", half=("O", None))[0]
+    assert "which group" in reply(empty, "en-IN", half=(None, "+"))[0]
+
+
+def test_the_welcome_never_silences_the_voice_guide():
+    """Tapping "Guide me by voice" during the welcome used to stop the guide's own voice, and it waited for ever."""
+    from sound import WELCOME
+    leaving = WELCOME.split("const gone = setInterval")[1].split("}, 250)")[0]
+    assert "greeting?.pause()" in leaving and "bvPlaying" not in leaving

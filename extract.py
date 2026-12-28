@@ -61,6 +61,34 @@ def _group(value):
     return m and m[1].replace("0", "O") + ("+" if m[2][0] in "+P" else "-")
 
 
+POSITIVE = re.compile(r"^(\+(ve)?|positive|pos|plus|posi\w*|பாசி.*|பாஸி.*|பொசி.*|पॉ[जज़]़?ि.*|पो[जज़]़?ि.*|पाॅ.*|పాజి.*|పాసి.*|ಪಾಸಿ.*|ಪಾಜಿ.*|പോസി.*|"
+                      r"পজি.*|পজে.*|પોઝિ.*|પૉઝિ.*|પોજિ.*|ਪਾਜ਼ੀ.*|ਪਾਜ਼ਿ.*|ਪੋਜ਼.*|ପଜି.*|ପୋଜି.*)$")
+NEGATIVE = re.compile(r"^(-(ve)?|negative|neg|minus|nega\w*|நெக.*|நெகெ.*|ने[गग़].*|निगे.*|నెగ.*|నెగె.*|ನೆಗ.*|നെഗ.*|"
+                      r"নেগ.*|નેગ.*|ਨੈਗ.*|ਨੇਗ.*|ନେଗ.*)$")
+LETTERS = {**{x: x.upper() for x in ("a", "b", "ab", "o")}, "0": "O", "zero": "O", "oh": "O",
+           "ஏ": "A", "பி": "B", "ஏபி": "AB", "ஓ": "O", "ए": "A", "बी": "B", "एबी": "AB", "ओ": "O", "ఏ": "A", "బి": "B", "బీ": "B", "ఏబి": "AB",
+           "ఓ": "O", "ಎ": "A", "ಬಿ": "B", "ಎಬಿ": "AB", "ಓ": "O", "എ": "A", "ബി": "B", "എബി": "AB", "ഒ": "O", "এ": "A", "বি": "B", "এবি": "AB",
+           "ও": "O", "એ": "A", "બી": "B", "એબી": "AB", "ઓ": "O", "ਏ": "A", "ਬੀ": "B", "ਏਬੀ": "AB", "ਓ": "O", "ଏ": "A", "ବି": "B", "ଏବି": "AB", "ଓ": "O"}
+BESIDE = re.compile(r"^(group|type|blood|குரூப்|ग्रुप|గ్రూప్|ಗ್ರೂಪ್|ഗ്രൂപ്പ്|গ্রুপ|ગ્રુપ|ਗਰੁੱਪ|ਗਰੁੱਪ|ଗ୍ରୁପ)")
+
+
+def group_parts(said, asked=False):
+    """Half a blood group counts too: "O group" -> ("O", None), "Positive" -> (None, "+"), "O positive" -> ("O", "+").
+    Unless we have just `asked`, a letter counts only beside a word such as "group": "a" is also an English word."""
+    words = [w for w in re.split(r"[\s.,!?;:।]+", re.sub(r"\ba[\s.]+b\b", "ab", re.sub(r"([+-])", r" \1", said.casefold()))) if w]
+    signs = {"+" if POSITIVE.match(w) else "-" for w in words if POSITIVE.match(w) or NEGATIVE.match(w)}
+    letters = set()
+    for i, w in enumerate(words):
+        after = words[i + 1] if i + 1 < len(words) else ""
+        beside = bool(POSITIVE.match(after) or NEGATIVE.match(after) or BESIDE.match(after))
+        alone = len(words) == 1 or len(words) <= 6 and w != "a" and not w.isdigit() or w == "a" and after in ("", "or")
+        if w in LETTERS and (beside or asked and alone):
+            letters.add(LETTERS[w])
+    if not asked and not letters:
+        signs = set()
+    return letters.pop() if len(letters) == 1 else None, signs.pop() if len(signs) == 1 else None
+
+
 def parse_reply(content, said=None, names=(), asked=None) -> dict:
     """Turn the LLM's text into clean fields. With `said`, keep only what the person really said."""
     match = re.search(r"\{.*\}", content or "", re.DOTALL)
@@ -240,7 +268,10 @@ def only_said(raw: dict, text: str, names=(), asked=None) -> dict:
             ok = False  # one word cannot prove two details, only the one we asked about
         if ok and key == "blood_group":
             signed = not str(quote).isascii() or re.search(r"[+-]|pos|neg|plus|minus|ve\b", str(quote).lower())
-            ok = bool(signed) and _group(quote) in (None, _group(value))
+            letter, sign = group_parts(str(quote), asked=True)
+            whole = _group(quote) or (letter + sign if letter and sign else None)
+            # Only "positive" was said: never fill in the letter, nor a sign for only "O".
+            ok = bool(signed) and (whole == _group(value) if whole or str(quote).isascii() or letter or sign else True)
         if ok and key == "units" and (digits := re.findall(r"\d+", str(quote))) and str(value) not in digits:
             ok = False
         if ok and key == "hospital" and value in names and vague(str(quote), names):

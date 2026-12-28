@@ -181,7 +181,6 @@
   "say.slip": "আমি স্লিপটা পড়েছি।",
   "say.slip_unclear": "আমি ওই স্লিপটা ঠিকমতো পড়তে পারিনি, কিন্তু আপনি মুখে বলে দিলেই হবে।",
   "say.check_slip": "প্লিজ আপনার স্লিপের সাথে এই ডিটেইলসগুলো একটু মিলিয়ে নিন।",
-  "say.blood_group": "রোগীর ব্লাড গ্রুপ কী? পজিটিভ না নেগেটিভ?",
   "say.units": "ডাক্তার কত ইউনিট রক্ত দিতে বলেছেন?",
   "say.component": "ওদের কি পুরো রক্ত, রেড সেলস নাকি প্লেটলেটস লাগবে?",
   "say.hospital": "আর ওরা কোন হাসপাতালে আছে?",
@@ -226,7 +225,6 @@
   "say.told_sent": "হয়ে গেছে। আশেপাশের ভলান্টিয়ারদের জানিয়ে দিয়েছি। দয়া করে এই পেজটা খোলা রাখবেন, কেউ রাজি হলে আমি আপনাকে সাথে সাথে জানাব।",
   "say.told_nobody": "আপনার রিকোয়েস্ট সেভ করা হয়েছে, কিন্তু আশেপাশে এখনও কোনো ম্যাচিং ভলান্টিয়ার পাওয়া যায়নি। দয়া করে হাসপাতালের ব্লাড ব্যাংককেও একটু জিজ্ঞেস করে নিন।",
   "ui.guide_touch": "কোথাও ছুঁলে হবে, আমি মুখে বলে পথ দেখিয়ে দেব।",
-  "ui.guide_no": "না, আমি স্ক্রিনটা ব্যবহার করব",
   "ui.guide_speaking": "আমি কথা বলছি। এখনই উত্তর দিতে ট্যাপ করুন।",
   "ui.guide_listening": "আমি শুনছি। কথা বলা শেষ হলে টাচ করবেন।",
   "ui.guide_thinking": "একটু অপেক্ষা করুন...",
@@ -254,7 +252,13 @@
   "ui.example": "আমার বাবার আজ Demo City Hospital-এ ২ ইউনিট O পজিটিভ হোল ব্লাড দরকার।",
   "ui.need_body": "{hospital} এ {day} এর জন্য {component} দরকার, প্রায় {km} কিমি দূরে। আপনি কি সাহায্য করতে পারবেন?",
   "say.no_hospital": "আমি হাসপাতালের নামটা ঠিক করে নিতে চাই। আপনি কি {names} বোঝাচ্ছেন? যদি অন্য কোনো হাসপাতাল হয়, তাহলে দয়া করে তার পুরো নামটা বলবেন।",
-  "say.area": "ওই হাসপাতালটা কোন এলাকায়?"
+  "say.area": "ওই হাসপাতালটা কোন এলাকায়?",
+  "ui.on_day": "{date} তারিখে",
+  "ui.tagline": "সবাইকে নিয়ে কথা",
+  "ui.guide_no": "বাদ দিন: টাইপ বা ছবি",
+  "say.blood_group": "রোগীর রক্তের গ্রুপ কী? A, B, AB না O?",
+  "say.group_sign": "এটা কি {letter} পজিটিভ, না {letter} নেগেটিভ?",
+  "say.group_letter": "আর কোন গ্রুপ? A, B, AB না O?"
  },
  "english": {
   "ui.scan_help": "Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.",
@@ -438,7 +442,6 @@
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -483,7 +486,6 @@
   "say.told_sent": "Done. I've alerted volunteers nearby. Please keep this page open, and I'll tell you when someone says yes.",
   "say.told_nobody": "Your request is saved, but I couldn't find a matching volunteer nearby yet. Please also ask the hospital blood bank.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -511,6 +513,12 @@
   "ui.example": "My father needs 2 units of O positive whole blood at Demo City Hospital today.",
   "ui.need_body": "{hospital} needs {component} {day}, about {km} km away. Can you help?",
   "say.no_hospital": "I want to get the hospital right. Do you mean {names}? If it's another one, please say its full name.",
-  "say.area": "Which area is that hospital in?"
+  "say.area": "Which area is that hospital in?",
+  "ui.on_day": "on {date}",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

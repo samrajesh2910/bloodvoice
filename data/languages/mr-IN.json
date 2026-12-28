@@ -108,7 +108,6 @@
   "say.slip": "मी स्लिप वाचली आहे.",
   "say.slip_unclear": "मी ती स्लिप स्पष्टपणे वाचू शकलो नाही, पण तुम्ही त्याऐवजी मला सांगू शकता.",
   "say.check_slip": "कृपया या तपशीलांची तुमच्या स्लिपशी तुलना करा.",
-  "say.blood_group": "रुग्णाचा ब्लड ग्रुप काय आहे? तो पॉझिटिव्ह आहे की निगेटिव्ह?",
   "say.units": "डॉक्टरांनी किती युनिट्स मागितले आहेत?",
   "say.component": "त्यांना पूर्ण रक्त, रेड सेल्स की प्लेटलेट्स हवे आहेत?",
   "say.hospital": "आणि ते कोणत्या हॉस्पिटलमध्ये आहेत?",
@@ -226,7 +225,6 @@
   "say.again": "कोई बात नहीं, मुझे ठीक से सुनाई नहीं दिया। एक बार फिर बताइए।",
   "say.so_far": "जी, {bits}, मैंने लिख लिया।",
   "ui.guide_touch": "कहीं भी छुइए, मैं बोलकर रास्ता बताऊँगी",
-  "ui.guide_no": "नहीं, मैं स्क्रीन से करूँगा/करूँगी",
   "ui.guide_speaking": "मैं बोल रही हूँ। अभी जवाब देने के लिए छुइए।",
   "ui.guide_listening": "मैं सुन रही हूँ। बोल लेने पर छुइए।",
   "ui.guide_thinking": "एक पल...",
@@ -253,9 +251,14 @@
   "say.today": "आज",
   "say.tomorrow": "उद्या",
   "say.confirm": "ठीक आहे, तर तुम्हाला {hospital} मध्ये {day} ला {amount} ची गरज आहे. मी बरोबर समजले का?",
-  "ui.on_day": "'{date}' ला",
+  "ui.on_day": "{date} रोजी",
   "ui.need_body": "{hospital} ला {day} ला {component} ची गरज आहे, ते साधारण {km} किमी दूर आहे. तुम्ही मदत करू शकाल का?",
-  "say.on_day": "'{date}' ला"
+  "say.on_day": "{date} रोजी",
+  "ui.tagline": "सबके लिए एक आवाज़",
+  "ui.guide_no": "Skip: टाइप या फ़ोटो",
+  "say.blood_group": "रुग्णाचा ब्लड ग्रुप काय आहे? A, B, AB की O?",
+  "say.group_sign": "रिपोर्ट {letter} पॉझिटिव्ह आहे की {letter} निगेटिव्ह?",
+  "say.group_letter": "आणि ग्रुप कोणता आहे? A, B, AB की O?"
  },
  "english": {
   "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
@@ -366,7 +369,6 @@
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -484,7 +486,6 @@
   "say.again": "That's alright, I didn't quite catch that. Let's try once more.",
   "say.so_far": "Thank you, I've noted {bits}.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -513,6 +514,11 @@
   "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?",
   "ui.on_day": "on {date}",
   "ui.need_body": "{hospital} needs {component} {day}, about {km} km away. Can you help?",
-  "say.on_day": "on {date}"
+  "say.on_day": "on {date}",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

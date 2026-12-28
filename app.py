@@ -11,7 +11,7 @@ import streamlit as st
 
 import db
 import updates
-from extract import BLOOD_GROUPS, COMPONENTS, KEYS, clean, match_name, merge, missing_fields, settle
+from extract import BLOOD_GROUPS, COMPONENTS, KEYS, clean, group_parts, match_name, merge, missing_fields, settle
 from make_demo import add_demo_volunteers
 from push import notify, send_wave
 from rules import find_place, india_today, next_date, plan
@@ -36,7 +36,12 @@ st.html("""<style>
 .block-container {max-width: 560px; padding-top: 4.4rem; padding-bottom: 3rem;}
 .brand {display: flex; align-items: center; gap: .45rem; font-size: 1.6rem; font-weight: 700; white-space: nowrap;}
 .brand img {width: 2.6rem; height: 2.6rem;}
-@media (max-width: 480px) {.brand {font-size: 1.2rem; gap: .25rem;} .brand img {width: 2rem; height: 2rem;}}
+.brand > div {line-height: 1.15;}
+.brand small {display: block; width: min-content; min-width: 100%; white-space: normal; font-size: .82rem; font-weight: 500; line-height: 1.2; color: #40564A;}
+@media (max-width: 480px) {.brand {font-size: 1.2rem; gap: .25rem;} .brand img {width: 2rem; height: 2rem;} .brand small {font-size: .66rem;}}
+@media (max-width: 440px) {.st-key-headbar .stElementContainer[class*="st-key-lang"] {width: 8.8rem; flex: 0 0 8.8rem;}
+  .st-key-headbar [data-testid="stSelectbox"] {width: 100% !important;}}
+@media (max-width: 375px) {.st-key-headbar .stElementContainer[class*="st-key-lang"] {width: 8.1rem; flex-basis: 8.1rem;} .st-key-headbar [data-testid="stSelectbox"] * {font-size: .8rem !important;}}
 [data-testid="stPopover"] button div[aria-hidden="true"] {display: none;}
 .hello {background: linear-gradient(135deg, #DDEEE2, #F2F8F1); border-radius: 22px; padding: 1.2rem 1.4rem;}
 .hello b {font-size: 1.45rem; display: block; margin-bottom: .3rem; line-height: 1.35;}
@@ -71,6 +76,11 @@ st.html("""<style>
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Reset"]) > div:has([data-testid="stAudioInputWaveSurfer"]),
 .st-key-bigmic [data-testid="stAudioInput"] > div:last-of-type:has([aria-label="Reset"]) > [data-testid="stAudioInputWaveformTimeCode"] {display: none;}
 
+/* Four ways to ask, two by two */
+.st-key-ways {display: grid !important; grid-template-columns: 1fr 1fr; gap: .6rem;}
+.st-key-ways > * {width: 100% !important; min-width: 0;}
+.st-key-ways .stButton, .st-key-ways button {width: 100%; height: 100%; min-height: 3.6rem;}
+.st-key-ways button, .st-key-ways button * {white-space: normal !important; overflow: visible; text-overflow: clip; line-height: 1.3;}
 .st-key-nomic, .st-key-guide_off {display: none;}
 .st-key-choices button {min-height: 4rem; border: 2px solid #A9CDB6;}
 .st-key-choices button p {font-size: 1.35rem; font-weight: 700;}
@@ -174,7 +184,8 @@ def language_bar(key, current="en-IN"):
 
     with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", gap="xxsmall",
                       key="headbar"):
-        st.html(f'<div class="brand"><img src="{LOGO}" alt="">BloodVoice</div>', width="content")
+        st.html(f'<div class="brand"><img src="{LOGO}" alt=""><div>BloodVoice'
+                f'<small>{t(s[key], "tagline")}</small></div></div>', width="content")
         with st.container(horizontal=True, vertical_alignment="center", gap="xxsmall", width="content"):
             lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=both_names, on_change=chosen,
                                 label_visibility="collapsed", width=178)
@@ -237,7 +248,7 @@ def home(lang, place="top"):
 
 # ---------- Asking for blood ----------
 
-TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode", "open", "lost")
+TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode", "open", "lost", "half", "panel")
 
 
 @st.cache_data(ttl=86400, max_entries=300, show_spinner=False)
@@ -339,10 +350,19 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
             only_yes = meant and len(said.split()) <= 3 and not any(c.isdigit() for c in said)
             new = extract_request(client, said, s.get("question", ""), NAMES, AREA_NAMES, s.get("asking")) \
                 if said.strip() and not only_yes else clean({})
+        half, heard_half = s.get("half") or (None, None), (None, None)
+        if not old:
+            half = (None, None)
+        if not (choice or slip or new["blood_group"] or old.get("blood_group")):  # "O group", or only "Positive"
+            heard_half = group_parts(said, s.get("asking") == "blood_group")
+            half = tuple(now or before for now, before in zip(heard_half, half))
+            if all(half):
+                new = {**new, "blood_group": "".join(half)}
+        s.half = (None, None) if new["blood_group"] else half
         if s.get("asking") == "area" and new["hospital"] and not new["area"] and match_name(new["hospital"], AREA_NAMES):
             new = {**new, "area": new["hospital"], "hospital": None}
         s.req, unclear = settle(merge(old, new), HOSPITALS, AREAS)
-        nothing = not any(new[k] for k in KEYS)
+        nothing = not any(new[k] for k in KEYS) and not any(heard_half)
         if ready and any(s.req[k] != old[k] for k in KEYS):
             meant = None  # something changed, so read it back and ask again
         if not ready and s.get("stage") == "ask" and nothing and said.strip():
@@ -356,7 +376,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
         if again and missing_fields(s.req)[0] != unclear:
             again = ""  # another detail comes first
         just = {k: s.req[k] if new[k] else None for k in new} if guided else None
-        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), guided, just, again)
+        words, asking = reply(s.req, lang, not old, nothing and not meant, bool(slip), guided, just, again, s.half)
     except Exception as e:
         print("Turn failed:", e)
         s.problem = str(e) if "SARVAM_API_KEY" in str(e) else t(lang, "sorry")
@@ -429,7 +449,8 @@ def need_page(lang):
     s.setdefault("turn", 0)
     chat = s.get("chat", [])
     if chat and s.chat_language != lang:  # language changed part-way: say the last thing again in the new one
-        words, asking = reply(s.get("req") or {}, lang, first=False, guided=s.get("mode") == "voice")
+        words, asking = reply(s.get("req") or {}, lang, first=False, guided=s.get("mode") == "voice",
+                              half=s.get("half") or (None, None))
         if s.get("stage") in ("language", "ask"):  # picked from the list: no need to ask for the language
             s.stage, words = "ask", SAY[lang]["ask_request"]
             asking = words
@@ -491,13 +512,18 @@ def need_page(lang):
                         s.turn += 1
                         st.rerun()
         return privacy(lang)
-    with st.expander(t(lang, "rather_type"), icon=":material/keyboard:", expanded=s.get("open") == "type"), st.form(f"typing{s.turn}", border=False):
-        typed = st.text_input(t(lang, "type"))
-        sent = st.form_submit_button(t(lang, "send"))
-    with st.expander(t(lang, "scan"), icon=":material/description:", expanded=s.get("open") == "photo"):
-        st.caption(t(lang, "scan_help"))
-        slip = st.file_uploader(t(lang, "scan_file"), type=["jpg", "jpeg", "png", "pdf"], key=f"slip{s.turn}")
-        read = st.button(t(lang, "scan_send"), type="primary", disabled=not slip, key=f"read{s.turn}")
+    # On the first page these open from the four buttons. Later they fold away under the conversation.
+    sent = read = False
+    if chat or s.get("panel") == "type":
+        with st.expander(t(lang, "rather_type"), icon=":material/keyboard:", expanded="type" in (s.get("open"), s.get("panel"))), \
+                st.form(f"typing{s.turn}", border=False):
+            typed = st.text_input(t(lang, "type"))
+            sent = st.form_submit_button(t(lang, "send"))
+    if chat or s.get("panel") == "photo":
+        with st.expander(t(lang, "scan"), icon=":material/description:", expanded="photo" in (s.get("open"), s.get("panel"))):
+            st.caption(t(lang, "scan_help"))
+            slip = st.file_uploader(t(lang, "scan_file"), type=["jpg", "jpeg", "png", "pdf"], key=f"slip{s.turn}")
+            read = st.button(t(lang, "scan_send"), type="primary", disabled=not slip, key=f"read{s.turn}")
     example = sample = False
     if DEMO and not chat:
         with st.container(key="try", horizontal_alignment="center"):
@@ -539,7 +565,7 @@ def other_ways(lang):
     """For people who cannot see the screen, cannot speak, or find it hard to tap."""
     s = st.session_state
     with st.container(horizontal=True, horizontal_alignment="center", key="ways"):
-        if st.button(t(lang, "guide"), icon=":material/hearing:", key="guide"):
+        if st.button(t(lang, "guide"), icon=":material/hearing:", key="guide", width="stretch"):
             s.mode = "voice"
             if s.get("chosen_language"):
                 s.stage = "ask"
@@ -549,11 +575,15 @@ def other_ways(lang):
                 ask_language()
             s.turn += 1
             st.rerun()
-        if st.button(t(lang, "tap_mode"), icon=":material/touch_app:", key="tapping"):
+        if st.button(t(lang, "tap_mode"), icon=":material/touch_app:", key="tapping", width="stretch"):
             s.mode, s.req = "tap", clean({})
             say(lang, *reply(s.req, lang))
             s.turn += 1
             st.rerun()
+        for way, label, icon in (("type", "rather_type", "keyboard"), ("photo", "scan", "description")):
+            if st.button(t(lang, label), icon=f":material/{icon}:", key=f"way_{way}", width="stretch"):
+                s.panel = None if s.get("panel") == way else way
+                st.rerun()
 
 
 def tap_answer(lang, asking):

@@ -182,7 +182,6 @@
   "ui.thanks_yes": "ଧନ୍ୟବାଦ! ଦୟାକରି {hospital} ର ବ୍ଲଡ୍ ବ୍ୟାଙ୍କକୁ ଯାଆନ୍ତୁ। ସେମାନେ ଶେଷ ଯାଞ୍ଚ କରିବେ।",
   "ui.after_gave": "ଆପଣ ରକ୍ତଦାନ କରିବା ପରେ, ଦୟାକରି ତଳେ ଟ୍ୟାପ୍ କରନ୍ତୁ। ଏହା ଅନ୍ୟମାନଙ୍କୁ ଜଣାଏ ଯେ ସେମାନଙ୍କୁ ଆଉ ଯାତ୍ରା କରିବାକୁ ପଡ଼ିବ ନାହିଁ।",
   "say.check_slip": "ଦୟାକରି ଆପଣଙ୍କ ସ୍ଲିପ୍ ସହିତ ଏହି ଡିଟେଲ୍ସ ଟିକେ ମିଳେଇ ନିଅନ୍ତୁ।",
-  "say.blood_group": "ରୋଗୀଙ୍କ ବ୍ଲଡ୍ ଗ୍ରୁପ୍ କ'ଣ? ଏହା ପଜିଟିଭ୍ କି ନେଗେଟିଭ୍?",
   "say.units": "ଡାକ୍ତର କେତେ ୟୁନିଟ୍ ମାଗିଛନ୍ତି?",
   "say.component": "ସେମାନଙ୍କୁ ହୋଲ୍ ବ୍ଲଡ୍, ରେଡ୍ ସେଲ୍ସ ନା ପ୍ଲେଟଲେଟ୍ସ ଦରକାର କି?",
   "say.hospital": "ଆଉ ସେମାନେ କେଉଁ hospital ରେ ଅଛନ୍ତି?",
@@ -226,7 +225,6 @@
   "say.unsure": "କାହାକୁ ଜଣାଇବା ପୂର୍ବରୁ ମୁଁ ନିଶ୍ଚିତ ହେବାକୁ ଚାହୁଁଛି। ଯଦି ସବୁ ତଥ୍ୟ ଠିକ୍ ଅଛି ତେବେ ହଁ କୁହନ୍ତୁ, ନହେଲେ କୁହନ୍ତୁ କ'ଣ ବଦଳାଇବି।",
   "say.told_sent": "ହେଇଗଲା। ପାଖରେ ଥିବା ସ୍ୱେଚ୍ଛାସେବୀମାନଙ୍କୁ ଜଣେଇଦେଇଛି। ଦୟାକରି ଏହି ପେଜ୍‌କୁ ଖୋଲା ରଖନ୍ତୁ, ଆଉ କେହି ହଁ କହିଲେ ମୁଁ ଆପଣଙ୍କୁ ଜଣେଇଦେବି।",
   "ui.guide_touch": "କେଉଁଠି ବି ଛୁଅନ୍ତୁ, ଆଉ ମୁଁ ପାଟିରେ ବାଟ ବତେଇଦେବି।",
-  "ui.guide_no": "ନା, ମୁଁ ସ୍କ୍ରିନ୍ ବ୍ୟବହାର କରିବି",
   "ui.guide_speaking": "ମୁଁ କହୁଛି। ଏବେ ଉତ୍ତର ଦେବା ପାଇଁ ଟଚ୍ କରନ୍ତୁ।",
   "ui.guide_listening": "ମୁଁ ଶୁଣୁଛି। ସରିଲେ ଛୁଅନ୍ତୁ।",
   "ui.guide_thinking": "ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ...",
@@ -253,7 +251,14 @@
   "say.needed": "ଆପଣଙ୍କୁ ରକ୍ତ କେବେ ଦରକାର? ଆଜି, ନା ଅନ୍ୟ ଦିନେ?",
   "say.today": "ଆଜି",
   "say.tomorrow": "ଆସନ୍ତାକାଲି",
-  "say.confirm": "ଠିକ୍ ଅଛି, ତ {day} {hospital} ରେ {amount} ଦରକାର, ନା?"
+  "say.confirm": "ଠିକ୍ ଅଛି, ତ {day} {hospital} ରେ {amount} ଦରକାର, ନା?",
+  "ui.on_day": "{date} ତାରିଖରେ",
+  "say.on_day": "{date} ତାରିଖରେ",
+  "ui.tagline": "ଏକ ସ୍ୱର ସମସ୍ତଙ୍କ ପାଇଁ",
+  "ui.guide_no": "ଛାଡ଼ନ୍ତୁ: ଟାଇପ୍ କିମ୍ବା ଫଟୋ",
+  "say.blood_group": "ରୋଗୀର ରକ୍ତ ଗ୍ରୁପ୍ କ'ଣ? A, B, AB କିମ୍ବା O?",
+  "say.group_sign": "ଏହା {letter} ପଜିଟିଭ୍ କି, କିମ୍ବା {letter} ନେଗେଟିଭ୍?",
+  "say.group_letter": "ଆଉ କେଉଁ ଗ୍ରୁପ୍? A, B, AB କିମ୍ବା O?"
  },
  "english": {
   "ui.pin": "PIN",
@@ -438,7 +443,6 @@
   "ui.thanks_yes": "Thank you! Please go to the blood bank at {hospital}. They will do the final checks.",
   "ui.after_gave": "After you donate, please tap below. It tells others they don't need to travel.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -482,7 +486,6 @@
   "say.unsure": "I want to be sure before I alert anyone. Please say yes if the details are right, or tell me what to change.",
   "say.told_sent": "Done. I've alerted volunteers nearby. Please keep this page open, and I'll tell you when someone says yes.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -509,6 +512,13 @@
   "say.needed": "When do you need the blood? Today, or on another day?",
   "say.today": "today",
   "say.tomorrow": "tomorrow",
-  "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?"
+  "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?",
+  "ui.on_day": "on {date}",
+  "say.on_day": "on {date}",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

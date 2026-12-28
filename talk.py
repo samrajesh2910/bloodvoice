@@ -7,9 +7,10 @@ from texts import COMPONENT, MORE, day_words
 
 # Before we know someone's language: a greeting, and the question, in three languages.
 GREET = {
-    "en-IN": "Welcome to BloodVoice. To talk with me, touch the screen, and say your language.",
-    "ta-IN": "தமிழ்ல பேச, திரையைத் தொட்டு, தமிழ்னு சொல்லுங்க.",
-    "hi-IN": "हिंदी के लिए, स्क्रीन को छूकर, हिंदी बोलिए।",
+    "en-IN": "Welcome to BloodVoice. To talk with me, touch the screen, and say your language. "
+             "To type or show a photo instead, press Skip, at the bottom.",
+    "ta-IN": "தமிழ்ல பேச, திரையைத் தொட்டு, தமிழ்னு சொல்லுங்க. டைப் பண்ணவோ ஃபோட்டோ காட்டவோ, கீழே Skip அழுத்துங்க.",
+    "hi-IN": "हिंदी के लिए, स्क्रीन को छूकर, हिंदी बोलिए। टाइप करने या फ़ोटो दिखाने के लिए, नीचे Skip दबाइए।",
 }
 WHICH_LANGUAGE = {
     "en-IN": "Which language would you like? After the beep, say its name.",
@@ -41,7 +42,9 @@ SAY = {
         "slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
         "check_slip": "Please check these details against your slip.",
         "so_far": "Thank you, I've noted {bits}.",
-        "blood_group": "What's the patient's blood group? Is it positive or negative?",
+        "blood_group": "What's the patient's blood group? A, B, AB or O?",
+        "group_sign": "Is it {letter} positive, or {letter} negative?",
+        "group_letter": "And which group is it? A, B, AB or O?",
         "units": "How many units did the doctor ask for?",
         "component": "Do they need whole blood, red cells or platelets?",
         "hospital": "And which hospital are they in?",
@@ -77,7 +80,9 @@ SAY = {
         "slip_unclear": "சீட்டு தெளிவா தெரியல, பரவாயில்ல, நீங்களே சொல்லுங்க.",
         "check_slip": "இந்த விவரங்களைச் சீட்டோட ஒருமுறை சரிபார்த்துக்கோங்க.",
         "so_far": "சரிங்க, {bits}, குறிச்சுக்கிட்டேன்.",
-        "blood_group": "நோயாளியோட இரத்த வகை என்ன? பாசிட்டிவா, நெகட்டிவா?",
+        "blood_group": "நோயாளியோட இரத்த வகை என்ன? A, B, AB, இல்ல O?",
+        "group_sign": "{letter} பாசிட்டிவா, {letter} நெகட்டிவா?",
+        "group_letter": "எந்த வகை? A, B, AB, இல்ல O?",
         "units": "எத்தனை யூனிட் வேணும்னு டாக்டர் சொன்னாங்க?",
         "component": "முழு இரத்தமா, சிவப்பணுவா, இல்ல பிளேட்லெட்டா?",
         "hospital": "எந்த ஹாஸ்பிடல்ல இருக்காங்க?",
@@ -113,7 +118,9 @@ SAY = {
         "slip_unclear": "पर्ची साफ़ नहीं पढ़ी गई, कोई बात नहीं, आप बोलकर बता दीजिए।",
         "check_slip": "कृपया यह जानकारी एक बार पर्ची से मिला लीजिए।",
         "so_far": "जी, {bits}, मैंने लिख लिया।",
-        "blood_group": "मरीज़ का ब्लड ग्रुप क्या है? पॉज़िटिव है या नेगेटिव?",
+        "blood_group": "मरीज़ का ब्लड ग्रुप क्या है? A, B, AB या O?",
+        "group_sign": "{letter} पॉज़िटिव है, या {letter} नेगेटिव?",
+        "group_letter": "और ग्रुप कौन सा है? A, B, AB या O?",
         "units": "डॉक्टर ने कितने यूनिट बताए हैं?",
         "component": "पूरा खून चाहिए, रेड सेल्स या प्लेटलेट्स?",
         "hospital": "मरीज़ किस अस्पताल में हैं?",
@@ -145,9 +152,10 @@ def _amount(say, names, req):
     return say[key].format(units=units, rest=rest)
 
 
-def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False, just=None, unclear=""):
+def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False, guided=False, just=None, unclear="", half=(None, None)):
     """Return (what to say, which detail we are asking for or None when everything is there).
     `unclear`: asks again about a hospital or area we could not place.
+    `half`: the letter or the sign of the blood group, when only one of them is known.
     `just`: only what was said this time, so the voice guide does not repeat the whole list each turn."""
     lang = language if language in SAY else "en-IN"
     say, amount = SAY[lang], _amount(SAY[lang], COMPONENT[lang], req)
@@ -167,4 +175,6 @@ def reply(req: dict, language: str, first=True, heard_nothing=False, slip=False,
     bits = ", ".join(x for x in (amount, req.get("hospital"), day_words(lang, req.get("needed"), say)) if x)
     if bits and not heard_nothing:
         words.append(say["so_far"].format(bits=bits))
+    if missing[0] == "blood_group" and any(half):
+        unclear = say["group_sign"].format(letter=half[0]) if half[0] else say["group_letter"]
     return " ".join(words + [unclear or say[missing[0]]]), missing[0]

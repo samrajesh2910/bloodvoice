@@ -182,7 +182,6 @@
   "say.slip": "મેં સ્લિપ વાંચી લીધી છે.",
   "say.slip_unclear": "મને એ ચિઠ્ઠી બરાબર વંચાઈ નહીં, પણ તમે મને કહી શકો છો.",
   "say.check_slip": "પ્લીઝ તમારી સ્લિપ સાથે આ ડિટેલ્સ ચેક કરી લો.",
-  "say.blood_group": "દર્દીનું બ્લડ ગ્રુપ શું છે? એ પોઝિટિવ છે કે નેગેટિવ?",
   "say.units": "ડોક્ટરે કેટલા યુનિટ માંગ્યા છે?",
   "say.component": "શું એમને આખા લોહીની, રેડ સેલ્સની કે પ્લેટલેટ્સની જરૂર છે?",
   "say.hospital": "અને એ લોકો કયા hospital માં છે?",
@@ -226,7 +225,6 @@
   "say.again": "કોઈ વાંધો નહીં, મને બરાબર સંભળાયું નહીં. ચાલો ફરી એકવાર પ્રયત્ન કરીએ.",
   "say.so_far": "આભાર, મેં {bits} નોંધી લીધું છે.",
   "ui.guide_touch": "ક્યાંય પણ અડે તો, હું અવાજથી તમને રસ્તો બતાવીશ",
-  "ui.guide_no": "ના, હું સ્ક્રીનનો ઉપયોગ કરીશ",
   "ui.guide_speaking": "હું બોલી રહી છું. અત્યારે જવાબ આપવા માટે ટચ કરો.",
   "ui.guide_listening": "હું સાંભળું છું. પૂરું થાય ત્યારે ટચ કરજો.",
   "ui.guide_thinking": "એક મિનિટ...",
@@ -247,14 +245,20 @@
   "say.needed": "તમને લોહી ક્યારે જોઈએ છે? આજે, કે બીજા કોઈ દિવસે?",
   "say.today": "આજે",
   "say.tomorrow": "કાલે",
-  "say.on_day": "{date} ના રોજ",
+  "say.on_day": "{date}ના રોજ",
   "say.confirm": "ઠીક છે, તો {day} ના રોજ {hospital} માં {amount} ની જરૂર છે, શું મેં બરાબર સમજ્યું?",
   "ui.hospital_area": "હોસ્પિટલનો વિસ્તાર",
   "ui.type_or_choose": "પસંદ કરો, અથવા બીજું નામ લખો",
   "ui.example": "મારા પપ્પાને આજે Demo City Hospital માં 2 યુનિટ O પોઝિટિવ હોલ બ્લડની જરૂર છે.",
   "ui.need_body": "{hospital} ને {day} ના રોજ {component} ની જરૂર છે, જે લગભગ {km} km દૂર છે. શું તમે મદદ કરી શકો છો?",
   "say.no_hospital": "મારે હોસ્પિટલનું નામ બરાબર જાણવું છે. શું તમારો મતલબ {names} છે? જો બીજું કોઈ હોય, તો પ્લીઝ તેનું પૂરું નામ કહો.",
-  "say.area": "આ હોસ્પિટલ કયા વિસ્તારમાં છે?"
+  "say.area": "આ હોસ્પિટલ કયા વિસ્તારમાં છે?",
+  "ui.on_day": "{date}ના રોજ",
+  "ui.tagline": "બધા માટે એક અવાજ",
+  "ui.guide_no": "સ્કીપ: ટાઈપ અથવા ફોટો",
+  "say.blood_group": "દર્દીનું બ્લડ ગ્રુપ શું છે? A, B, AB કે O?",
+  "say.group_sign": "શું {letter} પોઝિટિવ છે, કે {letter} નેગેટિવ?",
+  "say.group_letter": "અને કયો ગ્રુપ છે? A, B, AB કે O?"
  },
  "english": {
   "ui.busy": "The demo has reached its limit for now. Please try again later.",
@@ -439,7 +443,6 @@
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -483,7 +486,6 @@
   "say.again": "That's alright, I didn't quite catch that. Let's try once more.",
   "say.so_far": "Thank you, I've noted {bits}.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -511,6 +513,12 @@
   "ui.example": "My father needs 2 units of O positive whole blood at Demo City Hospital today.",
   "ui.need_body": "{hospital} needs {component} {day}, about {km} km away. Can you help?",
   "say.no_hospital": "I want to get the hospital right. Do you mean {names}? If it's another one, please say its full name.",
-  "say.area": "Which area is that hospital in?"
+  "say.area": "Which area is that hospital in?",
+  "ui.on_day": "on {date}",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

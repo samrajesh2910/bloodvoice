@@ -182,7 +182,6 @@
   "ui.checkin_title": "ഇനിയും സഹായിക്കാൻ താല്പര്യമുണ്ടോ?",
   "ui.checkin_body": "ഇത് 3 മാസമായി. നിങ്ങളുടെ അലർട്ടുകൾ തുടരണോ അതോ നിർത്തണോ എന്നറിയാൻ ടാപ്പ് ചെയ്യുക. 14 ദിവസത്തിനുള്ളിൽ നിങ്ങളുടെ മറുപടിയൊന്നും ലഭിച്ചില്ലെങ്കിൽ ഞങ്ങൾ അവ പോസ് ചെയ്യും.",
   "say.check_slip": "നിങ്ങളുടെ സ്ലിപ്പിലെ ഈ വിവരങ്ങൾ ഒന്ന് നോക്കാമോ?",
-  "say.blood_group": "രോഗിയുടെ ബ്ലഡ് ഗ്രൂപ്പ് ഏതാണ്? പോസിറ്റീവ് ആണോ നെഗറ്റീവ് ആണോ?",
   "say.units": "ഡോക്ടർ എത്ര യൂണിറ്റ് ചോദിച്ചു?",
   "say.component": "അവർക്ക് ഹോൾ ബ്ലഡ് വേണോ, റെഡ് സെൽസ് വേണോ അതോ പ്ലേറ്റ്‌ലെറ്റ്സ് വേണോ?",
   "say.hospital": "അവർ ഏത് ആശുപത്രിയിലാണ്?",
@@ -226,7 +225,6 @@
   "say.again": "അതൊന്നും സാരമില്ല, എനിക്ക് അത് അത്ര വ്യക്തമായി കേൾക്കാനായില്ല. നമുക്ക് ഒന്നുകൂടി നോക്കാം.",
   "say.so_far": "നന്ദി, ഞാൻ {bits} കുറിച്ചെടുത്തിട്ടുണ്ട്.",
   "ui.guide_touch": "എവിടെ വേണമെങ്കിലും തൊടൂ, ഞാൻ ശബ്ദം വഴി നിങ്ങളെ സഹായിക്കാം",
-  "ui.guide_no": "അല്ല, ഞാൻ സ്ക്രീൻ ഉപയോഗിക്കും",
   "ui.guide_speaking": "ഞാൻ സംസാരിക്കുകയാണ്. ഇപ്പോ ഉത്തരം നൽകാൻ ടച്ച് ചെയ്യൂ.",
   "ui.guide_listening": "ഞാൻ കേൾക്കുന്നുണ്ട്. പറഞ്ഞുകഴിയുമ്പോൾ തൊട്ടാൽ മതി.",
   "ui.guide_thinking": "ഒരു നിമിഷം...",
@@ -247,15 +245,20 @@
   "ui.needed": "എപ്പോഴാണ് ആവശ്യമുള്ളത്",
   "ui.today": "ഇന്ന്",
   "ui.tomorrow": "നാളെ",
-  "ui.on_day": "'{date}-ൽ'",
+  "ui.on_day": "{date}-ന്",
   "ui.pick_day": "ഒരു തീയതി തിരഞ്ഞെടുക്കുക",
   "ui.other_hospital": "മറ്റൊരു ആശുപത്രി: അതിന്റെ പേര് ടൈപ്പ് ചെയ്യുക",
   "say.no_area": "എനിക്ക് ആ സ്ഥലം ഇപ്പോ അത്ര പിടികിട്ടിയിട്ടില്ല. ഇതിൽ ഏറ്റവും അടുത്തുള്ളത് ഏതാണെന്ന് പറയാമോ: {names}.",
   "say.needed": "രക്തം എപ്പോഴാണ് വേണ്ടത്? ഇന്ന് വേണോ അതോ വേറെ ഏതെങ്കിലും ദിവസമാണോ?",
   "say.today": "ഇന്ന്",
   "say.tomorrow": "നാളെ",
-  "say.on_day": "'{date}' ന്",
-  "say.confirm": "ശരി, അപ്പൊ {day} {hospital}-ൽ {amount} വേണമല്ലേ? അങ്ങനെയല്ലേ?"
+  "say.on_day": "{date}-ന്",
+  "say.confirm": "ശരി, അപ്പൊ {day} {hospital}-ൽ {amount} വേണമല്ലേ? അങ്ങനെയല്ലേ?",
+  "ui.tagline": "എല്ലാവർക്കും ഒരു ശബ്ദം",
+  "ui.guide_no": "ഒഴിവാക്കുക: ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ ഫോട്ടോ",
+  "say.blood_group": "രോഗിയുടെ ബ്ലഡ് ഗ്രൂപ്പ് ഏതാണ്? A, B, AB അതോ O?",
+  "say.group_sign": "ഇത് {letter} പോസിറ്റീവ് ആണോ, അതോ {letter} നെഗറ്റീവ് ആണോ?",
+  "say.group_letter": "ഏത് ഗ്രൂപ്പാണ്? A, B, AB അതോ O?"
  },
  "english": {
   "ui.pin": "PIN",
@@ -440,7 +443,6 @@
   "ui.checkin_title": "Still happy to help?",
   "ui.checkin_body": "It's been 3 months. Tap to keep your alerts on or stop them. If we don't hear from you in 14 days, we'll pause them.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -484,7 +486,6 @@
   "say.again": "That's alright, I didn't quite catch that. Let's try once more.",
   "say.so_far": "Thank you, I've noted {bits}.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -513,6 +514,11 @@
   "say.today": "today",
   "say.tomorrow": "tomorrow",
   "say.on_day": "on {date}",
-  "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?"
+  "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

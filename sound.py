@@ -39,7 +39,7 @@ WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script
   const box = [...document.querySelectorAll(".hear")].pop(), button = box && box.querySelector("button");
   if (!button) return;
   w.bvHeard = w.bvHeard || {};
-  let offer = null, timer = null;
+  let offer = null, timer = null, greeting = null;
   const close = () => { clearTimeout(timer); offer?.remove(); offer = w.bvOffer = null; };
   const guide = () => { close(); w.bvPlaying?.pause(); w.bvAsked = d.greeting; document.querySelector(".st-key-guide button")?.click(); };
   const invite = () => {   // from the first word until 12 seconds after the last: touch anywhere for the voice guide
@@ -51,7 +51,7 @@ WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script
     w.bvOffer = {guide, mic: d.greeting};
   };
   const play = () => {
-    const run = playAll(d.sounds, () => { box.classList.remove("on"); timer = setTimeout(close, 12000); });
+    const run = greeting = playAll(d.sounds, () => { box.classList.remove("on"); timer = setTimeout(close, 12000); });
     run.started.then(() => { w.bvHeard[d.lang] = true; box.classList.add("on"); invite(); }).catch(() => {});
   };
   button.onclick = () => { if (box.classList.contains("on")) { w.bvPlaying?.pause(); box.classList.remove("on"); close(); } else play(); };
@@ -60,7 +60,8 @@ WELCOME = """<div class="hear"><button type="button">LABEL</button></div><script
   const gone = setInterval(() => {  // the person has moved on: be quiet
     if (box.isConnected) return;
     clearInterval(gone);
-    if (offer) { w.bvPlaying?.pause(); close(); }
+    greeting?.pause();  // only our own sound: the voice guide may already be speaking
+    if (offer) close();
   }, 250);
   if (w.bvFirst) return;
   w.bvFirst = true;

@@ -181,7 +181,6 @@
   "ui.met_thanks_title": "ਤੁਹਾਡੀ ਬੇਨਤੀ ਪੂਰੀ ਹੋ ਗਈ ਹੈ",
   "ui.checkin_title": "ਕੀ ਅਜੇ ਵੀ ਮਦਦ ਕਰਨੀ ਚਾਹੁੰਦੇ ਹੋ?",
   "say.check_slip": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਪਰਚੀ ਨਾਲ ਇਹ ਡਿਟੇਲਜ਼ ਚੈੱਕ ਕਰ ਲਓ।",
-  "say.blood_group": "ਮਰੀਜ਼ ਦਾ ਬਲੱਡ ਗਰੁੱਪ ਕੀ ਹੈ? ਕੀ ਇਹ ਪਾਜ਼ਿਟਿਵ ਹੈ ਜਾਂ ਨੈਗੇਟਿਵ?",
   "say.units": "ਡਾਕਟਰ ਨੇ ਕਿੰਨੇ ਯੂਨਿਟ ਮੰਗੇ ਨੇ?",
   "say.component": "ਕੀ ਉਹਨਾਂ ਨੂੰ ਪੂਰਾ ਖੂਨ, ਰੈੱਡ ਸੈੱਲਜ਼ ਜਾਂ ਪਲੇਟਲੈਟਸ ਦੀ ਲੋੜ ਹੈ?",
   "say.hospital": "ਤੇ ਉਹ ਕਿਹੜੇ ਹਸਪਤਾਲ 'ਚ ਨੇ?",
@@ -230,7 +229,6 @@
   "say.say_yes": "ਹਾਂ ਕਹੋ, ਅਤੇ ਮੈਂ ਆਸ-ਪਾਸ ਦੇ ਵਾਲੰਟੀਅਰਾਂ ਨੂੰ ਅਲਰਟ ਕਰਾਂਗੀ। ਜਾਂ ਮੈਨੂੰ ਦੱਸੋ ਕਿ ਕੀ ਬਦਲਣਾ ਹੈ।",
   "say.tap_yes": "ਜੇ ਹਾਂ, ਤਾਂ ਹੇਠਾਂ ਵਾਲੇ ਬਟਨ 'ਤੇ ਟੈਪ ਕਰੋ ਜਾਂ ਬੱਸ ਹਾਂ ਕਹੋ, ਅਤੇ ਮੈਂ ਆਸ-ਪਾਸ ਦੇ ਵਾਲੰਟੀਅਰਾਂ ਨੂੰ ਅਲਰਟ ਕਰਾਂਗੀ।",
   "ui.guide_touch": "ਕਿਤੇ ਵੀ ਛੂਹੋ, ਤੇ ਮੈਂ ਆਵਾਜ਼ ਰਾਹੀਂ ਤੁਹਾਨੂੰ ਰਸਤਾ ਦੱਸਾਂਗਾ",
-  "ui.guide_no": "ਨਹੀਂ, ਮੈਂ ਸਕਰੀਨ ਵਰਤ ਲਵਾਂਗਾ",
   "ui.guide_speaking": "ਮੈਂ ਬੋਲ ਰਿਹਾ ਹਾਂ। ਹੁਣ ਜਵਾਬ ਦੇਣ ਲਈ ਛੋਹੋ।",
   "ui.guide_listening": "ਮੈਂ ਸੁਣ ਰਿਹਾ ਹਾਂ। ਜਦੋਂ ਗੱਲ ਖ਼ਤਮ ਹੋ ਜਾਵੇ ਤਾਂ ਟੱਚ ਕਰਿਓ।",
   "ui.guide_thinking": "ਇੱਕ ਮਿੰਟ...",
@@ -255,7 +253,12 @@
   "say.area": "ਉਹ ਹਸਪਤਾਲ ਕਿਹੜੇ ਏਰੀਏ 'ਚ ਹੈ?",
   "say.no_area": "ਮੈਨੂੰ ਅਜੇ ਉਸ ਇਲਾਕੇ ਬਾਰੇ ਨਹੀਂ ਪਤਾ। ਕਿਰਪਾ ਕਰਕੇ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਸਭ ਤੋਂ ਨੇੜੇ ਵਾਲੀ ਜਗ੍ਹਾ ਦੱਸੋ: {names}।",
   "say.needed": "ਤੁਹਾਨੂੰ ਖੂਨ ਕਦੋਂ ਚਾਹੀਦਾ ਹੈ? ਅੱਜ, ਜਾਂ ਕਿਸੇ ਹੋਰ ਦਿਨ?",
-  "ui.on_day": "{date} ਨੂੰ"
+  "ui.on_day": "{date} ਨੂੰ",
+  "ui.tagline": "ਇੱਕ ਆਵਾਜ਼ ਸਭ ਲਈ",
+  "ui.guide_no": "ਛੱਡੋ: ਟਾਈਪ ਜਾਂ ਫੋਟੋ",
+  "say.blood_group": "ਮਰੀਜ਼ ਦਾ ਬਲੱਡ ਗਰੁੱਪ ਕੀ ਹੈ? A, B, AB ਜਾਂ O?",
+  "say.group_sign": "ਕੀ ਇਹ {letter} ਪਾਜ਼ਿਟਿਵ ਹੈ, ਜਾਂ {letter} ਨੈਗੇਟਿਵ?",
+  "say.group_letter": "ਅਤੇ ਕਿਹੜਾ ਗਰੁੱਪ ਹੈ? A, B, AB ਜਾਂ O?"
  },
  "english": {
   "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank.",
@@ -439,7 +442,6 @@
   "ui.met_thanks_title": "The request is complete",
   "ui.checkin_title": "Still happy to help?",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -488,7 +490,6 @@
   "say.say_yes": "Say yes, and I'll alert volunteers nearby. Or tell me what to change.",
   "say.tap_yes": "If yes, tap the button below or just say yes, and I'll alert volunteers nearby.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -513,6 +514,11 @@
   "say.area": "Which area is that hospital in?",
   "say.no_area": "I don't know that area yet. Please say the nearest of these: {names}.",
   "say.needed": "When do you need the blood? Today, or on another day?",
-  "ui.on_day": "on {date}"
+  "ui.on_day": "on {date}",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

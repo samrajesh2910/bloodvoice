@@ -50,7 +50,6 @@
   "say.slip": "నేను ఆ స్లిప్ చదివాను.",
   "say.slip_unclear": "నేను ఆ స్లిప్‌ను స్పష్టంగా చదవలేకపోయాను, కానీ మీరు నాకు చెప్పవచ్చు.",
   "say.check_slip": "దయచేసి ఈ వివరాలను మీ స్లిప్‌తో సరిపోల్చి చూడండి.",
-  "say.blood_group": "రోగి యొక్క రక్త సమూహం ఏమిటి? ఇది పాజిటివ్ లేదా నెగటివ్?",
   "say.units": "డాక్టర్ ఎన్ని యూనిట్లు అడిగారు?",
   "say.-": "నెగటివ్",
   "component.whole_blood": "హోల్ బ్లడ్",
@@ -230,7 +229,6 @@
   "say.say_yes": "సరే అని చెప్పండి, నేను సమీపంలోని వాలంటీర్లను అప్రమత్తం చేస్తాను. లేదా ఏమి మార్చాలో నాకు చెప్పండి.",
   "say.tap_yes": "అవును అయితే, కింద ఉన్న బటన్ నొక్కండి లేదా కేవలం అవును అని చెప్పండి, నేను సమీపంలోని వాలంటీర్లను అప్రమత్తం చేస్తాను.",
   "ui.guide_touch": "ఎక్కడైనా నొక్కండి, నేను వాయిస్ ద్వారా మీకు దారి చూపిస్తాను",
-  "ui.guide_no": "లేదు, నేను స్క్రీన్ వాడుకుంటాను",
   "ui.guide_speaking": "నేను మాట్లాడుతున్నాను. ఇప్పుడు ఆన్సర్ చేయడానికి టచ్ చేయండి.",
   "ui.guide_listening": "నేను వింటున్నాను. అయిపోయాక టచ్ చేయండి.",
   "ui.guide_thinking": "ఒక్క నిమిషం...",
@@ -255,7 +253,12 @@
   "say.today": "ఈ రోజు",
   "say.tomorrow": "రేపు",
   "say.on_day": "{date} న",
-  "say.confirm": "సరే, {day} నాడు {hospital} లో {amount} కావాలి, అంతే కదా?"
+  "say.confirm": "సరే, {day} నాడు {hospital} లో {amount} కావాలి, అంతే కదా?",
+  "ui.tagline": "అన్నింటికీ ఒక స్వరం",
+  "say.blood_group": "పేషెంట్ బ్లడ్ గ్రూప్ ఏది? A, B, AB లేక O?",
+  "say.group_sign": "ఇది {letter} పాజిటివ్ ఆ, లేక {letter} నెగటివ్ ఆ?",
+  "say.group_letter": "మరి ఏ గ్రూప్ అది? A, B, AB లేక O?",
+  "ui.guide_no": "Skip: type లేదా photo"
  },
  "english": {
   "ui.scan_file": "Take or choose a photo of the slip",
@@ -308,7 +311,6 @@
   "say.slip": "I've read the slip.",
   "say.slip_unclear": "I couldn't read that slip clearly, but you can tell me instead.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.-": "negative",
   "component.whole_blood": "whole blood",
@@ -488,7 +490,6 @@
   "say.say_yes": "Say yes, and I'll alert volunteers nearby. Or tell me what to change.",
   "say.tap_yes": "If yes, tap the button below or just say yes, and I'll alert volunteers nearby.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -513,6 +514,11 @@
   "say.today": "today",
   "say.tomorrow": "tomorrow",
   "say.on_day": "on {date}",
-  "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?"
+  "say.confirm": "Okay, so you need {amount} at {hospital}, {day}. Did I get that right?",
+  "ui.tagline": "A voice for all",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?",
+  "ui.guide_no": "Skip: type or photo"
  }
 }

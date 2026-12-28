@@ -70,7 +70,6 @@
   "ui.met_title": "ನಿಮ್ಮ ವಿನಂತಿ ಪೂರ್ಣವಾಗಿದೆ",
   "ui.met_body": "ನೀವು ಕೇಳಿದ ಡೋನೇಷನ್ ಮಾಡಲಾಗಿದೆ. ರೋಗಿಯ ಶೀಘ್ರ ಚೇತರಿಕೆಗೆ ನಮ್ಮ ಶುಭಾಶಯಗಳು.",
   "say.check_slip": "ನಿಮ್ಮ ಸ್ಲಿಪ್‌ನಲ್ಲಿರುವ ವಿವರಗಳನ್ನು ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.",
-  "say.blood_group": "ರೋಗಿಯ ರಕ್ತದ ಗುಂಪು ಯಾವುದು? ಅದು ಪಾಸಿಟಿವ್ ಅಥವಾ ನೆಗೆಟಿವ್?",
   "say.units": "ಡಾಕ್ಟರ್ ಎಷ್ಟು ಯೂನಿಟ್ ಕೇಳಿದ್ದಾರೆ?",
   "say.component": "ಅವರಿಗೆ ಪೂರ್ಣ ರಕ್ತ, ರೆಡ್ ಸೆಲ್ಸ್ ಅಥವಾ ಪ್ಲೇಟ್‌ಲೆಟ್ಸ್ ಬೇಕೇ?",
   "say.hospital": "ಮತ್ತು ಅವರು ಯಾವ ಆಸ್ಪತ್ರೆಯಲ್ಲಿದ್ದಾರೆ?",
@@ -226,7 +225,6 @@
   "say.again": "ಪರವಾಗಿಲ್ಲ, ಅದು ನನಗೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸೋಣ.",
   "say.so_far": "ಧನ್ಯವಾದಗಳು, ನಾನು {bits} ನ ಬರೆದುಕೊಂಡಿದ್ದೀನಿ.",
   "ui.guide_touch": "ಎಲ್ಲಿ ಬೇಕಾದರೂ ಮುಟ್ಟಿರಿ, ನಾನು ಧ್ವನಿಯ ಮೂಲಕ ನಿಮಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುತ್ತೇನೆ",
-  "ui.guide_no": "ಇಲ್ಲ, ನಾನು ಸ್ಕ್ರೀನ್ ಬಳಸುತ್ತೇನೆ",
   "ui.guide_speaking": "ನಾನು ಮಾತಾಡ್ತಾ ಇದ್ದೀನಿ. ಈಗ ಉತ್ತರಿಸೋಕೆ ಟಚ್ ಮಾಡಿ.",
   "ui.guide_listening": "ನಾನು ಕೇಳ್ತಾ ಇದ್ದೀನಿ. ಮುಗಿದ ಮೇಲೆ ಟಚ್ ಮಾಡಿ.",
   "ui.guide_thinking": "ಒಂದು ಕ್ಷಣ...",
@@ -247,7 +245,7 @@
   "ui.needed": "ಬೇಕಾದಾಗ",
   "ui.today": "ಇವತ್ತು",
   "ui.tomorrow": "ನಾಳೆ",
-  "ui.on_day": "on {date} ರಂದು",
+  "ui.on_day": "{date} ರಂದು",
   "ui.pick_day": "ಒಂದು ದಿನಾಂಕವನ್ನು ಆರಿಸಿಕೊಳ್ಳಿ",
   "ui.other_hospital": "ಇನ್ನೊಂದು ಆಸ್ಪತ್ರೆ: ಅದರ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ",
   "ui.hospital_area": "ಆಸ್ಪತ್ರೆಯ ಪ್ರದೇಶ",
@@ -255,7 +253,12 @@
   "ui.example": "ನನ್ನ ಅಪ್ಪನಿಗೆ ಇವತ್ತು Demo City Hospital-ನಲ್ಲಿ 2 ಯೂನಿಟ್ O ಪಾಸಿಟಿವ್ ಹೋಲ್ ಬ್ಲಡ್ ಬೇಕಾಗಿದೆ.",
   "ui.need_body": "{hospital} ಗೆ {day} ರಂದು {component} ಬೇಕಾಗಿದೆ, ಸುಮಾರು {km} ಕಿ.ಮೀ ದೂರದಲ್ಲಿದೆ. ನೀವು ಸಹಾಯ ಮಾಡಬಹುದಾ?",
   "say.no_hospital": "ಆಸ್ಪತ್ರೆ ಹೆಸರು ಕರೆಕ್ಟ್ ಆಗಿ ಹೇಳ್ಬೇಕು. ನೀವು {names} ಅಂತ ಹೇಳ್ತಿದ್ದೀರಾ? ಅದು ಬೇರೆ ಯಾವುದಾದ್ರೂ ಆದ್ರೆ, ದಯವಿಟ್ಟು ಅದರ ಪೂರ್ತಿ ಹೆಸರು ಹೇಳಿ.",
-  "say.area": "ಆ ಹಾಸ್ಪಿಟಲ್ ಯಾವ ಏರಿಯಾದಲ್ಲಿ ಇದೆ?"
+  "say.area": "ಆ ಹಾಸ್ಪಿಟಲ್ ಯಾವ ಏರಿಯಾದಲ್ಲಿ ಇದೆ?",
+  "ui.tagline": "ಎಲ್ಲರಿಗೂ ಒಂದು ಧ್ವನಿ",
+  "ui.guide_no": "ಬಿಟ್ಟುಬಿಡಿ: ಟೈಪ್ ಅಥವಾ ಫೋಟೋ",
+  "say.blood_group": "ರೋಗಿಯ ರಕ್ತದ ಗುಂಪು ಯಾವುದು? A, B, AB ಅಥವಾ O?",
+  "say.group_sign": "ಇದು {letter} ಪಾಸಿಟಿವ್ ಆಗಿದೆಯಾ, ಅಥವಾ {letter} ನೆಗೆಟಿವ್ ಆಗಿದೆಯಾ?",
+  "say.group_letter": "ಮತ್ತು ಇದು ಯಾವ ಗುಂಪು? A, B, AB ಅಥವಾ O?"
  },
  "english": {
   "ui.say_lang_help": "For example, say \"Tamil\" or \"Bengali\".",
@@ -328,7 +331,6 @@
   "ui.met_title": "Your request is complete",
   "ui.met_body": "The donations you asked for have been made. We wish the patient a good recovery.",
   "say.check_slip": "Please check these details against your slip.",
-  "say.blood_group": "What's the patient's blood group? Is it positive or negative?",
   "say.units": "How many units did the doctor ask for?",
   "say.component": "Do they need whole blood, red cells or platelets?",
   "say.hospital": "And which hospital are they in?",
@@ -484,7 +486,6 @@
   "say.again": "That's alright, I didn't quite catch that. Let's try once more.",
   "say.so_far": "Thank you, I've noted {bits}.",
   "ui.guide_touch": "Touch anywhere, and I will guide you by voice",
-  "ui.guide_no": "No, I will use the screen",
   "ui.guide_speaking": "I am speaking. Touch to answer now.",
   "ui.guide_listening": "I am listening. Touch when you finish.",
   "ui.guide_thinking": "One moment...",
@@ -513,6 +514,11 @@
   "ui.example": "My father needs 2 units of O positive whole blood at Demo City Hospital today.",
   "ui.need_body": "{hospital} needs {component} {day}, about {km} km away. Can you help?",
   "say.no_hospital": "I want to get the hospital right. Do you mean {names}? If it's another one, please say its full name.",
-  "say.area": "Which area is that hospital in?"
+  "say.area": "Which area is that hospital in?",
+  "ui.tagline": "A voice for all",
+  "ui.guide_no": "Skip: type or photo",
+  "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
+  "say.group_sign": "Is it {letter} positive, or {letter} negative?",
+  "say.group_letter": "And which group is it? A, B, AB or O?"
  }
 }

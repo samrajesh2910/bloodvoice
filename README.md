@@ -1,5 +1,7 @@
 # BloodVoice
 
+*A voice for all*
+
 **Ask for blood in your own language, just by speaking.** BloodVoice finds eligible volunteers nearby and alerts the
 nearest first. Built with Sarvam AI.
 
@@ -132,7 +134,8 @@ name. Health and privacy sentences are translated back to English in `data/langu
 | Does it keep to what people say? 28 typed sentences in English, Tamil and Hindi, checked with Sarvam 105B (`detail_check.py`), 27 December | 28 of 28 right after fixes. The first run was 18 of 26, with **nothing made up** in either run |
 | Is it a yes? 15 typed answers in English, Tamil and Hindi, checked with Prism | 12 as expected. **None was wrongly taken as a yes.** The 3 others were "wait a moment", taken as no |
 | A friend tried it alone, 27 December | Found a serious bug: after "Yes", the app read back different details. No one was alerted, because it asked again. The app now checks for a yes first and keeps only details the person really said |
-| Rules, texts and browser scripts (`pytest`) | 120 automatic tests pass |
+| Testers, 28 December | In Gujarati, the app kept asking for the blood group after "Positive". It now remembers half an answer and asks only for the other half. The four ways to ask are now laid out two by two |
+| Rules, texts and browser scripts (`pytest`) | 146 automatic tests pass |
 
 Still to do: an accuracy test with real recordings and slips.
 
