@@ -13,3 +13,7 @@ samples/*.pdf
 
 # Voice samples made by voice_samples.py
 voices/
+
+# Accuracy test: results and test slips stay on this computer
+accuracy_results.json
+test_slips/

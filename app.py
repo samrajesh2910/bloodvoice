@@ -319,7 +319,7 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
         elif slip:
             said = "📄 " + t(lang, "slip_sent")
             try:
-                new = read_slip(client, slip.getvalue(), slip.type == "application/pdf")
+                new = read_slip(client, slip.getvalue(), slip.type == "application/pdf", hospitals=NAMES)
             except Exception as e:
                 print("Slip not read:", e)
                 new = clean({})

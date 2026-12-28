@@ -28,10 +28,22 @@ BloodVoice is my attempt to bring what we did by hand to anyone, in their own la
 
 ## Try it in one minute
 
+No sign-up, key or PIN is needed. Every person and hospital in the demo is made up.
+
 1. Open the app and tap **Try an example**, or tap the green microphone and say what you need. The demo hospitals are
    Demo City, Demo North and Demo South Hospital. Name any other hospital, and the app asks which area it is in.
 2. Listen to the reply, check the details, and confirm.
 3. Follow the request on its own page.
+
+**More to try**
+
+| Try this | What you should see |
+|---|---|
+| Tap **Try a sample slip** | Document AI reads a made-up hospital slip and fills in the details |
+| Say or type *"I need A positive, 3 units at Demo Hospital"* | It asks what kind of blood, which Demo hospital and which day, instead of guessing |
+| When it reads the details back, say *"Yes, but make it 2 units"* | It changes the units and asks again. Nobody is alerted yet |
+| Choose another language beside the logo | The screen, the voice and the messages all change |
+| Tap **I will tap, not speak** | The same request with large buttons |
 
 **Want a real alert on your phone?** Tap **I want to donate**, sign up with a made-up name, blood group O+ and area Adyar,
 subscribe in the free ntfy app, tap **Accept alerts**, and then try the example again.
@@ -85,6 +97,8 @@ explained and tested.
 
 ## The Sarvam products, and why each one is here
 
+<img src="docs/sarvam_products.png" width="100%" alt="Which Sarvam product does what: Saaras hears, 105B understands, Bulbul speaks, Prism checks the yes, Document AI reads the slip, Translate and Mayura prepare the languages. Fixed rules choose the donors">
+
 | Product | What it does in BloodVoice | Why we use it | Where |
 |---|---|---|---|
 | **Saaras** `saaras:v4` | Turns speech into text and recognises the language | A worried person should not have to type. People mix English into their own language, and Saaras is built for that | `transcribe` |
@@ -118,7 +132,7 @@ name. Health and privacy sentences are translated back to English in `data/langu
 | Does it keep to what people say? 28 typed sentences in English, Tamil and Hindi, checked with Sarvam 105B (`detail_check.py`), 27 December | 28 of 28 right after fixes. The first run was 18 of 26, with **nothing made up** in either run |
 | Is it a yes? 15 typed answers in English, Tamil and Hindi, checked with Prism | 12 as expected. **None was wrongly taken as a yes.** The 3 others were "wait a moment", taken as no |
 | A friend tried it alone, 27 December | Found a serious bug: after "Yes", the app read back different details. No one was alerted, because it asked again. The app now checks for a yes first and keeps only details the person really said |
-| Rules, texts and browser scripts (`pytest`) | 104 automatic tests pass |
+| Rules, texts and browser scripts (`pytest`) | 120 automatic tests pass |
 
 Still to do: an accuracy test with real recordings and slips.
 
@@ -194,6 +208,7 @@ streamlit run app.py
 |---|---|
 | `python day1_check.py` | Tests speech, understanding and voice |
 | `python slip_check.py` | Tests reading a hospital slip |
+| `streamlit run accuracy_test.py` | Accuracy test with real recordings and made-up slips |
 | `python detail_check.py` | Checks that Sarvam 105B keeps to what people really said |
 | `python prism_check.py` | Shows how Prism judges real answers |
 | `python voice_samples.py` | Makes voice samples to compare |

@@ -12,7 +12,8 @@ from talk import reply
 
 path = Path(sys.argv[1] if len(sys.argv) > 1 else "samples/demo_slip.png")
 start = time.time()
-found = read_slip(get_client(), path.read_bytes(), path.suffix.lower() == ".pdf")
+found = read_slip(get_client(), path.read_bytes(), path.suffix.lower() == ".pdf",
+                  hospitals=["Demo City Hospital", "Demo North Hospital", "Demo South Hospital"])
 print(f"Read in {time.time() - start:.0f} seconds")
 for field in ("blood_group", "units", "component", "hospital", "needed"):
     print(f"  {field:12} {found[field] or '(not found)'}")

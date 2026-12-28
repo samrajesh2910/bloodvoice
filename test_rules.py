@@ -216,7 +216,7 @@ def test_blood_group_as_written_on_slips(written, group):
 
 
 def test_slip():
-    assert set(SLIP_SCHEMA["properties"]) == {"blood_group", "units", "component", "hospital", "needed"}  # no personal details
+    assert set(SLIP_SCHEMA["properties"]) == {"blood_group", "units", "component", "hospital", "needed", "other_date"}  # no personal details
     r = clean({"blood_group": "B +ve", "units": 2.0, "component": "red_cells", "hospital": "H", "area": "Porur", "needed": "today"})
     words, asking = reply(r, "en-IN", slip=True)
     assert asking is None and "I've read the slip." in words and "check these details against your slip" in words
@@ -406,3 +406,95 @@ def test_dates_inside_a_sentence():
     added_year = '{"needed": "05-01-2024", "words": {"needed": "5/1"}}'
     assert parse_reply(added_year, "we need it on 5/1")["needed"] == read_day("5-1")
     assert read_date("may be 2 units") is None and read_date("I need 2 mars") is None
+
+
+def test_accuracy_scores():
+    from accuracy_test import SENTENCES, score, summary
+    assert score(clean({}), {}) == {}
+    assert score(clean({"blood_group": "O-"}), {}) == {"blood_group": "WRONG"}  # made up
+    assert score(clean({"blood_group": "O+", "units": 3, "hospital": "sunrise hospital", "needed": "today"}),
+                 {"blood_group": "O+", "units": 2, "component": "red_cells", "hospital": "Sunrise Hospital", "needed": "today"}) == {
+        "blood_group": "right", "units": "WRONG", "component": "missed", "hospital": "right", "needed": "right"}
+    north, south = clean({"hospital": "Demo North Hospital"}), {"hospital": "Demo South Hospital"}
+    assert score(north, south) == {"hospital": "WRONG"}
+    for lang, asked, _, expected, _ in SENTENCES:  # the right answers must score as right
+        assert set(score(clean(expected), expected).values()) <= {"right"}
+    text = summary({"voice 01": {"heard": "x", "found": {"units": 3}, "score": {"blood_group": "right", "units": "WRONG"}, "tries": 2}})
+    assert "0 of 1 fully right" in text and "units WRONG (read 3, should be empty)" in text and "[try 2]" in text
+
+
+def test_dates_written_by_hand():
+    from make_languages import BY_HAND, good
+    assert all(good("on {date}", text, code) for code, text in BY_HAND.items())
+
+
+@pytest.mark.parametrize("said,day", [
+    ("அம்மாவுக்கு O positive whole blood 2 unit வேணும். O positive Democetal Hospital இன்னைக்கு வேணும்.", "today"),
+    ("Platelets B positive 4 unit வேணும். Demo South Hospital. 3 நாளுக்கு கழிச்சு.", "in 3 days"),
+    ("டெமோ சவுத் ஹாஸ்பிடல், மூணு நாள் கழிச்சு வேணும்", "in 3 days"), ("2 unit, आज चाहिए", "today"), ("तीन दिन बाद", "in 3 days"),
+    ("அப்பாவை இன்னைக்கு அட்மிட் பண்ணோம், 2 யூனிட் வேணும்", None), ("he was admitted today and we need 2 units", None),
+    ("today, or tomorrow", None), ("ஆமா", None), ("I last gave 3 days ago", None)])
+def test_day_said_in_everyday_words(said, day):
+    """The first three lines are what Saaras heard in the accuracy test on 28 December."""
+    from extract import read_day
+    assert parse_reply("{}", said)["needed"] == read_day(day)
+
+
+def test_slip_is_read_again_when_little_is_found():
+    from types import SimpleNamespace as N
+    from sarvam_api import read_slip
+    from pathlib import Path
+    photo = Path("samples/demo_slip.png").read_bytes()
+
+    def fake(*answers):
+        seen = []
+        ai = N(extract=lambda **k: seen.append(k) or N(status="completed", job_id=len(seen) - 1),
+               get_results=lambda job_id: N(result=answers[job_id]))
+        return N(doc_ai=ai), seen
+    client, seen = fake({"units": 2}, {"units": 3, "blood_group": "O+", "component": "whole_blood"})
+    found = read_slip(client, photo)
+    assert (found["units"], found["blood_group"], len(seen)) == (2, "O+", 2)
+    client, seen = fake({"blood_group": "A+", "component": "red_cells", "hospital": "Sunrise"})
+    assert read_slip(client, photo)["units"] is None and len(seen) == 1
+
+
+def test_forwarded_message():
+    import json
+    said = ("URGENT BLOOD REQUIRED Blood group: B -ve Need: Platelets, 2 units Patient: Test Hospital: Demo North Hospital, "
+            "3rd floor Required: today Contact: 00000 00000")
+    answer = {"blood_group": "B-", "units": 2, "component": "platelets", "hospital": "Demo North Hospital", "needed": "today",
+              "words": {"blood_group": "B -ve", "units": "2 units", "component": "Platelets", "hospital": "Demo North Hospital", "needed": "today"}}
+    assert parse_reply(json.dumps(answer), said)["blood_group"] == "B-" and parse_reply(json.dumps(answer), said)["units"] == 2
+
+
+def test_a_plain_date_on_a_slip():
+    from types import SimpleNamespace as N
+    from pathlib import Path
+    from sarvam_api import read_slip
+
+    def read(day):
+        result = {"blood_group": "O+", "units": 5, "component": "platelets", "other_date": (TODAY + timedelta(days=day)).strftime("%d-%m-%Y")}
+        ai = N(extract=lambda **k: N(status="completed", job_id=1), get_results=lambda job_id: N(result=result))
+        return read_slip(N(doc_ai=ai), Path("samples/demo_slip.png").read_bytes())["needed"]
+    assert read(3) == ago(-3)  # in the future: it must be the day blood is needed
+    assert read(0) is None and read(-1) is None  # probably the day the slip was written, so the app asks
+
+
+def test_second_round_of_the_accuracy_test():
+    """What was missed on 28 December: these dates, and hospital names in Tamil."""
+    from types import SimpleNamespace as N
+    from extract import read_day
+    from pathlib import Path
+    from sarvam_api import read_slip
+    now = date(2026, 12, 28)
+    for text, day in (("16:01:2027", "2027-01-16"), ("29, 12 2026", "2026-12-29"), ("Thursday 30 December 2026", "2026-12-30"),
+                      ("3 days later", "2026-12-31"), ("after 3 days", "2026-12-31"), ("2027-01-16", "2027-01-16"), ("2", None)):
+        assert read_day(text, now) == day, text
+    said = "4 unit B positive platelets வேணும். 3 நாள் கழிச்சு Demo South Hospital-ல வேணும்."
+    assert parse_reply("{}", said)["needed"] == read_day("in 3 days")
+    result = {"blood_group": "O+", "units": 2, "component": "whole_blood", "hospital": "டெமோ சிட்டி மருத்துவமனை"}
+    ai = N(extract=lambda **k: N(status="completed", job_id=1), get_results=lambda job_id: N(result=result))
+    for reply_, expected in (('{"hospital": "Demo City Hospital"}', "Demo City Hospital"), ("sorry", "டெமோ சிட்டி மருத்துவமனை")):
+        chat = N(completions_v2=lambda **k: N(choices=[N(message=N(content=reply_))]))
+        found = read_slip(N(doc_ai=ai, chat=chat), Path("samples/demo_slip.png").read_bytes(), hospitals=["Demo City Hospital"])
+        assert found["hospital"] == expected

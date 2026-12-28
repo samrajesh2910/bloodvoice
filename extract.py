@@ -41,11 +41,15 @@ SLIP_SCHEMA = {
                   "Null if not written"},
         "component": {"type": "string", "description": "One of whole_blood, red_cells, platelets, plasma. "
                       "PRBC, PCV, PRC and packed cells mean red_cells. RDP, SDP and platelet concentrate mean "
-                      "platelets. FFP means plasma. WB or only 'blood' means whole_blood. Null if not written"},
-        "hospital": {"type": "string", "description": "Name of the hospital, in English letters. Null if not written"},
+                      "platelets. FFP means plasma. WB means whole_blood. Null if not written, or if it "
+                      "only says 'blood'"},
+        "hospital": {"type": "string", "description": "Name of the hospital exactly as written on the slip, in the same "
+                     "script, for example Tamil. Null if not written"},
         "needed": {"type": "string", "description": "When the blood is required, only if the slip says so: today, tomorrow, "
                    "or the date as DD-MM-YYYY. Urgent or immediate means today. Never use the date the slip was "
                    "written or printed. Null if not written"},
+        "other_date": {"type": "string", "description": "Any other date on the slip, for example one marked only 'Date', "
+                       "as DD-MM-YYYY. Never a date of birth. Null if not written"},
     },
 }
 
@@ -99,6 +103,9 @@ MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", 
 def read_day(value, today=None):
     """'today', 'in 3 days', 'friday', '30-12' -> '2026-12-30'. None if unclear, past, or over 6 months away."""
     today, text = today or india_today(), str(value or "").lower().strip()
+    text = re.sub(rf"^({'|'.join(DAYS)})[, ]+(?=\d)", "", text)  # "Thursday 30 December": the date counts
+    if re.fullmatch(r"[\d\s:,./-]+", text):  # 16:01:2027 or 29, 12 2026
+        text = re.sub(r"[\s:,./-]+", "-", text)
     try:
         if text in ("today", "now", "urgent", "immediate", "immediately"):
             day = today
@@ -106,7 +113,7 @@ def read_day(value, today=None):
             day = today + timedelta(days=1)
         elif text == "day after tomorrow":
             day = today + timedelta(days=2)
-        elif m := re.fullmatch(r"in (\d{1,3}) days?", text):
+        elif m := re.fullmatch(r"(?:in |after )?(\d{1,3}) days?(?: later| after)?", text):
             day = today + timedelta(days=int(m[1]))
         elif (word := re.sub(r"^(on|this|next|coming) ", "", text)) in DAYS:
             day = today + timedelta(days=(DAYS.index(word) - today.weekday() - 1) % 7 + 1)
@@ -173,6 +180,35 @@ def read_date(said):
     return None
 
 
+# "Today" and "tomorrow" in each language, with the words for "need" that can follow them.
+DAY_WORDS = {
+    "today": "today இன்னைக்கு இன்னிக்கு இன்றைக்கு இன்று आज ఈరోజు ఇవాళ ఈరోజే ಇವತ್ತು ಇಂದು ഇന്ന് আজ আজকে આજે ਅੱਜ ଆଜି",
+    "tomorrow": "tomorrow நாளைக்கு நாளை कल उद्या రేపు ನಾಳೆ നാളെ আগামীকাল આવતીકાલે ਭਲਕੇ ଆସନ୍ତାକାଲି"}
+DAY_WORDS = {word: day for day, words in DAY_WORDS.items() for word in words.split()}
+NEED = re.compile(r"^(need|please|itself|வேண|வேணு|தேவை|चाहिए|हवे|కావాలి|ಬೇಕು|വേണം|লাগবে|দরকার|જોઈએ|ਚਾਹੀਦ|ଦରକାର)")
+
+
+def read_day_words(said):
+    """'... இன்னைக்கு வேணும்', '3 நாள் கழிச்சு' or '3 दिन बाद' -> the day. Only when the day stands beside a word for
+    "need" or alone between commas, so "he was admitted today" is not taken as the day blood is needed. "In 3 days" can stand anywhere."""
+    days = set()
+    for part in re.split(r"[.,!?;।\n]+", said.casefold()):
+        words = part.split()
+        i = 0
+        while i < len(words):
+            day, size = DAY_WORDS.get(words[i]), 1
+            number = int(words[i]) if words[i].isdigit() else NUMBERS.get(words[i])
+            after = words[i + 1:i + 3]
+            if number and len(after) == 2 and (
+                    after[0].startswith("நாள") and re.match("கழி|பிற|அப்", after[1]) or after == ["दिन", "बाद"]):
+                day, size = f"in {number} days", 3
+            if day and (size == 3 or len(words) == size or i + size < len(words) and NEED.match(words[i + size])):
+                days.add(day)
+            i += size
+    named = {DAY_WORDS[w] for w in re.split(r"[\s.,!?;।]+", said.casefold()) if w in DAY_WORDS}
+    return read_day(days.pop()) if len(days | named) == 1 and days else None
+
+
 def _plain(text):
     return re.sub(r"[\s.,!?;:'\"“”‘’()।\-]", "", str(text or "").casefold())
 
@@ -218,7 +254,7 @@ def only_said(raw: dict, text: str, names=(), asked=None) -> dict:
     kept = clean(kept)
     if asked == "units":
         kept["units"] = kept["units"] or clean({"units": read_units(text)})["units"]
-    kept["needed"] = read_date(text) or kept["needed"]
+    kept["needed"] = read_date(text) or kept["needed"] or read_day_words(text)
     return kept
 
 
