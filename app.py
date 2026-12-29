@@ -37,6 +37,11 @@ LOGO = "data:image/svg+xml;base64," + base64.b64encode(Path("static/logo.svg").r
 st.html("""<style>
 .block-container {max-width: 560px; padding-top: 4.4rem; padding-bottom: 3rem;}
 .brand {display: flex; align-items: center; gap: .45rem; font-size: 1.6rem; font-weight: 700; white-space: nowrap;}
+.st-key-logo {position: relative; gap: 0;}
+.st-key-logo .st-key-logo_home {position: absolute; inset: 0; width: 100% !important; height: 100%; z-index: 2;}
+.st-key-logo_home :is(div, button) {width: 100% !important; height: 100% !important; min-height: 0;}
+.st-key-logo_home button, .st-key-logo_home button:is(:hover, :active) {background: none; border: 0; padding: 0; color: transparent !important; overflow: hidden; box-shadow: none;}
+.st-key-logo_home button:focus-visible {outline: 3px solid #34704F; outline-offset: 2px;} .st-key-logo_home button * {opacity: 0;}
 .brand img {width: 2.6rem; height: 2.6rem;}
 .brand > div {line-height: 1.15;}
 .brand small {display: block; width: min-content; min-width: 100%; white-space: normal; font-size: .82rem; font-weight: 500; line-height: 1.2; color: #40564A;}
@@ -186,8 +191,11 @@ def language_bar(key, current="en-IN"):
 
     with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", gap="xxsmall",
                       key="headbar"):
-        st.html(f'<div class="brand"><img src="{LOGO}" alt=""><div>BloodVoice'
-                f'<small>{t(s[key], "tagline")}</small></div></div>', width="content")
+        with st.container(key="logo", width="content"):
+            st.html(f'<div class="brand"><img src="{LOGO}" alt=""><div>BloodVoice'
+                    f'<small>{t(s[key], "tagline")}</small></div></div>', width="content")
+            # An invisible button over the logo: the way home, on every page.
+            st.button(t(s[key], "home"), key="logo_home", on_click=_start_over, args=(s[key],))
         with st.container(horizontal=True, vertical_alignment="center", gap="xxsmall", width="content"):
             lang = st.selectbox("🌐", list(LANGUAGES), key=key, format_func=both_names, on_change=chosen,
                                 label_visibility="collapsed", width=178)
@@ -240,6 +248,14 @@ def bad_link():
 def _to_start(lang):
     st.query_params.clear()
     st.session_state.update(page="need", language=lang, speak_news=False)
+
+
+def _start_over(lang):
+    """The logo: back to the first page, from anywhere, with a fresh start."""
+    _to_start(lang)
+    for k in TALK:
+        st.session_state.pop(k, None)
+    st.session_state.turn = st.session_state.get("turn", 0) + 1
 
 
 def home(lang, place="top"):

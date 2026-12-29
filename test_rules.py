@@ -631,3 +631,12 @@ def test_a_hospital_name_can_say_the_area_too():
     assert plain_hospital("porur ramachandra", areas) == "Porur Ramachandra"
     for other in ("porur", "yes", "hello there", "2 units near porur", "I do not know yet where they are in porur"):
         assert plain_hospital(other, areas) is None, other
+
+
+def test_the_logo_leads_home_on_every_page():
+    from pathlib import Path
+    app = Path("app.py").read_text(encoding="utf-8")
+    bar = app.split("def language_bar")[1].split("\ndef ")[0]
+    assert 'key="logo_home"' in bar and "on_click=_start_over" in bar
+    for page in ("reply_page", "track_page", "volunteer_page"):
+        assert "saved_language(" in app.split(f"def {page}")[1].split("\ndef ")[0], page

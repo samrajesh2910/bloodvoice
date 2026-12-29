@@ -123,7 +123,7 @@ English, Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati, P
 
 Choose from the list, or say the language's name: the screen, the voice and the messages all follow. Eight languages are
 prepared by Sarvam 105B with `make_languages.py`, which rejects any sentence that loses a detail such as the hospital
-name. Health and privacy sentences are translated back to English in `data/languages/review.csv`.
+name, or that is mixed with another language. Health and privacy sentences are translated back to English in `data/languages/review.csv`.
 **All languages still need a native speaker's check before real use.**
 
 ## What has been tested
@@ -133,11 +133,32 @@ name. Health and privacy sentences are translated back to English in `data/langu
 | Two real phones, 27 December: one asked for blood, the other got the alert, said yes and marked "I have donated" | Worked from start to finish. The family's page showed every step |
 | Does it keep to what people say? 28 typed sentences in English, Tamil and Hindi, checked with Sarvam 105B (`detail_check.py`), 27 December | 28 of 28 right after fixes. The first run was 18 of 26, with **nothing made up** in either run |
 | Is it a yes? 15 typed answers in English, Tamil and Hindi, checked with Prism | 12 as expected. **None was wrongly taken as a yes.** The 3 others were "wait a moment", taken as no |
-| A friend tried it alone, 27 December | Found a serious bug: after "Yes", the app read back different details. No one was alerted, because it asked again. The app now checks for a yes first and keeps only details the person really said |
-| Testers, 28 December | In Gujarati, the app kept asking for the blood group after "Positive". It now remembers half an answer and asks only for the other half. The four ways to ask are now laid out two by two |
-| Rules, texts and browser scripts (`pytest`) | 147 automatic tests pass |
+| 16 spoken requests in one person's voice, checked with real Sarvam AI (`accuracy_test.py`), 28 December | 12 of 16 fully right. 44 of 50 details right, 5 missed, 1 wrong. **The blood group was right all 9 times it was said** |
+| 8 slips, typed and handwritten, one photographed sideways, 28 December | 5 of 8 fully right. 32 of 37 details right, 4 missed, 1 wrong. **The blood group was right on all 8** |
+| Rules, texts and browser scripts (`pytest`) | 154 automatic tests pass |
 
-Still to do: an accuracy test with real recordings and slips.
+These are small tests of our own, so they show where we are, not how it will do for everyone. This is why the app reads
+everything back, and a person always confirms before anyone is alerted.
+
+**What is still weak:** Tamil or Hindi typed in English letters is sometimes missed, and the app asks again. No fluent
+speaker has checked all the languages. It has not been tested with real patients, hospitals or people with disabilities.
+
+## What people told us
+
+We asked friends to try it, and swapped apps with fellow developers. Their feedback changed the app:
+
+| What happened | What we changed |
+|---|---|
+| A friend said "Yes", and the app read back a different blood group. Nobody was alerted, because it asked again | It checks for a yes first, and keeps only the details the person really said |
+| In Gujarati, the app kept asking for the blood group after "Positive" | It remembers half an answer, and asks only for the other half |
+| A tester typed in Tamil and was answered in English | It replies in the language you type, at any point in the conversation |
+| "I'm sorry you're going through this" did not give confidence | It now starts with "Got it. I'm here to help you reach volunteers nearby" |
+| The ways to ask were hard to take in at a glance | They are laid out two by two |
+| A phone call came in the middle of a request, and the app forgot everything | It carries on from the details so far, for up to 30 minutes |
+| "Porur Ramachandra" was missed as a hospital, and then the app asked for its area | It takes the area from the hospital's name |
+
+The idea for this section came from [Baxi](https://github.com/afreenorbit/baxi), a fellow hackathon project that listens
+well to its users.
 
 ## Who gets an alert
 
@@ -173,6 +194,8 @@ Care messages are general advice and do not replace a doctor.
 
 - Details are used only to match blood requests with donors. They are never sold or used for anything else.
 - The app does not save voice recordings, photos or the person's words. Only the confirmed details are saved.
+- If the connection drops, for example during a phone call, the details so far (never the words) stay in memory for up to
+  30 minutes, so the person can carry on.
 - Sarvam AI processes voice, text and slips, and keeps uploaded slips for up to 45 days. The app asks people to cover
   names and phone numbers, and removes hidden photo details such as location.
 - Alerts travel through ntfy.sh and contain no names. Anyone who knows a private channel name can read its alerts, so
@@ -190,6 +213,8 @@ volunteer checks, and a permanent database.
 | **Day 1**, 25 Dec | Voice request, reply and matching in English, Tamil and Hindi |
 | **Day 2**, 26 Dec | Hospital slips, 8 more languages, privacy, donor care messages, the leaf green design, and the live link |
 | **Day 3**, 27 Dec | Real phone alerts, voice guide, tap-only mode, yes by voice with Prism, calmer voices, one-tap examples, the day blood is needed, any hospital by name and area, and fixes found by testing on real phones and by a friend |
+| **Day 4**, 28 Dec | Accuracy tests with real recordings and handwritten slips, a voice made for each language, replies in the language you type, and fixes from testers |
+| **Day 5**, 29 Dec | Carrying on after a phone call, a check that no language is mixed with another, blood group words in every language, and the demo video |
 
 ## Run it yourself
 
