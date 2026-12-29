@@ -256,7 +256,9 @@
   "say.told_done": "ही विनंती आता पूर्ण झाली आहे. रुग्णाला लवकर बरे वाटावे अशी मी प्रार्थना करतो.",
   "ui.has_donated": "{name} यांनी दान केले आहे.",
   "say.area": "ते रुग्णालय कोणत्या भागात आहे?",
-  "say.needed": "तुम्हाला रक्त कधी हवे आहे? आज, की दुसर्‍या दिवशी?"
+  "say.needed": "तुम्हाला रक्त कधी हवे आहे? आज, की दुसर्‍या दिवशी?",
+  "ui.demo_short": "फक्त डेमो. खऱ्या आणीबाणीत हॉस्पिटलच्या ब्लड बँकेशी संपर्क साधा.",
+  "ui.demo_note": "हा एक डेमो आहे. स्वयंसेवक आणि हॉस्पिटल्स काल्पनिक आहेत. कृपया तुमची खरी वैयक्तिक माहिती देऊ नका. खऱ्या आणीबाणीत हॉस्पिटलच्या ब्लड बँकेशी संपर्क साधा."
  },
  "english": {
   "ui.lang_label": "Language",
@@ -515,6 +517,8 @@
   "say.told_done": "This request is now complete. I wish the patient a quick recovery.",
   "ui.has_donated": "{name} has donated",
   "say.area": "Which area is that hospital in?",
-  "say.needed": "When do you need the blood? Today, or on another day?"
+  "say.needed": "When do you need the blood? Today, or on another day?",
+  "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
+  "ui.demo_note": "This is a demo with made-up volunteers and hospitals. Please don't enter real personal details. In a real emergency, contact the hospital blood bank."
  }
 }

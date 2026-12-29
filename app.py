@@ -13,7 +13,7 @@ import streamlit as st
 
 import db
 import updates
-from extract import BLOOD_GROUPS, COMPONENTS, KEYS, clean, group_parts, match_name, merge, missing_fields, settle
+from extract import BLOOD_GROUPS, COMPONENTS, KEYS, clean, group_parts, match_name, merge, missing_fields, plain_hospital, settle
 from make_demo import add_demo_volunteers
 from push import notify, send_wave
 from rules import find_place, india_today, next_date, plan
@@ -405,6 +405,8 @@ def take_turn(lang, audio=None, typed="", slip=None, choice=None):
         s.half = (None, None) if new["blood_group"] else half
         if s.get("asking") == "area" and new["hospital"] and not new["area"] and match_name(new["hospital"], AREA_NAMES):
             new = {**new, "area": new["hospital"], "hospital": None}
+        if s.get("asking") == "hospital" and typed and not new["hospital"]:
+            new = {**new, "hospital": plain_hospital(typed, AREAS)}
         s.req, unclear = settle(merge(old, new), HOSPITALS, AREAS)
         nothing = not any(new[k] for k in KEYS) and not any(heard_half)
         if ready and any(s.req[k] != old[k] for k in KEYS):

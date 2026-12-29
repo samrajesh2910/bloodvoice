@@ -1,6 +1,7 @@
 """The LLM prompt, plus checks on what it returns. The LLM only reads; it never decides who can donate."""
 import json
 import re
+import unicodedata
 from datetime import date, timedelta
 from difflib import SequenceMatcher
 
@@ -61,10 +62,16 @@ def _group(value):
     return m and m[1].replace("0", "O") + ("+" if m[2][0] in "+P" else "-")
 
 
-POSITIVE = re.compile(r"^(\+(ve)?|positive|pos|plus|posi\w*|பா[சஸஜ][ிீ].*|பொ[சஸ][ிீ].*|போ[சஸ][ிீ].*|पॉ[जज़]़?ि.*|पो[जज़]़?ि.*|पाॅ.*|పాజి.*|పాసి.*|ಪಾಸಿ.*|ಪಾಜಿ.*|പോസി.*|"
-                      r"পজি.*|পজে.*|પોઝિ.*|પૉઝિ.*|પોજિ.*|ਪਾਜ਼ੀ.*|ਪਾਜ਼ਿ.*|ਪੋਜ਼.*|ପଜି.*|ପୋଜି.*)$")
-NEGATIVE = re.compile(r"^(-(ve)?|negative|neg|minus|nega\w*|[நன][ெே]க.*|ने[गग़].*|निगे.*|నెగ.*|నెగె.*|ನೆಗ.*|നെഗ.*|"
-                      r"নেগ.*|નેગ.*|ਨੈਗ.*|ਨੇਗ.*|ନେଗ.*)$")
+def _nfc(text):
+    """Some letters can be stored in two ways that look the same, such as the Punjabi and Hindi z."""
+    return unicodedata.normalize("NFC", text)
+
+
+POSITIVE = re.compile(_nfc(r"^(\+(ve)?|positive|pos|plus|posi\w*|பா[சஸஜ][ிீ].*|பொ[சஸ][ிீ].*|போ[சஸ][ிீ].*|"
+                           r"प[ॉोाॅौ][जझस]़?[िीे].*|పా[జసౙ][ిీె].*|ಪಾ[ಸಜ]಼?[ಿೀೆ].*|പോ[സ]ി.*|പോസ.*|পজ[িীে].*|পোজ.*|પ[ોૉૌા][ઝજ][િીે].*|"
+                           r"ਪ[ਾੋੌ]਼?[ਜਸ]਼?[ਿੀੇ].*|ପୋ?ଜ.*|ସକାରା.*|सकारा.*|સકારા.*)$"))
+NEGATIVE = re.compile(_nfc(r"^(-(ve)?|negative|neg|minus|nega\w*|[நன][ெே]க.*|न[ेि]ग.*|నె[గ].*|నే[గ].*|ನೆಗ.*|ನೇಗ.*|നെഗ.*|"
+                           r"ন[েি]গ.*|ન[ેિ]ગ.*|ਨ[ੈੇਿ]ਗ.*|ନ[େି]ଗ.*|नकारा.*|નકારા.*|নকারা.*|ନକାରା.*)$"))
 LETTERS = {**{x: x.upper() for x in ("a", "b", "ab", "o")}, "0": "O", "zero": "O", "oh": "O",
            "ஏ": "A", "பி": "B", "ஏபி": "AB", "ஓ": "O", "ए": "A", "बी": "B", "एबी": "AB", "ओ": "O", "ఏ": "A", "బి": "B", "బీ": "B", "ఏబి": "AB",
            "ఓ": "O", "ಎ": "A", "ಬಿ": "B", "ಎಬಿ": "AB", "ಓ": "O", "എ": "A", "ബി": "B", "എബി": "AB", "ഒ": "O", "এ": "A", "বি": "B", "এবি": "AB",
@@ -78,7 +85,7 @@ BESIDE = re.compile(r"^(group|type|blood|குரூப்|ग्रुप|గ�
 def group_parts(said, asked=False):
     """Half a blood group counts too: "O group" -> ("O", None), "Positive" -> (None, "+"), "O positive" -> ("O", "+").
     Unless we have just `asked`, a letter counts only beside a word such as "group": "a" is also an English word."""
-    words = [w for w in re.split(r"[\s.,!?;:।]+", re.sub(r"\ba[\s.]+b\b", "ab", re.sub(r"([+-])", r" \1", said.casefold()))) if w]
+    words = [w for w in re.split(r"[\s.,!?;:।]+", re.sub(r"\ba[\s.]+b\b", "ab", re.sub(r"([+-])", r" \1", _nfc(said).casefold()))) if w]
     signs = {"+" if POSITIVE.match(w) else "-" for w in words if POSITIVE.match(w) or NEGATIVE.match(w)}
     letters = set()
     for i, w in enumerate(words):
@@ -325,10 +332,28 @@ def vague(said, names):
     return not words or sum(words <= set(re.findall(r"\w+", n.lower())) for n in names) > 1
 
 
+def area_in(text, areas):
+    """The one area from our list that is named in this text, or None."""
+    said = " " + " ".join(re.findall(r"\w+", (text or "").lower())) + " "
+    found = [a["name"] for a in areas if f" {a['name'].lower()} " in said]
+    return found[0] if len(found) == 1 else None
+
+
+def plain_hospital(text, areas):
+    """We asked for the hospital and the AI found nothing, but a short answer that names one of our areas,
+    such as "porur ramachandra", is still an answer. It is read back before anyone is alerted."""
+    words = re.findall(r"[^\W\d_]+", text)
+    area = area_in(text, areas)
+    if area and len(area.split()) < len(words) <= 6 and not re.search(r"\d", text):
+        return clean_name(" ".join(w.capitalize() for w in words))
+
+
 def settle(req: dict, hospitals, areas):
     """Match the hospital and area with our lists -> (request, what is unclear: "hospital", "area" or None).
     A hospital we do not know is accepted as said; then its area tells us which volunteers are near."""
     req, names = dict(req), [h["name"] for h in hospitals]
+    if req["hospital"] and not req["area"] and not match_name(req["hospital"], names):
+        req["area"] = area_in(req["hospital"], areas)  # "Porur Ramachandra" says where it is
     if req["hospital"]:
         if known := match_name(req["hospital"], names):
             req["hospital"], req["area"] = known, next(h["area"] for h in hospitals if h["name"] == known)

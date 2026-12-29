@@ -35,6 +35,12 @@ CHECK = ["ui.health", "ui.health_list", "ui.no", "ui.yes", "ui.consent", "ui.pri
 BY_HAND = {"bn-IN": "{date} তারিখে", "gu-IN": "{date}ના રોજ", "od-IN": "{date} ତାରିଖରେ", "kn-IN": "{date} ರಂದು",
            "ml-IN": "{date}-ന്", "mr-IN": "{date} रोजी"}
 
+# Two warnings the models kept half in English, and a word for "negative" that nobody uses for blood.
+FIXED = {"gu-IN": {"say.-": "નેગેટિવ"},
+         "mr-IN": {"ui.demo_short": "फक्त डेमो. खऱ्या आणीबाणीत हॉस्पिटलच्या ब्लड बँकेशी संपर्क साधा.",
+                   "ui.demo_note": "हा एक डेमो आहे. स्वयंसेवक आणि हॉस्पिटल्स काल्पनिक आहेत. कृपया तुमची खरी वैयक्तिक माहिती देऊ नका. "
+                                   "खऱ्या आणीबाणीत हॉस्पिटलच्या ब्लड बँकेशी संपर्क साधा."}}
+
 PROMPT = """Translate an Indian blood donation app from English into {language}, in {language} script.
 The input is JSON: each number has the English, "en", and sometimes a Hindi version, "hi", only to show the tone.
 Return one JSON object with the same numbers. Each value is one string with only the {language} text,
@@ -79,7 +85,7 @@ def good(english, translated, code):
     # Sometimes the Hindi example comes back, whole or in part. No letter of another Indian script may be there.
     if any(0x0900 <= ord(c) <= 0x0D7F and not low <= ord(c) <= high and c not in "।॥" for c in translated):
         return False
-    if code == "mr-IN" and "\u093c" in unicodedata.normalize("NFD", translated):  # the dot under a letter, as in फ़ोटो
+    if code == "mr-IN" and "\u093c" in unicodedata.normalize("NFD", translated.replace("ऱ", "")):  # the dot under a letter, as in फ़ोटो, but not Marathi's own ऱ
         return False
     if code == "mr-IN" and HINDI & set(re.findall(r"[\u0900-\u097F]+", translated)):  # the same letters as Hindi
         return False
@@ -165,6 +171,7 @@ def main():
         words = {k: v for k, v in old["words"].items() if old["english"].get(k) == english.get(k) and good(english[k], v, code)}
         if code in BY_HAND:
             words = {**words, **{k: BY_HAND[code] for k in ("ui.on_day", "say.on_day")}}
+        words.update(FIXED.get(code, {}))
         todo = [k for k in english if k not in words]
         print(f"{name}: {len(todo)} sentences to translate...")
         words.update(translate(client, code, todo, english, hindi))

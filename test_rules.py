@@ -605,3 +605,29 @@ def test_no_language_is_mixed_with_another():
         if path.exists():
             d = json.loads(path.read_text(encoding="utf-8"))
             assert [k for k, v in d["words"].items() if not good(d["english"][k], v, code)] == [], code
+
+
+def test_every_language_understands_its_own_words_for_the_blood_group():
+    """In Marathi, "positive" was not recognised, so nobody could get past the blood group."""
+    from extract import group_parts
+    from texts import T
+    for code, say in SAY.items():
+        assert group_parts(f"O {say['+']}", True) == ("O", "+"), code
+        assert group_parts(f"O {say['-']}", True) == ("O", "-"), code
+        assert group_parts(T[code]["example"]) == ("O", "+"), code  # the "Try an example" button
+    for text in ("A पॉझिटिव्ह", "ए पॉझिटिव", "ਏ ਪਾਜ਼ੇਟਿਵ", "A પોઝીટીવ", "এ পজেটিভ", "ಎ ಪಾಸಿಟೀವ್", "എ പോസിറ്റീവ്", "ఏ పాజిటివ్", "ଏ ପଜିଟିଭ"):
+        assert group_parts(text, True) == ("A", "+"), text
+    for text in ("B निगेटिव्ह", "B নেগেটিভ", "બી નેગેટિવ", "ਬੀ ਨੈਗੇਟਿਵ", "B ನೆಗೆಟಿವ್", "B നെഗറ്റീവ്", "బి నెగటివ్", "B ନେଗେଟିଭ"):
+        assert group_parts(text, True) == ("B", "-"), text
+
+
+def test_a_hospital_name_can_say_the_area_too():
+    from extract import plain_hospital, settle
+    areas, hospitals = [{"name": "Porur"}, {"name": "T Nagar"}, {"name": "Adyar"}], [{"name": "Demo City Hospital", "area": "T Nagar"}]
+    req = {"blood_group": "A+", "units": 2, "component": "platelets", "hospital": "Porur Ramachandra", "area": None, "needed": None}
+    assert settle(req, hospitals, areas)[0]["area"] == "Porur"
+    assert settle({**req, "hospital": "Ramachandra Hospital"}, hospitals, areas)[0]["area"] is None
+    assert settle({**req, "hospital": "Demo City Hospital"}, hospitals, areas)[0]["area"] == "T Nagar"
+    assert plain_hospital("porur ramachandra", areas) == "Porur Ramachandra"
+    for other in ("porur", "yes", "hello there", "2 units near porur", "I do not know yet where they are in porur"):
+        assert plain_hospital(other, areas) is None, other
