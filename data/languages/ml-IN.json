@@ -189,8 +189,6 @@
   "say.units_only": "{units} യൂണിറ്റ്",
   "say.one_unit_only": "1 യൂണിറ്റ്",
   "say.+": "പോസിറ്റീവ്",
-  "ui.met_stop_body": "{hospital}-ലെ {group} request cover ചെയ്യപ്പെടും. Help ചെയ്യാൻ ready ആയി നിന്നതിന് thanks.",
-  "ui.met_thanks_body": "{hospital}-ലെ {group} request cover ചെയ്യപ്പെടും. താങ്കളുടെ donation ഒരു difference ഉണ്ടാക്കി.",
   "ui.demo_short": "ഡെമോ മാത്രം. യഥാർത്ഥ അടിയന്തര സാഹചര്യത്തിൽ, ആശുപത്രിയിലെ ബ്ലഡ് ബാങ്കിൽ ബന്ധപ്പെടുക.",
   "ui.speak_sub": "പൂർത്തിയാകുമ്പോൾ വീണ്ടും ടാപ്പ് ചെയ്യുക. 30 സെക്കൻഡ് വരെ.",
   "ui.donate_sub": "ഒരു വോളന്റിയറായി ചേരുക. ഇതിന് രണ്ട് മിനിറ്റ് മതി.",
@@ -258,7 +256,9 @@
   "say.blood_group": "രോഗിയുടെ ബ്ലഡ് ഗ്രൂപ്പ് ഏതാണ്? A, B, AB അതോ O?",
   "say.group_sign": "ഇത് {letter} പോസിറ്റീവ് ആണോ, അതോ {letter} നെഗറ്റീവ് ആണോ?",
   "say.group_letter": "ഏത് ഗ്രൂപ്പാണ്? A, B, AB അതോ O?",
-  "say.start": "മനസ്സിലായി. അടുത്തുള്ള വോളന്റിയർമാരെ കണ്ടെത്താൻ നിങ്ങളെ സഹായിക്കാനാണ് ഞാൻ ഇവിടെയുള്ളത്."
+  "say.start": "മനസ്സിലായി. അടുത്തുള്ള വോളന്റിയർമാരെ കണ്ടെത്താൻ നിങ്ങളെ സഹായിക്കാനാണ് ഞാൻ ഇവിടെയുള്ളത്.",
+  "ui.met_stop_body": "ആശുപത്രിയായ {hospital}-ൽ {group}-ന്റെ ആവശ്യം നിറവേറ്റിയിട്ടുണ്ട്. സഹായിക്കാൻ തയ്യാറായി വന്നതിന് നന്ദി.",
+  "ui.met_thanks_body": "ആ {hospital}-ലെ {group}-ന്റെ ആവശ്യം നിറവേറ്റപ്പെട്ടു. നിങ്ങളുടെ രക്തദാനം വലിയൊരു മാറ്റമുണ്ടാക്കി."
  },
  "english": {
   "ui.pin": "PIN",
@@ -450,8 +450,6 @@
   "say.units_only": "{units} units",
   "say.one_unit_only": "1 unit",
   "say.+": "positive",
-  "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help.",
-  "ui.met_thanks_body": "The {group} request at {hospital} is covered. Your donation made a difference.",
   "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
   "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
   "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
@@ -519,6 +517,8 @@
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
   "say.group_letter": "And which group is it? A, B, AB or O?",
-  "say.start": "Got it. I'm here to help you reach volunteers nearby."
+  "say.start": "Got it. I'm here to help you reach volunteers nearby.",
+  "ui.met_stop_body": "The {group} request at {hospital} is covered. Thank you for being ready to help.",
+  "ui.met_thanks_body": "The {group} request at {hospital} is covered. Your donation made a difference."
  }
 }

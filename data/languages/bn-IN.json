@@ -1,6 +1,5 @@
 {
  "words": {
-  "ui.scan_help": "फ़ोटो लेने से पहले नाम और फ़ोन नंबर ढक दें। Sarvam AI पर्চি पढ़ता है और अपलोड की गई फ़ोटो 45 दिन तक रखता है। हम फ़ोटो नहीं रखते।",
   "ui.pin": "PIN",
   "ui.col_volunteer": "স্বেচ্ছাসেবক",
   "ui.col_group": "গ্রুপ",
@@ -26,7 +25,6 @@
   "ui.donated": "রক্তদান করা হয়েছে",
   "ui.sent_ok": "কাছাকাছি {n} জন স্বেচ্ছাসেবককে সতর্ক করা হয়েছে। অনুগ্রহ করে হাসপাতালের ব্লাড ব্যাংকের সাথেও যোগাযোগ রাখুন।",
   "ui.nobody": "কাছাকাছি আমরা কোনো যোগ্য স্বেচ্ছাসেবককে খুঁজে পাইনি। দয়া করে এখনই হাসপাতালের ব্লাড ব্যাংকে যোগাযোগ করুন।",
-  "ui.privacy_list": "- हम आपकी आवाज़ या आपके शब्द नहीं सहेजते, केवल वह जानकारी जिसकी आप पुष्टि करते हैं।\n- आपकी बात समझने के लिए Sarvam AI आपकी आवाজ और लिखे हुए शब्दों को प्रोसेस करता है। पर्ची स्कैन करने पर वह फ़ोटो 45 दिन तक रखता है।\n- सूचनाओं में ब्लड ग्रुप और अस्पताल होता है, किसी का नाम नहीं।\n- पूरे हो चुके अनुरोध 30 दिन बाद हटा दिए जाते हैं।\n- स्वयंसेवक कभी भी सूचनाएँ रोक सकते हैं या अपनी जानकारी हटा सकते हैं।",
   "ui.give_hello": "ধন্যবাদ এখানে আসার জন্য।",
   "ui.give_sub": "এতে প্রায় দুই মিনিট সময় লাগবে। আপনি কখন সাহায্য করবেন সেটা আপনি নিজেই ঠিক করুন।",
   "ui.name": "নাম",
@@ -187,7 +185,6 @@
   "say.one_unit_only": "১ ইউনিট",
   "say.+": "পজিটিভ",
   "ui.r_no": "এবার আর না",
-  "say.one_unit_of": "1-টা unit {rest}",
   "ui.demo_short": "শুধু ডেমো। আসল ইমার্জেন্সিতে, হাসপাতালের ব্লাড ব্যাংকে যোগাযোগ করুন।",
   "ui.speak_sub": "শেষ হলে আবার ট্যাপ করুন। ৩০ সেকেন্ড পর্যন্ত।",
   "ui.donate_sub": "স্বেচ্ছাসেবক হিসেবে যোগ দিন। এতে মাত্র দুই মিনিট সময় লাগবে।",
@@ -258,10 +255,12 @@
   "say.blood_group": "রোগীর রক্তের গ্রুপ কী? A, B, AB না O?",
   "say.group_sign": "এটা কি {letter} পজিটিভ, না {letter} নেগেটিভ?",
   "say.group_letter": "আর কোন গ্রুপ? A, B, AB না O?",
-  "say.start": "ঠিক আছে। কাছাকাছি থাকা ভলান্টিয়ারদের কাছে পৌঁছাতে আমি আপনাকে সাহায্য করছি।"
+  "say.start": "ঠিক আছে। কাছাকাছি থাকা ভলান্টিয়ারদের কাছে পৌঁছাতে আমি আপনাকে সাহায্য করছি।",
+  "ui.scan_help": "দয়া করে ছবি তোলার আগে নাম এবং ফোন নম্বর ঢেকে দিন। Sarvam AI আমাদের জন্য এটি পড়ে এবং আপলোড করা ছবি ৪৫ দিন পর্যন্ত রাখে। আমরা ছবি রাখি না।",
+  "ui.privacy_list": "- আমরা আপনার কণ্ঠস্বর বা আপনার কথা সংরক্ষণ করি না, শুধুমাত্র আপনি যে তথ্যগুলো নিশ্চিত করেন সেগুলোই রাখি।\n- অ্যাপটি আপনাকে বুঝতে পারার জন্য Sarvam AI আপনার কণ্ঠস্বর এবং লেখা প্রসেস করে। আপনি যদি কোনো স্লিপ স্ক্যান করেন, তবে এটি ছবিটি ৪৫ দিন পর্যন্ত রাখে।\n- অ্যালার্টগুলোতে রক্ত গ্রুপ এবং হাসপাতাল দেখানো হয়, কারও নাম নয়।\n- সম্পন্ন হওয়া অনুরোধগুলো ৩০ দিন পর মুছে ফেলা হয়।\n- স্বেচ্ছাসেবকরা যেকোনো সময় অ্যালার্ট বন্ধ করতে পারেন বা তাদের তথ্য মুছে ফেলতে পারেন।",
+  "say.one_unit_of": "১ ইউনিট {rest}"
  },
  "english": {
-  "ui.scan_help": "Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.",
   "ui.pin": "PIN",
   "ui.col_volunteer": "Volunteer",
   "ui.col_group": "Group",
@@ -287,7 +286,6 @@
   "ui.donated": "Donated",
   "ui.sent_ok": "{n} nearby volunteers have been alerted. Please stay in touch with the hospital blood bank too.",
   "ui.nobody": "We couldn't find an eligible volunteer nearby. Please contact the hospital blood bank now.",
-  "ui.privacy_list": "- We don't save your voice or your words, only the details you confirm.\n- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.\n- Alerts show the blood group and hospital, never anyone's name.\n- Finished requests are deleted after 30 days.\n- Volunteers can pause alerts or delete their details at any time.",
   "ui.give_hello": "Thank you for being here.",
   "ui.give_sub": "It takes about two minutes. You choose when to help.",
   "ui.name": "Name",
@@ -448,7 +446,6 @@
   "say.one_unit_only": "1 unit",
   "say.+": "positive",
   "ui.r_no": "not this time",
-  "say.one_unit_of": "1 unit of {rest}",
   "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
   "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
   "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
@@ -519,6 +516,9 @@
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
   "say.group_letter": "And which group is it? A, B, AB or O?",
-  "say.start": "Got it. I'm here to help you reach volunteers nearby."
+  "say.start": "Got it. I'm here to help you reach volunteers nearby.",
+  "ui.scan_help": "Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.",
+  "ui.privacy_list": "- We don't save your voice or your words, only the details you confirm.\n- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.\n- Alerts show the blood group and hospital, never anyone's name.\n- Finished requests are deleted after 30 days.\n- Volunteers can pause alerts or delete their details at any time.",
+  "say.one_unit_of": "1 unit of {rest}"
  }
 }

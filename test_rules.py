@@ -580,3 +580,28 @@ def test_the_reply_starts_with_confidence_and_only_when_it_understood():
     words, _ = reply({**empty, "units": 2, "blood_group": "O+"}, "en-IN")
     assert words.startswith("Got it.") and "sorry" not in words.lower()
     assert "Got it" not in reply(empty, "en-IN", heard_nothing=True)[0]
+
+
+def test_blood_group_with_the_short_or_long_vowel():
+    """Phone keyboards easily give the short Tamil letter for A, and the app used to ask again."""
+    from extract import group_parts, only_said
+    for text, group in {"எ பாசிட்டிவ்": "A+", "ஏ பாசிட்டிவ்": "A+", "எ பொஸிடிவ்": "A+", "எபி நெகட்டிவ்": "AB-", "ஒ பாஸிட்டிவ்": "O+",
+                        "பீ நேகடிவ்": "B-", "ऐ पॉजिटिव": "A+", "ఎ పాజిటివ్": "A+", "ಏ ಪಾಸಿಟಿವ್": "A+", "ഏ പോസിറ്റീവ്": "A+"}.items():
+        assert "".join(x or "?" for x in group_parts(text, True)) == group, text
+        assert only_said({"blood_group": group, "words": {"blood_group": text}}, text)["blood_group"] == group, text
+        wrong = "O-" if group != "O-" else "A+"
+        assert only_said({"blood_group": wrong, "words": {"blood_group": text}}, text)["blood_group"] is None, text
+
+
+def test_no_language_is_mixed_with_another():
+    """Some Punjabi, Kannada, Bengali and Gujarati sentences had come back in Hindi."""
+    import json
+    from pathlib import Path
+    from make_languages import SCRIPTS, good
+    assert not good("Can you help?", "क्या आप मदद कर ਸਕਦੇ हैं?", "pa-IN") and good("Can you help?", "ਕੀ ਤੁਸੀਂ ਮਦਦ ਕਰ ਸਕਦੇ ਹੋ?", "pa-IN")
+    assert not good("Can you help?", "क्या आप मदद कर सकते हैं?", "mr-IN") and good("Can you help?", "तुम्ही मदत करू शकता का?", "mr-IN")
+    for code in SCRIPTS:
+        path = Path(f"data/languages/{code}.json")
+        if path.exists():
+            d = json.loads(path.read_text(encoding="utf-8"))
+            assert [k for k, v in d["words"].items() if not good(d["english"][k], v, code)] == [], code

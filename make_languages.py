@@ -3,15 +3,17 @@
     python make_languages.py            all languages (a few minutes)
     python make_languages.py te-IN      just one
 
-Sarvam 105B writes the translations, and Mayura fills in any it cannot finish. Sarvam Translate then turns the health and privacy sentences back into
+Sarvam 105B writes the translations. Sarvam Translate and Mayura fill in any it cannot finish. Sarvam Translate then turns the health and privacy sentences back into
 English, so you can check them in data/languages/review.csv even if you don't read the language.
 Run it again at any time: it only redoes sentences that are missing or whose English has changed.
 """
 import csv
 import json
+import re
 import string
 import sys
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,6 +25,9 @@ FOLDER = Path("data/languages")
 BUILT_IN = ("en-IN", "ta-IN", "hi-IN")
 SCRIPTS = {"te-IN": (0x0C00, 0x0C7F), "kn-IN": (0x0C80, 0x0CFF), "ml-IN": (0x0D00, 0x0D7F), "mr-IN": (0x0900, 0x097F),
            "bn-IN": (0x0980, 0x09FF), "gu-IN": (0x0A80, 0x0AFF), "pa-IN": (0x0A00, 0x0A7F), "od-IN": (0x0B00, 0x0B7F)}
+HINDI = {"है", "हैं", "नहीं", "और", "में", "करें", "कीजिए", "लिए", "आपके", "आपकी", "आपका", "हूँ", "हाँ", "के", "को", "से", "ने", "भी", "यह", "वह", "इस",
+         "मैं", "हम", "आप", "रहे", "रही", "गया", "बताइए", "सुनिए", "दें", "लें", "करना", "अभी", "आज़माएँ", "जाँचें", "मुझे", "मेरे", "मैंने",
+         "बोलिए", "जैसे", "अस्पताल", "पर्ची", "किया", "भेजी", "केवल", "जाँच", "देखभाल", "अनुरोध", "खोलें", "लौटें", "दिया", "चुनें", "दूसरा", "पल"}  # not Marathi words
 CHECK = ["ui.health", "ui.health_list", "ui.no", "ui.yes", "ui.consent", "ui.privacy", "ui.privacy_list", "ui.scan_help",
          "ui.thanks_yes", "ui.closed", "ui.care0_body", "ui.care1_body", "ui.care3_body", "ui.care7_body",
          "say.blood_group", "say.confirm", "say.+", "say.-"]
@@ -31,11 +36,12 @@ BY_HAND = {"bn-IN": "{date} তারিখে", "gu-IN": "{date}ના રો�
            "ml-IN": "{date}-ന്", "mr-IN": "{date} रोजी"}
 
 PROMPT = """Translate an Indian blood donation app from English into {language}, in {language} script.
-The input is JSON: each number has the English, "en", and a Hindi version, "hi", to show the meaning and tone.
+The input is JSON: each number has the English, "en", and sometimes a Hindi version, "hi", only to show the tone.
 Return one JSON object with the same numbers. Each value is one string with only the {language} text,
 like {{"1": "...", "2": "..."}}. Never return "en" or "hi", and never put an object inside.
 Write any double quote inside a sentence as a single quote.
 Rules:
+- Never copy the Hindi. Every word must be {language}.
 - Write warm, simple, everyday {language} that a worried family would understand. Not formal or literary.
 - Sentences marked "spoken" are said aloud: write them the way people talk.
 - Keep every placeholder such as {{hospital}} or {{n}} exactly as it is, in English letters.
@@ -63,6 +69,20 @@ def good(english, translated, code):
     except ValueError:
         return False
     low, high = SCRIPTS[code]
+    if re.search(r"[<>_]", re.sub(r"\{\w+\}|ORGANISER_PIN", "", translated)):  # stray code
+        return False
+    # Not half in English, apart from names that stay as they are.
+    rest = re.sub(r"\{\w+\}|BloodVoice|Sarvam AI|ntfy|ORGANISER_PIN|\.env|HIV|Demo City Hospital|\b(PIN|AI|km|kg|app|AB)\b", "", translated)
+    latin, own = len(re.findall("[A-Za-z]", rest)), sum(low <= ord(c) <= high for c in translated)
+    if latin > 2 and latin > own / 4:
+        return False
+    # Sometimes the Hindi example comes back, whole or in part. No letter of another Indian script may be there.
+    if any(0x0900 <= ord(c) <= 0x0D7F and not low <= ord(c) <= high and c not in "।॥" for c in translated):
+        return False
+    if code == "mr-IN" and "\u093c" in unicodedata.normalize("NFD", translated):  # the dot under a letter, as in फ़ोटो
+        return False
+    if code == "mr-IN" and HINDI & set(re.findall(r"[\u0900-\u097F]+", translated)):  # the same letters as Hindi
+        return False
     in_script = english in ("PIN",) or any(low <= ord(c) <= high for c in translated)
     return same_blanks and in_script and translated.count("\n") == english.count("\n")
 
@@ -93,28 +113,31 @@ def pick(answer, number, english, code, alone):
 
 
 def translate(client, code, todo, english, hindi):
-    """Small groups first, then one by one, then Mayura for whatever still does not pass the checks."""
+    """Small groups first, then one by one, then Sarvam Translate and Mayura for whatever still does not pass."""
     done, prompt = {}, PROMPT.format(language=ALL_LANGUAGES[code][0])
 
     def group(keys, effort):
-        items = {str(n): {"en": english[k], "hi": hindi[k], **({"spoken": True} if k.startswith("say.") else {})}
+        # The Hindi helps with the tone, but sometimes it is copied: so never for Marathi, nor when we try again.
+        with_hindi = effort == "low" and code != "mr-IN"
+        items = {str(n): {"en": english[k], **({"hi": hindi[k]} if with_hindi else {}), **({"spoken": True} if k.startswith("say.") else {})}
                  for n, k in enumerate(keys, 1)}
         answer = patiently(lambda: ask_json(client, prompt, json.dumps(items, ensure_ascii=False),
                                             reasoning_effort=effort, max_tokens=4096)) or {}
         found = {k: pick(answer, n, english[k], code, len(keys) == 1) for n, k in enumerate(keys, 1)}
         return {k: v for k, v in found.items() if v}
 
-    def mayura(keys):
+    def translator(keys, **model):
         def line(text):
             mark = "- " if text.startswith("- ") else ""
             return mark + client.text.translate(input=text[len(mark):], source_language_code="en-IN",
-                                                target_language_code=code, model="mayura:v1",
-                                                mode="modern-colloquial").translated_text.strip()
+                                                target_language_code=code, **model).translated_text.strip()
         k = keys[0]
         text = patiently(lambda: "\n".join(line(part) for part in english[k].split("\n")))
         return {k: text} if good(english[k], text, code) else {}
 
-    for size, step in ((6, lambda keys: group(keys, "low")), (1, lambda keys: group(keys, "none")), (1, mayura)):
+    for size, step in ((6, lambda keys: group(keys, "low")), (1, lambda keys: group(keys, "none")), 
+                       (1, lambda keys: translator(keys, model="sarvam-translate:v1")),
+                       (1, lambda keys: translator(keys, model="mayura:v1", mode="modern-colloquial"))):
         left = [k for k in todo if k not in done]
         if not left:
             break
@@ -139,7 +162,7 @@ def main():
     for code in codes:
         name, path = ALL_LANGUAGES[code][0], FOLDER / f"{code}.json"
         old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"words": {}, "english": {}}
-        words = {k: v for k, v in old["words"].items() if old["english"].get(k) == english.get(k)}
+        words = {k: v for k, v in old["words"].items() if old["english"].get(k) == english.get(k) and good(english[k], v, code)}
         if code in BY_HAND:
             words = {**words, **{k: BY_HAND[code] for k in ("ui.on_day", "say.on_day")}}
         todo = [k for k in english if k not in words]

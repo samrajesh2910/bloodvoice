@@ -28,7 +28,6 @@ Telugu,ui.privacy_list,"- We don't save your voice or your words, only the detai
 Telugu,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,"ఫోటో తీసే ముందు పేర్లు, ఫోన్ నంబర్లు కవర్ చేయండి. Sarvam AI దాన్ని మా కోసం చదువుతుంది, అప్‌లోడ్ చేసిన ఫోటోలను 45 రోజుల వరకు ఉంచుకుంటుంది. మేము ఫోటోను ఉంచము.",Cover names and phone numbers before taking the photo. Sarvam AI will read it for us and keep the uploaded photos for 45 days. We will not keep the photo.
 Telugu,say.+,positive,పాజిటివ్,Positive
 Kannada,ui.health,Does any of these apply to you?,ಇವುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ನಿಮಗೆ ಅನ್ವಯಿಸುತ್ತದಾ?,Do any of these apply to you?
-Kannada,ui.health_list,"Heart, lung, kidney or liver disease, cancer, epilepsy, a bleeding disorder, diabetes on insulin, or hepatitis B, hepatitis C or HIV. Fever, infection or antibiotics in the last 2 weeks. Surgery, a tattoo or a blood transfusion in the last 12 months. Pregnant, recently delivered or breastfeeding.","दिल, फेफड़े, किडनी या लिवರ್ की बीमारी, कैंसर, मिर्गी, खून न जमने की बीमारी, इंसुलिन वाली डायबिटीज़, हेपेटाइटिस बी, हेपेटाइटिस सी या HIV.","Heart, lung, kidney, or liver disease, cancer, epilepsy, thrombosis, insulin-dependent diabetes, hepatitis B, hepatitis C, or HIV."
 Kannada,ui.no,"No, none of these","ಇಲ್ಲ, ಇವುಗಳಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ","No, none of these."
 Kannada,ui.yes,"Yes, or not sure","ಹೌದು, ಅಥವಾ ಖಚಿತವಾಗಿ ಗೊತ್ತಿಲ್ಲ","Yes, or I am not sure for sure."
 Kannada,ui.consent,I agree to my details being stored to match me with blood requests,ರಕ್ತದ ಬೇಡಿಕೆಗಳಿಗೆ ನನ್ನನ್ನು ಹೊಂದಿಸಲು ನನ್ನ ವಿವರಗಳನ್ನು ಸೇವ್ ಮಾಡಲು ನಾನು ಒಪ್ಪುತ್ತೇನೆ.,I agree to save my details to match my blood requirements.
@@ -104,12 +103,7 @@ Marathi,ui.privacy_list,"- We don't save your voice or your words, only the deta
 - In alerts, there is blood group and hospital information, but no names.
 - Completed requests are deleted after 30 days.
 - Volunteers can pause alerts at any time or delete their details."
-Marathi,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,फ़ोटो लेने से पहले नाम और फ़ोन नंबर ढक दें। Sarvam AI पर्ची पढ़ता है और अपलोड की गई फ़ोटो 45 दिन तक रखता है। हम फ़ोटो नहीं रखते।,"Before taking a photo, cover the name and phone number. Sarvam AI reads the slip and retains the uploaded photo for 45 days. We do not keep photos."
-Marathi,ui.thanks_yes,Thank you! Please go to the blood bank at {hospital}. They will do the final checks.,धन्यवाद! कृपया {hospital} के ब्लड बैंक जाएँ। अंतिम जाँच वही करेंगे।,Thank you! Please go to the {hospital} blood bank. They will conduct the final examination.
 Marathi,ui.closed,"Thank you! This need is already covered, so there's no need to travel.","धन्यवाद! ही गरज आधीच पूर्ण झाली आहे, त्यामुळे आता प्रवास करण्याची गरज नाही.","Thank you! This requirement has already been fulfilled, so there is no need to travel now."
-Marathi,ui.care0_body,"Drink plenty of water today and avoid alcohol for 24 hours. No heavy lifting or hard exercise today. If you feel dizzy, lie down until it passes.",आज खूब पानी पिएँ और 24 घंटे शराब न लें। आज भारी सामान न उठाएँ और कड़ी कसरत न करें। चक्कर आए तो ठीक होने तक लेट जाएँ।,"Drink plenty of water today and avoid alcohol for 24 hours. Do not lift heavy objects or engage in strenuous exercise today. If you feel dizzy, lie down until you feel better."
-Marathi,ui.care1_body,"Keep drinking water, eat regular meals and rest if you're tired. If your arm is very painful or swollen, or you feel unwell, call the blood bank or a doctor.","पानी पीते रहें, समय पर खाना खाएँ और थकान हो तो आराम करें। बाँह में तेज़ दर्द या सूजन हो, या तबीयत ठीक न लगे, तो ब्लड बैंक या डॉक्टर को फ़ोन करें।","Keep drinking water, eat on time, and rest if you feel tired. If you experience severe pain or swelling in your arm, or if you don't feel well, call a blood bank or a doctor."
-Marathi,ui.care3_body,"Eat iron-rich food that suits your diet: greens, dal, beans, eggs, fish or meat. Lemon, orange or amla with your meal helps your body use the iron.","अपने खानपान के हिसाब से आयरन वाली चीज़ें खाएँ: हरी सब्ज़ियाँ, दाल, राजमा, अंडे, मछली या मांस। साथ में नींबू, संतरा या आँवला लेने से शरीर आयरन बेहतर इस्तेमाल करता है।","Eat iron-rich foods according to your diet: green vegetables, lentils, kidney beans, eggs, fish, or meat. Additionally, taking lemon, orange, or amla can help the body utilize iron more effectively."
 Marathi,ui.care7_body,"Keep eating iron-rich food. If you still feel weak or breathless, please see a doctor. We won't send you blood requests before {date}.","लोहयुक्त अन्न खात राहा. जर तुम्हाला अजूनही अशक्तपणा किंवा श्वास घेण्यास त्रास होत असेल, तर कृपया डॉक्टरांना भेटा. आम्ही {date} पूर्वी रक्त विनंती पाठवणार नाही.",Keep eating iron-rich foods. Please see a doctor if you still have weakness or shortness of breath. We will not send a blood request before {date}.
 Marathi,say.+,positive,पॉझिटिव्ह,"The translation of the given Marathi text ""पॉझिटिव्ह"" to English is:
 
@@ -121,22 +115,6 @@ Bengali,ui.no,"No, none of these","না, এর কোনোটাই না",
 Bengali,ui.yes,"Yes, or not sure","হ্যাঁ, বা ঠিক বুঝতে পারছি না","Yes, or I don't understand it properly."
 Bengali,ui.consent,I agree to my details being stored to match me with blood requests,আমি ব্লাড রিকোয়েস্টের সাথে ম্যাচ করার জন্য আমার ডিটেইলস সেভ করতে রাজি আছি,I am willing to save my details to match the blood request.
 Bengali,ui.privacy,Your details are used only to find blood donors. We never sell them or use them for anything else.,আপনার details শুধু রক্তদাতা খোঁজার জন্য ব্যবহার করা হয়। আমরা এগুলো কখনো বিক্রি করি না বা অন্য কোনো কাজে লাগাই না।,Your details are only used in the search for a potential donor. We never sell or use them for any other purpose.
-Bengali,ui.privacy_list,"- We don't save your voice or your words, only the details you confirm.
-- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.
-- Alerts show the blood group and hospital, never anyone's name.
-- Finished requests are deleted after 30 days.
-- Volunteers can pause alerts or delete their details at any time.","- हम आपकी आवाज़ या आपके शब्द नहीं सहेजते, केवल वह जानकारी जिसकी आप पुष्टि करते हैं।
-- आपकी बात समझने के लिए Sarvam AI आपकी आवाজ और लिखे हुए शब्दों को प्रोसेस करता है। पर्ची स्कैन करने पर वह फ़ोटो 45 दिन तक रखता है।
-- सूचनाओं में ब्लड ग्रुप और अस्पताल होता है, किसी का नाम नहीं।
-- पूरे हो चुके अनुरोध 30 दिन बाद हटा दिए जाते हैं।
-- स्वयंसेवक कभी भी सूचनाएँ रोक सकते हैं या अपनी जानकारी हटा सकते हैं।","Here is the translation of the given Hindi text into English:
-
-- We do not save your voice or words, only the information you confirm.
-- Sarvam AI processes your voice and written words to understand your speech. It retains the photo for 45 days upon scanning the slip.
-- The information includes blood group and hospital, but no names.
-- Completed requests are deleted after 30 days.
-- Volunteers can stop notifications or remove their information at any time."
-Bengali,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,फ़ोटो लेने से पहले नाम और फ़ोन नंबर ढक दें। Sarvam AI पर्চি पढ़ता है और अपलोड की गई फ़ोटो 45 दिन तक रखता है। हम फ़ोटो नहीं रखते।,"Before taking a photo, cover the name and phone number. Sarvam AI reads the receipt and retains the uploaded photo for 45 days. We do not keep photos."
 Bengali,ui.thanks_yes,Thank you! Please go to the blood bank at {hospital}. They will do the final checks.,ধন্যবাদ! দয়া করে {hospital}-এর ব্লাড ব্যাঙ্কে যান। ওরাই শেষ চেকআপটা করে দেবে।,Thank you! Please visit the {hospital}-এর ব্লাড ব্যাংক. They will conduct a follow-up check.
 Bengali,ui.closed,"Thank you! This need is already covered, so there's no need to travel.","ধন্যবাদ! এই প্রয়োজনটি ইতিমধ্যেই পূরণ করা হয়েছে, তাই আর কোথাও যাওয়ার দরকার নেই।","Thank you! This requirement has already been fulfilled, so there's no need to go anywhere else."
 Bengali,ui.care0_body,"Drink plenty of water today and avoid alcohol for 24 hours. No heavy lifting or hard exercise today. If you feel dizzy, lie down until it passes.",আজ প্রচুর জল খাবেন আর ২৪ ঘণ্টা অ্যালকোহল থেকে দূরে থাকবেন। আজ ভারী কিছু তুলবেন না বা কড়া ব্যায়াম করবেন না। মাথা ঘুরলে সেটা ঠিক না হওয়া পর্যন্ত শুয়ে থাকবেন।,"Drink plenty of water today and stay away from alcohol for 24 hours. Do not lift anything heavy or do strenuous exercise today. If you feel dizzy, lie down until it subsides."
@@ -192,7 +170,6 @@ Punjabi,ui.privacy_list,"- We don't save your voice or your words, only the deta
 - Alerts include blood group and hospital, never someone's name.
 - Completed requests are deleted after 30 days.
 - Volunteers can stop alerts at any time or delete their information."
-Punjabi,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,फ़ोटो लेने से पहले नाम और फ़ोन नंबर ढक दें। Sarvam AI पर्ची पढ़ता है और अपलोड की गई फ़ोटो 45 दिन तक रखता है। हम फ़ੋਟੋ नहीं रखते।,"Before taking a photo, cover the name and phone number. Sarvam AI reads the slip and keeps the uploaded photo for 45 days. We do not keep the photo."
 Punjabi,ui.thanks_yes,Thank you! Please go to the blood bank at {hospital}. They will do the final checks.,ਧੰਨਵਾਦ! ਕਿਰਪਾ ਕਰਕੇ {hospital} ਦੇ ਬਲੱਡ ਬੈਂਕ ਵਿੱਚ ਜਾਓ। ਉਹ ਆਖਰੀ ਜਾਂਚ ਕਰਨਗੇ।,Thank you! Please go to the {hospital's} blood bank. They will conduct a final examination.
 Punjabi,ui.closed,"Thank you! This need is already covered, so there's no need to travel.","ਤੁਹਾਡਾ ਧੰਨਵਾਦ! ਇਹ ਲੋੜ ਪਹਿਲਾਂ ਹੀ ਪੂਰੀ ਹੋ ਚੁੱਕੀ ਹੈ, ਇਸ ਲਈ ਸਫ਼ਰ ਕਰਨ ਦੀ ਕੋਈ ਲੋੜ ਨਹੀਂ ਹੈ।","Thank you! This requirement has already been met, so there is no need to travel."
 Punjabi,ui.care0_body,"Drink plenty of water today and avoid alcohol for 24 hours. No heavy lifting or hard exercise today. If you feel dizzy, lie down until it passes.",ਅੱਜ ਬਹੁਤ ਸਾਰਾ ਪਾਣੀ ਪੀਓ ਅਤੇ 24 ਘੰਟਿਆਂ ਲਈ ਸ਼ਰਾਬ ਤੋਂ ਬਚੋ। ਅੱਜ ਭਾਰੀ ਚੀਜ਼ ਨਾ ਚੁੱਕੋ ਜਾਂ ਸਖ਼ਤ ਕਸਰਤ ਨਾ ਕਰੋ। ਜੇ ਚੱਕਰ ਆਉਣ ਤਾਂ ਠੀਕ ਹੋਣ ਤੱਕ ਲੇਟ ਜਾਓ।,"Drink plenty of water today and avoid alcohol for 24 hours. Do not lift heavy objects or engage in strenuous exercise today. If you feel dizzy, lie down until you feel better."
@@ -207,19 +184,6 @@ Odia,ui.no,"No, none of these","ନା, ଏଥିରୁ କିଛି ନୁହ�
 Odia,ui.yes,"Yes, or not sure","ହଁ, କିମ୍ବା ଠିକ୍ ଭାବେ ଜଣା ନାହିଁ","Yes, or it is not known exactly."
 Odia,ui.consent,I agree to my details being stored to match me with blood requests,ବ୍ଲଡ୍ ରିକ୍ୱେଷ୍ଟ ସହ ମ୍ୟାଚ୍ କରିବା ପାଇଁ ମୋ ଡିଟେଲ୍ସ ସେଭ୍ କରିବାକୁ ମୁଁ ରାଜି ଅଛି,I agree to save my details to match the blood request.
 Odia,ui.privacy,Your details are used only to find blood donors. We never sell them or use them for anything else.,ଆପଣଙ୍କ ତଥ୍ୟ କେବଳ ରକ୍ତଦାତା ଖୋଜିବା ପାଇଁ ବ୍ୟବହାର କରାଯାଏ। ଆମେ ଏହାକୁ କେବେବି ବିକ୍ରି କରୁନାହୁଁ କିମ୍ବା ଅନ୍ୟ କୌଣସି କାମରେ ଲଗାଉନାହୁଁ।,Your information is used only for purposes of finding a donor. We never sell or use it for any other purpose.
-Odia,ui.privacy_list,"- We don't save your voice or your words, only the details you confirm.
-- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.
-- Alerts show the blood group and hospital, never anyone's name.
-- Finished requests are deleted after 30 days.
-- Volunteers can pause alerts or delete their details at any time.","- ଆମେ ଆପଣଙ୍କର voice କିମ୍ବା words save କରୁନୁ, କେବଳ ଆପଣ confirm କରିଥିବା details save କରୁଛୁ।
-- Sarvam AI ଆପଣଙ୍କର voice ଏବଂ text process କରେ ଯାହାଦ୍ୱାରା app ଆପଣଙ୍କୁ ବୁଝିପାରିବ। ଯଦି ଆପଣ slip scan କରନ୍ତି, ତାହେଲେ photo 45 days ପର୍ଯ୍ୟନ୍ତ ରହିବ।
-- Alerts-ରେ blood group ଏବଂ hospital ଦେଖାଏ, କାହାର name କେବେ ବି ନୁହେଁ।
-- 30 ଦିନ ପରେ finished request-ଗୁଡ଼ିକ delete ହୋଇଯାଏ।
-- Volunteer-ମାନେ ଯେକୌଣସି ସମୟରେ alert pause କରିପାରିବେ କିମ୍ବା details delete କରିପାରିବେ।","- We do not save your voice or words, only the details you confirm.
-- Sarvam AI processes your voice and text so that the app can understand you. If you scan a slip, the photo will remain for 45 days.
-- In alerts, it shows your blood group and hospital, never anyone's name.
-- Finished requests are deleted after 30 days.
-- Volunteers can pause alerts or delete details at any time."
 Odia,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,ଫଟୋ ନେବା ପୂର୍ବରୁ ଦୟାକରି ନାମ ଏବଂ ଫୋନ୍ ନମ୍ବର ଘୋଡ଼ାଇ ଦିଅନ୍ତୁ। Sarvam AI ଆମ ପାଇଁ ଏହା ପଢ଼େ ଏବଂ ଅପଲୋଡ୍ ହୋଇଥିବା ଫଟୋକୁ 45 ଦିନ ପର୍ଯ୍ୟନ୍ତ ରଖେ। ଆମେ ଫଟୋ ରଖୁନାହୁଁ।,Please cover the name and phone number before taking the photo. Sarvam AI reads this for us and keeps the uploaded photo for 45 days. We do not keep the photo.
 Odia,ui.thanks_yes,Thank you! Please go to the blood bank at {hospital}. They will do the final checks.,ଧନ୍ୟବାଦ! ଦୟାକରି {hospital} ର ବ୍ଲଡ୍ ବ୍ୟାଙ୍କକୁ ଯାଆନ୍ତୁ। ସେମାନେ ଶେଷ ଯାଞ୍ଚ କରିବେ।,Thank you! Please go to the {hospital} blood bank. They will conduct the final examination.
 Odia,ui.closed,"Thank you! This need is already covered, so there's no need to travel.","ଧନ୍ୟବାଦ! ଏହି ଆବଶ୍ୟକତା ଆଗରୁ ପୂରଣ ହୋଇସାରିଛି, ତେଣୁ ଯାତ୍ରା କରିବାର କୌଣସି ଆବଶ୍ୟକତା ନାହିଁ।","Thank you! This requirement has already been fulfilled, so there is no need to travel."
@@ -245,3 +209,37 @@ Bengali,say.blood_group,"What's the patient's blood group? A, B, AB or O?","র�
 Gujarati,say.blood_group,"What's the patient's blood group? A, B, AB or O?","દર્દીનું બ્લડ ગ્રુપ શું છે? A, B, AB કે O?","What is the patient's blood type? A, B, AB, or O?"
 Punjabi,say.blood_group,"What's the patient's blood group? A, B, AB or O?","ਮਰੀਜ਼ ਦਾ ਬਲੱਡ ਗਰੁੱਪ ਕੀ ਹੈ? A, B, AB ਜਾਂ O?","What is the patient's blood type? A, B, AB, or O?"
 Odia,say.blood_group,"What's the patient's blood group? A, B, AB or O?","ରୋଗୀର ରକ୍ତ ଗ୍ରୁପ୍ କ'ଣ? A, B, AB କିମ୍ବା O?","What is the patient's blood type? A, B, AB, or O?"
+Kannada,ui.health_list,"Heart, lung, kidney or liver disease, cancer, epilepsy, a bleeding disorder, diabetes on insulin, or hepatitis B, hepatitis C or HIV. Fever, infection or antibiotics in the last 2 weeks. Surgery, a tattoo or a blood transfusion in the last 12 months. Pregnant, recently delivered or breastfeeding.","ಹೃದಯ, ಶ್ವಾಸಕೋಶ, ಮೂತ್ರಪಿಂಡ ಅಥವಾ ಯಕೃತ್ತಿನ ಕಾಯಿಲೆ, ಕ್ಯಾನ್ಸರ್, ಅಪಸ್ಮಾರ, ರಕ್ತಸ್ರಾವದ ಅಸ್ವಸ್ಥತೆ, ಇನ್ಸುಲಿನ್ ಮೇಲಿನ ಮಧುಮೇಹ, ಅಥವಾ ಹೆಪಟೈಟಿಸ್ ಬಿ, ಹೆಪಟೈಟಿಸ್ ಸಿ ಅಥವಾ HIV. ಕಳೆದ 2 ವಾರಗಳಲ್ಲಿ ಜ್ವರ, ಸೋಂಕು ಅಥವಾ ಆಂಟಿಬಯೋಟಿಕ್. ಕಳೆದ 12 ತಿಂಗಳುಗಳಲ್ಲಿ ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ, ಹಚ್ಚೆ ಅಥವಾ ರಕ್ತ ವರ್ಗಾವಣೆ. ಗರ್ಭಿಣಿ, ಇತ್ತೀಚೆಗೆ ಹೆರಿಗೆಯಾದವರು ಅಥವಾ ಎದೆಹಾಲು ಉಣಿಸುವವರು.","Heart, lung, kidney, or liver disease, cancer, epilepsy, bleeding disorder, diabetes with insulin, or hepatitis B, hepatitis C, or HIV. Fever, infection, or antibiotic in the last 2 weeks. Surgery, tattoo, or blood transfusion in the last 12 months. Pregnant, recently pregnant, or breastfeeding."
+Marathi,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,कृपया फोटो काढण्यापूर्वी नावे आणि फोन नंबर लपवा. Sarvam AI ते आमच्यासाठी वाचते आणि ४५ दिवसांपर्यंत अपलोड्स ठेवते. आम्ही फोटो ठेवत नाही.,Please hide names and phone numbers before taking photos. Sarvam AI reads them for us and keeps the uploads for 45 days. We do not keep the photos.
+Marathi,ui.thanks_yes,Thank you! Please go to the blood bank at {hospital}. They will do the final checks.,धन्यवाद! कृपया {hospital} येथील रक्तपेढीला भेट द्या. ते अंतिम तपासणी करतील.,Thank you! Please visit the {hospital} blood bank. They will conduct a final examination.
+Marathi,ui.care0_body,"Drink plenty of water today and avoid alcohol for 24 hours. No heavy lifting or hard exercise today. If you feel dizzy, lie down until it passes.","आज भरपूर पाणी प्या आणि पुढचे 24 तास दारू पिणे टाळा. आज जड वजन उचलणे किंवा कठीण व्यायाम करणे टाळा. जर तुम्हाला चक्कर येत असेल, तर ती जाईपर्यंत खाली झोपून राहा.","Drink plenty of water today and avoid drinking alcohol for the next 24 hours. Avoid lifting heavy weights or doing strenuous exercise today. If you feel dizzy, lie down until it subsides."
+Marathi,ui.care1_body,"Keep drinking water, eat regular meals and rest if you're tired. If your arm is very painful or swollen, or you feel unwell, call the blood bank or a doctor.","भरपूर पाणी पीत राहा, वेळेवर जेवण करा आणि थकवा आल्यास विश्रांती घ्या. जर तुमच्या हाताला खूप दुखत असेल किंवा सूज आली असेल, किंवा तुम्हाला अस्वस्थ वाटत असेल, तर ब्लड बँक किंवा डॉक्टरांना फोन करा.","Keep drinking plenty of water, eat on time, and rest if you feel tired. If your hand is very sore or swollen, or if you feel uncomfortable, call the blood bank or a doctor."
+Marathi,ui.care3_body,"Eat iron-rich food that suits your diet: greens, dal, beans, eggs, fish or meat. Lemon, orange or amla with your meal helps your body use the iron.","तुमच्या आहाराला साजेसे लोहयुक्त अन्न खा: पालेभाज्या, डाळ, घेवडा, अंडी, मासे किंवा मांस. जेवणासोबत लिंबू, संत्री किंवा आवळा घेतल्याने शरीराला लोह शोषून घेण्यास मदत होते.","Eat iron-rich foods that suit your diet: leafy vegetables, lentils, beans, eggs, fish, or meat. Taking lemon, orange, or amla with meals helps the body absorb iron."
+Bengali,ui.privacy_list,"- We don't save your voice or your words, only the details you confirm.
+- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.
+- Alerts show the blood group and hospital, never anyone's name.
+- Finished requests are deleted after 30 days.
+- Volunteers can pause alerts or delete their details at any time.","- আমরা আপনার কণ্ঠস্বর বা আপনার কথা সংরক্ষণ করি না, শুধুমাত্র আপনি যে তথ্যগুলো নিশ্চিত করেন সেগুলোই রাখি।
+- অ্যাপটি আপনাকে বুঝতে পারার জন্য Sarvam AI আপনার কণ্ঠস্বর এবং লেখা প্রসেস করে। আপনি যদি কোনো স্লিপ স্ক্যান করেন, তবে এটি ছবিটি ৪৫ দিন পর্যন্ত রাখে।
+- অ্যালার্টগুলোতে রক্ত গ্রুপ এবং হাসপাতাল দেখানো হয়, কারও নাম নয়।
+- সম্পন্ন হওয়া অনুরোধগুলো ৩০ দিন পর মুছে ফেলা হয়।
+- স্বেচ্ছাসেবকরা যেকোনো সময় অ্যালার্ট বন্ধ করতে পারেন বা তাদের তথ্য মুছে ফেলতে পারেন।","- We do not store your voice or your words, only the information you confirm.
+- Sarvam AI processes your voice and text to help the app understand you. If you scan a slip, it retains the image for up to 45 days.
+- Alerts display blood type and hospital, but do not show a person's name.
+- Completed requests are deleted after 30 days.
+- Volunteers can turn off alerts at any time or delete their information."
+Bengali,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,দয়া করে ছবি তোলার আগে নাম এবং ফোন নম্বর ঢেকে দিন। Sarvam AI আমাদের জন্য এটি পড়ে এবং আপলোড করা ছবি ৪৫ দিন পর্যন্ত রাখে। আমরা ছবি রাখি না।,Please cover the name and phone number before taking the picture. Sarvam AI reads this for us and keeps the uploaded picture for up to 45 days. We do not keep the picture.
+Punjabi,ui.scan_help,Please cover names and phone numbers before taking the photo. Sarvam AI reads it for us and keeps uploads for up to 45 days. We don't keep the photo.,ਕਿਰਪਾ ਕਰਕੇ ਫੋਟੋ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਨਾਮ ਅਤੇ ਫ਼ੋਨ ਨੰਬਰ ਢੱਕ ਲਓ। Sarvam AI ਸਾਡੇ ਲਈ ਇਸਨੂੰ ਪੜ੍ਹਦਾ ਹੈ ਅਤੇ ਅਪਲੋਡਸ ਨੂੰ 45 ਦਿਨਾਂ ਤੱਕ ਰੱਖਦਾ ਹੈ। ਅਸੀਂ ਫੋਟੋ ਨਹੀਂ ਰੱਖਦੇ।,Please cover the name and phone number before taking the photo. Sarvam AI reads it for us and keeps the uploaded photos for 45 days. We do not keep the photo.
+Odia,ui.privacy_list,"- We don't save your voice or your words, only the details you confirm.
+- Sarvam AI processes your voice and text so the app can understand you. If you scan a slip, it keeps the photo for up to 45 days.
+- Alerts show the blood group and hospital, never anyone's name.
+- Finished requests are deleted after 30 days.
+- Volunteers can pause alerts or delete their details at any time.","- ଆମେ ଆପଣଙ୍କ ସ୍ୱର କିମ୍ବା ଆପଣଙ୍କ ଶବ୍ଦ ସଞ୍ଚୟ କରୁନାହୁଁ, କେବଳ ଆପଣ ନିଶ୍ଚିତ କରିଥିବା ବିବରଣୀ ସଞ୍ଚୟ କରୁ।
+- ସର୍ବମ୍ AI ଆପଣଙ୍କ ସ୍ୱର ଏବଂ ଲେଖାକୁ ପ୍ରକ୍ରିୟାକରଣ କରେ ଯାହା ଦ୍ୱାରା ଆପ୍ ଆପଣଙ୍କୁ ବୁଝିପାରିବ | ଯଦି ଆପଣ ଏକ ସ୍ଲିପ୍ ସ୍କାନ୍ କରନ୍ତି, ତେବେ ଏହା ଫଟୋକୁ 45 ଦିନ ପର୍ଯ୍ୟନ୍ତ ରଖିଥାଏ |
+- ସତର୍କ ସୂଚନାଗୁଡ଼ିକ ରକ୍ତ ଗ୍ରୁପ୍ ଏବଂ ଡାକ୍ତରଖାନା ଦେଖାଏ, କେବେ କାହାର ନାମ ନୁହେଁ।
+- ସମାପ୍ତ ଅନୁରୋଧଗୁଡ଼ିକ 30 ଦିନ ପରେ ବିଲୋପ ହୋଇଯାଏ।
+- ସ୍ୱେଚ୍ଛାସେବୀମାନେ ଯେକୌଣସି ସମୟରେ ଆଲର୍ଟକୁ ବିରତି ଦେଇପାରିବେ କିମ୍ବା ନିଜର ବିବରଣୀକୁ ଲିଭାଇପାରିବେ।","- We do not store your voice or your words, only the information you have confirmed.
+- Sarvam AI processes your voice and text so that the app can understand you. If you do a sleep scan, it retains the photo for up to 45 days.
+- Alerts show blood group and hospital, never someone's name.
+- Completed requests are deleted after 30 days.
+- Volunteers can pause alerts at any time or delete their information."

@@ -190,7 +190,6 @@
   "ui.setup_sub": "కింద ఒప్పుకునే వరకు మీకు ఎలాంటి అలర్ట్స్ రావు.",
   "ui.not_now": "ఇప్పుడు వద్దు",
   "ui.off": "మీ అలర్ట్‌లు ఆగిపోయాయి.",
-  "ui.scan": "నా దగ్గర ఒక hospital slip ఉంది",
   "ui.demo_short": "డెమో మాత్రమే. నిజమైన అత్యవసర పరిస్థితిలో, ఆసుపత్రి రక్త నిధిని సంప్రదించండి.",
   "ui.speak_sub": "మీరు పూర్తి చేసిన తర్వాత మళ్లీ నొక్కండి. 30 సెకన్ల వరకు.",
   "ui.donate_sub": "వాలంటీర్‌గా చేరండి. దీనికి రెండు నిమిషాలు పడుతుంది.",
@@ -257,8 +256,9 @@
   "say.blood_group": "పేషెంట్ బ్లడ్ గ్రూప్ ఏది? A, B, AB లేక O?",
   "say.group_sign": "ఇది {letter} పాజిటివ్ ఆ, లేక {letter} నెగటివ్ ఆ?",
   "say.group_letter": "మరి ఏ గ్రూప్ అది? A, B, AB లేక O?",
-  "ui.guide_no": "Skip: type లేదా photo",
-  "say.start": "అర్థమైంది. మీ దగ్గరలో ఉన్న వాలంటీర్లను చేరుకోవడంలో నేను మీకు సహాయం చేస్తాను."
+  "say.start": "అర్థమైంది. మీ దగ్గరలో ఉన్న వాలంటీర్లను చేరుకోవడంలో నేను మీకు సహాయం చేస్తాను.",
+  "ui.guide_no": "వదిలేయండి: టైప్ లేదా ఫోటో",
+  "ui.scan": "నా దగ్గర ఆసుపత్రి చీటీ ఉంది."
  },
  "english": {
   "ui.scan_file": "Take or choose a photo of the slip",
@@ -451,7 +451,6 @@
   "ui.setup_sub": "You won't get any alerts until you accept below.",
   "ui.not_now": "Not now",
   "ui.off": "Your alerts are paused.",
-  "ui.scan": "I have a hospital slip",
   "ui.demo_short": "Demo only. In a real emergency, contact the hospital blood bank.",
   "ui.speak_sub": "Tap again when you finish. Up to 30 seconds.",
   "ui.donate_sub": "Join as a volunteer. It takes two minutes.",
@@ -518,7 +517,8 @@
   "say.blood_group": "What's the patient's blood group? A, B, AB or O?",
   "say.group_sign": "Is it {letter} positive, or {letter} negative?",
   "say.group_letter": "And which group is it? A, B, AB or O?",
+  "say.start": "Got it. I'm here to help you reach volunteers nearby.",
   "ui.guide_no": "Skip: type or photo",
-  "say.start": "Got it. I'm here to help you reach volunteers nearby."
+  "ui.scan": "I have a hospital slip"
  }
 }

@@ -3,6 +3,8 @@ import csv
 import hmac
 import json
 import os
+import secrets
+import time
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -249,6 +251,45 @@ def home(lang, place="top"):
 # ---------- Asking for blood ----------
 
 TALK = ("chat", "req", "question", "asking", "voice", "voices", "shown", "stage", "quiet", "unclear", "mode", "open", "lost", "half", "panel")
+
+
+@st.cache_resource
+def unfinished():
+    return {}
+
+
+def keep_going():
+    """A phone call, or a look at another app, can cut the connection, and then Streamlit forgets the conversation.
+    So for 30 minutes we remember the details so far (never the words), only in memory, and carry on from there.
+    The link holds a secret code. It works only in the same kind of browser, in case the link is shared."""
+    s, kept, now = st.session_state, unfinished(), time.time()
+    for code in [c for c, x in list(kept.items()) if now - x["at"] > 1800]:
+        kept.pop(code, None)
+    browser, code = st.context.headers.get("User-Agent"), st.query_params.get("c")
+    if s.get("chat"):
+        if any((s.get("req") or {}).values()) and not s.get("stage"):
+            if "code" not in s:
+                s.code = st.query_params["c"] = secrets.token_urlsafe(12)
+            kept[s.code] = {"at": now, "browser": browser, "language": s.chat_language, "turn": s.turn,
+                            "req": dict(s.req), "half": s.get("half"), "mode": s.get("mode")}
+    elif "code" in s:  # finished, or started again
+        kept.pop(s.pop("code"), None)
+        st.query_params.pop("c", None)
+    elif code and (old := kept.get(code)) and old["browser"] == browser:
+        lang, half = old["language"], old["half"] or (None, None)
+        words, asking = reply(old["req"], lang, first=False, guided=old["mode"] == "voice", half=half)
+        s.update(code=code, req=dict(old["req"]), half=half, turn=old["turn"], switch_language=lang, chosen_language=True,
+                 chat_language=lang, chat=[("assistant", words)], asking=asking, question=words if asking else "")
+        if old["mode"]:
+            s.mode = old["mode"]
+        if old["mode"] == "voice":  # ask again aloud, and listen
+            s.turn += 1
+            try:
+                s.voice = spoken(lang, words)
+            except Exception as e:
+                print("Voice failed:", e)
+    elif code:
+        st.query_params.pop("c", None)
 
 
 @st.cache_data(ttl=86400, max_entries=300, show_spinner=False)
@@ -672,6 +713,7 @@ def place_request(lang, req):
                                 req["area"], req["needed"])
     send_wave(request_id, PLACES)
     s.speak_news = s.get("mode") == "voice"
+    unfinished().pop(s.pop("code", None), None)
     for k in (*TALK, "news"):
         s.pop(k, None)
     s.turn += 1
@@ -975,8 +1017,10 @@ elif "q" in params:
 elif "v" in params:
     volunteer_page(params["v"])
 else:
-    lang = language_bar("language", browser_language())
     page = st.session_state.get("page", "need")
+    if page == "need":
+        keep_going()
+    lang = language_bar("language", browser_language())
     if page != "need":
         home(lang)
     if DEMO:
