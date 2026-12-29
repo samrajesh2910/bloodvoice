@@ -7,7 +7,7 @@ nearest first. Built with Sarvam AI.
 
 **Try it: https://bloodvoice-demo.streamlit.app** (demo only: the volunteers and hospitals are made up)
 
-<!-- Demo video: paste the YouTube link here -->
+**Watch the demo (2 min 37 s): https://youtu.be/qK35KDCDdPo**
 
 Sarvam AI Year-End Hackathon 2026 · Open Initiative · My first app
 
